@@ -36,14 +36,14 @@ export async function generateMetadata({
   }
 
   const path = localizeHref(`/wedding-venues/${weddingType.slug}`, locale);
+  const title = weddingType.pageTitle ?? weddingType.title;
 
   return localizeMetadata({
-    title: weddingType.title,
+    title,
     description: weddingType.metaDescription,
-    keywords: weddingType.seoKeywords.join(", "),
     alternates: getPageAlternates(path, locale),
     openGraph: {
-      title: `${weddingType.title} | Royal Phuket City Hotel`,
+      title: `${title} | Royal Phuket City Hotel`,
       description: weddingType.metaDescription,
       url: `${SITE_CONFIG.url}${path}`,
       siteName: SITE_CONFIG.name,
@@ -79,7 +79,7 @@ export default async function WeddingTypePage({
     <ServerCopy><div>
       {/* Hero Section */}
       <HeroSection
-        title={weddingType.title}
+        title={weddingType.pageTitle ?? weddingType.title}
         subtitle={weddingType.subtitle}
         description={t.typeAtHotel}
         image={weddingType.heroImage}
@@ -280,15 +280,6 @@ export default async function WeddingTypePage({
         </div>
       </section>
 
-      {/* SEO Keywords Section (Hidden visually but good for SEO) */}
-      <section className="sr-only">
-        <h2>Related Keywords</h2>
-        <ul>
-          {weddingType.seoKeywords.map((keyword, index) => (
-            <li key={index}>{keyword}</li>
-          ))}
-        </ul>
-      </section>
     </div></ServerCopy>
   );
 }

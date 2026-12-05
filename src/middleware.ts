@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n/config";
 import { getPathLocale, isProtectedPath, localizeHref, shouldSkipLocale, stripLocalePrefix } from "@/lib/i18n/path";
+import { isIndexableLocale, isThaiVenuePath } from "@/lib/seo-indexing";
 import {
   isMobileAppAlias,
   isMobileAppPath,
@@ -88,7 +89,8 @@ export async function middleware(request: NextRequest) {
 
   if (!isAdminPage && !isAdminApi && !shouldSkipLocale(innerPath)) {
     const localeCookie = request.cookies.get(LOCALE_COOKIE)?.value;
-    if (!prefixed && isLocale(localeCookie) && localeCookie !== "en" &&
+    // Keep the English hreflang target stable for visitors with a language cookie.
+    if (!prefixed && !isThaiVenuePath(pathname) && isLocale(localeCookie) && localeCookie !== "en" &&
         (request.method === "GET" || request.method === "HEAD")) {
       const url = request.nextUrl.clone();
       url.pathname = localizeHref(pathname, localeCookie);
@@ -112,7 +114,9 @@ export async function middleware(request: NextRequest) {
       url.pathname = destPath;
       const response = NextResponse.rewrite(url, { request: { headers } });
       if (prefixed) {
-        response.headers.set("X-Robots-Tag", "noindex, follow");
+        if (locale === "en" || mobileHost || isApp || !isIndexableLocale(locale, innerPath)) {
+          response.headers.set("X-Robots-Tag", "noindex, follow");
+        }
         if (request.headers.get("sec-fetch-dest") === "document") {
           response.cookies.set(LOCALE_COOKIE, locale, {
             path: "/",

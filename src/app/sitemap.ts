@@ -4,6 +4,8 @@ import { ROOM_DETAILS } from "@/lib/room-data";
 import { SEO_PAGE_SLUGS } from "@/lib/seo-pages-data";
 import { WEDDING_TYPE_SLUGS } from "@/lib/wedding-types-data";
 import { MICE_EVENT_TYPE_SLUGS } from "@/lib/mice-event-types-data";
+import { THAI_VENUE_PATHS } from "@/lib/seo-indexing";
+import { localizeHref } from "@/lib/i18n/path";
 import { getBlogPath } from "@/lib/blog-path";
 import { getPublishedPostSitemapEntries } from "@/lib/blog";
 
@@ -45,6 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...PROMOTIONS.map(({ slug }) => `/promotions/${slug}`),
     ...WEDDING_TYPE_SLUGS.map((slug) => `/wedding-venues/${slug}`),
     ...MICE_EVENT_TYPE_SLUGS.map((slug) => `/meeting-events/${slug}`),
+    ...THAI_VENUE_PATHS.map((path) => localizeHref(path, "th")),
     ...SEO_PAGE_SLUGS.map((slug) => `/${slug}`),
   ];
 

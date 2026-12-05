@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       { source: "/internalreport", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/m/:path*", headers: noindex },
       { source: "/:path*", has: [{ type: "host" as const, value: "m\\.royalphuketcity\\.com" }], headers: noindex },
-      ...locales.filter((locale) => locale !== "en").map((locale) => ({
+      ...locales.filter((locale) => locale !== "en" && locale !== "th").map((locale) => ({
         source: `/${locale}/:path*`,
         headers: noindex,
       })),

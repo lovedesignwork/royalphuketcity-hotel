@@ -188,12 +188,12 @@ export const meetingPage = {
     returnHome: "Return to Homepage",
   },
   th: {
-    metaTitle: "ห้องประชุมและงานอีเวนต์",
+    metaTitle: "ห้องประชุม สัมมนา และสถานที่จัดอีเวนต์ในภูเก็ต",
     metaDesc:
-      "จัดประชุมและงานอีเวนต์ที่โรงแรมรอยัล ภูเก็ต ซิตี้ ห้องประชุม 9 ห้อง ระบบเสียงแสงครบ และทีมงานดูแลตั้งแต่วางแผนจนจบงาน",
-    heroTitle: "สถานที่เดียว จัดได้ทุกงาน",
-    heroSubtitle: "ประชุมและงานอีเวนต์",
-    heroDesc: "ห้องยืดหยุ่น บรรยากาศดี และอุปกรณ์พร้อมใช้ สำหรับงานทุกรูปแบบ",
+      "เปรียบเทียบห้องประชุม 9 ห้องในตัวเมืองภูเก็ต พร้อมแกรนด์บอลรูม 1,637 ตร.ม. สำหรับสัมมนา การประชุม และงานเลี้ยงที่โรงแรมรอยัล ภูเก็ต ซิตี้",
+    heroTitle: "ห้องประชุมและสถานที่จัดอีเวนต์ในภูเก็ต",
+    heroSubtitle: "โรงแรมรอยัล ภูเก็ต ซิตี้",
+    heroDesc: "ห้องประชุม 9 ห้องในตัวเมืองภูเก็ต สำหรับสัมมนา การประชุมองค์กร และงานเลี้ยง",
     introLabel: "จากห้องบอร์ดไปจนถึงงานเลี้ยงใหญ่ เราจัดได้ทั้งหมด",
     introTitle: "ศูนย์ประชุมและงานอีเวนต์ที่ใหญ่ในภูเก็ต",
     introP1:
@@ -353,13 +353,14 @@ export const meetingPage = {
   },
 } as const;
 
-const miceTh: Record<string, MiceText> = {
+const miceTh: Record<string, MiceText & { pageTitle: string }> = {
   "corporate-conference": {
     title: "ประชุมองค์กร",
+    pageTitle: "สถานที่จัดประชุมองค์กรในภูเก็ต",
     subtitle: "ห้องมืออาชีพ สำหรับงานประชุมที่ต้องได้ผล",
     label: "งานองค์กร",
     metaDescription:
-      "จัดประชุมองค์กรในภูเก็ตที่โรงแรมรอยัล ภูเก็ต ซิตี้ รองรับได้ถึง 2,300 ท่าน มีระบบเสียงแสงครบ และทีมงาน MICE มากประสบการณ์กว่า 27 ปี",
+      "จัดประชุมองค์กรที่โรงแรมรอยัล ภูเก็ต ซิตี้ มีห้องประชุมย่อยและแกรนด์บอลรูมรองรับสูงสุด 2,300 คนในผังเธียเตอร์ พร้อมทีมประสานงาน",
     description: [
       "โรงแรมรอยัล ภูเก็ต ซิตี้ เป็นสถานที่จัดประชุมองค์กรที่องค์กรในภาคใต้ใช้มานาน มีห้องพร้อม ทีมงานที่คุ้นงานประชุม และทำเลที่เดินทางสะดวก จัดงานใหญ่มานานกว่า 27 ปี จึงรู้ว่าอะไรทำให้งานประชุมเดินลื่น",
       "บอลรูมใหญ่ 1,637 ตร.ม. รองรับได้ถึง 2,300 ที่นั่งแบบเธียเตอร์ และมีอีก 9 ห้องสำหรับเบรกเอาต์ เวิร์กช็อป และการประชุมผู้บริหาร ทุกห้องมีระบบภาพเสียง อินเทอร์เน็ตความเร็วสูง และช่างเทคนิคประจำงาน",
@@ -401,6 +402,7 @@ const miceTh: Record<string, MiceText> = {
     seoKeywords: ["ประชุมองค์กรภูเก็ต", "คอนเฟอเรนซ์ภูเก็ต", "โรงแรมประชุมภูเก็ต"],
   },
   "seminar-workshop": {
+    pageTitle: "ห้องสัมมนาและเวิร์กช็อปในภูเก็ต",
     title: "สัมมนาและเวิร์กช็อป",
     subtitle: "ห้องเรียนที่นั่งสบาย สำหรับงานพัฒนาคน",
     label: "แลกเปลี่ยนความรู้",
@@ -447,6 +449,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "product-launch": {
+    pageTitle: "สถานที่จัดงานเปิดตัวสินค้าในภูเก็ต",
     title: "งานเปิดตัวสินค้า",
     subtitle: "เปิดตัวแบรนด์ให้น่าจดจำ",
     label: "เปิดตัวแบรนด์",
@@ -493,6 +496,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "gala-dinner-award": {
+    pageTitle: "สถานที่จัดกาล่าดินเนอร์และงานมอบรางวัลในภูเก็ต",
     title: "ดินเนอร์กาล่าและงานมอบรางวัล",
     subtitle: "ฉลองผลงานในห้องที่ดูหรู",
     label: "ฉลองความสำเร็จ",
@@ -537,6 +541,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "stand-up-comedy": {
+    pageTitle: "สถานที่จัดสแตนด์อัพคอมเมดี้ในภูเก็ต",
     title: "สแตนด์อัพคอมเมดี้",
     subtitle: "ห้องที่เสียงหัวเราะไปถึงแถวหลัง",
     label: "งานบันเทิง",
@@ -577,6 +582,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "religious-ceremony": {
+    pageTitle: "สถานที่จัดพิธีทางศาสนาในภูเก็ต",
     title: "พิธีทางศาสนาและจิตวิญญาณ",
     subtitle: "พื้นที่สุภาพ สำหรับงานที่มีความหมาย",
     label: "งานทางจิตวิญญาณ",
@@ -617,6 +623,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "exhibition-trade-show": {
+    pageTitle: "สถานที่จัดงานแสดงสินค้าและนิทรรศการในภูเก็ต",
     title: "นิทรรศการและงานแสดงสินค้า",
     subtitle: "โชว์ธุรกิจให้คนเห็นจริง",
     label: "โชว์เคสธุรกิจ",
@@ -657,6 +664,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "concert-live-performance": {
+    pageTitle: "สถานที่จัดคอนเสิร์ตและการแสดงสดในภูเก็ต",
     title: "คอนเสิร์ตและการแสดงสด",
     subtitle: "ห้องที่ดนตรีดังได้อย่างที่ศิลปินต้องการ",
     label: "บันเทิงสด",
@@ -697,6 +705,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "company-party-celebration": {
+    pageTitle: "สถานที่จัดงานเลี้ยงบริษัทในภูเก็ต",
     title: "งานเลี้ยงบริษัทและฉลองทีม",
     subtitle: "ฉลองผลงานของทีมในห้องที่สนุกได้",
     label: "ฉลองทีม",
@@ -737,6 +746,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "government-meeting": {
+    pageTitle: "ห้องจัดประชุมหน่วยงานราชการในภูเก็ต",
     title: "ประชุมราชการและงานทางการ",
     subtitle: "ห้องที่เป็นทางการ สำหรับงานภาครัฐ",
     label: "งานทางการ",
@@ -777,6 +787,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "talk-show-panel": {
+    pageTitle: "สถานที่จัดเสวนาและทอล์กโชว์ในภูเก็ต",
     title: "ทอล์กโชว์และเสวนา",
     subtitle: "เวทีที่ไอเดียถึงผู้ฟัง",
     label: "เวทีความคิด",
@@ -816,6 +827,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "graduation-ceremony": {
+    pageTitle: "สถานที่จัดพิธีรับปริญญาและสำเร็จการศึกษาในภูเก็ต",
     title: "พิธีสำเร็จการศึกษา",
     subtitle: "ฉลองความสำเร็จทางการศึกษา",
     label: "ก้าวสำคัญทางการศึกษา",
@@ -854,6 +866,7 @@ const miceTh: Record<string, MiceText> = {
     ],
   },
   "team-building": {
+    pageTitle: "สถานที่จัดกิจกรรมทีมบิลดิ้งในภูเก็ต",
     title: "งานทีมบิลดิง",
     subtitle: "กระชับทีมในพื้นที่ที่จัดกิจกรรมได้",
     label: "พัฒนาทีม",
@@ -897,7 +910,10 @@ export function getMeetingPageCopy(locale: Locale) {
   return meetingPage[locale === "th" ? "th" : "en"];
 }
 
-export function getLocalizedMiceType(slug: string, locale: Locale): MiceEventTypeDetail | undefined {
+export function getLocalizedMiceType(
+  slug: string,
+  locale: Locale,
+): (MiceEventTypeDetail & { pageTitle?: string }) | undefined {
   const base = MICE_EVENT_TYPES[slug];
   if (!base) return undefined;
   if (locale !== "th") return base;

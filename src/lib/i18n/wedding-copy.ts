@@ -216,12 +216,12 @@ export const weddingPage = {
     returnHome: "Return to Homepage",
   },
   th: {
-    metaTitle: "สถานที่จัดงานแต่งงาน",
+    metaTitle: "สถานที่จัดงานแต่งงานในภูเก็ต",
     metaDesc:
-      "จัดงานแต่งงานที่โรงแรมรอยัล ภูเก็ต ซิตี้ ทีมงานมากประสบการณ์กว่า 27 ปี สถานที่รองรับได้ถึง 500 ท่าน และมีผู้ประสานงานแต่งงานดูแลตลอด",
-    heroTitle: "สถานที่ในแบบที่อยากได้ บริการที่วางใจได้",
-    heroSubtitle: "สถานที่จัดงานแต่งงาน",
-    heroDesc: "แพ็กเกจปรับได้ รายละเอียดตามสไตล์คู่บ่าวสาว อิสระในการจัดงาน",
+      "จัดพิธีหมั้น งานแต่งงาน และงานเลี้ยงฉลองในตัวเมืองภูเก็ตที่โรงแรมรอยัล ภูเก็ต ซิตี้ มีห้องบอลรูม บริการจัดเลี้ยง และห้องพักสำหรับแขก",
+    heroTitle: "สถานที่จัดงานแต่งงานในภูเก็ต",
+    heroSubtitle: "โรงแรมรอยัล ภูเก็ต ซิตี้",
+    heroDesc: "จัดพิธีหมั้น พิธีแต่งงาน และงานเลี้ยงฉลองในตัวเมืองภูเก็ต พร้อมทีมงานช่วยวางแผน",
     introLabel: "งานแต่งงานที่รอยัล ภูเก็ต ซิตี้",
     introTitle: "วางแผนให้ครบ จัดให้สวย",
     introBody:
@@ -423,9 +423,10 @@ export const weddingPage = {
   },
 } as const;
 
-const weddingTypesTh: Record<string, WeddingText> = {
+const weddingTypesTh: Record<string, WeddingText & { pageTitle: string }> = {
   "engagement-ceremony": {
     title: "งานหมั้น",
+    pageTitle: "สถานที่จัดพิธีหมั้นในภูเก็ต",
     subtitle: "ฉลองคำสัญญาอย่างมีระดับ",
     metaDescription:
       "จัดงานหมั้นในภูเก็ตที่โรงแรมรอยัล ภูเก็ต ซิตี้ สถานที่อบอุ่น ทีมงานจัดงานมากประสบการณ์กว่า 27 ปี",
@@ -464,6 +465,7 @@ const weddingTypesTh: Record<string, WeddingText> = {
     ],
   },
   "thai-wedding": {
+    pageTitle: "จัดงานแต่งงานแบบไทยในภูเก็ต",
     title: "งานแต่งไทย",
     subtitle: "พิธีงดงาม บรรยากาศไทยแท้",
     metaDescription:
@@ -503,6 +505,7 @@ const weddingTypesTh: Record<string, WeddingText> = {
     ],
   },
   "chinese-wedding": {
+    pageTitle: "จัดงานแต่งงานแบบจีนในภูเก็ต",
     title: "งานแต่งจีน",
     subtitle: "พิธีชงชา โต๊ะจีนแปดคอร์ส และบรรยากาศมงคล",
     metaDescription:
@@ -542,6 +545,7 @@ const weddingTypesTh: Record<string, WeddingText> = {
     ],
   },
   "muslim-wedding": {
+    pageTitle: "จัดงานแต่งงานมุสลิมและพิธีนิกะห์ในภูเก็ต",
     title: "งานแต่งอิสลาม",
     subtitle: "ตามหลักชารีอะห์ อบอุ่น และสุภาพ",
     metaDescription:
@@ -581,6 +585,7 @@ const weddingTypesTh: Record<string, WeddingText> = {
     ],
   },
   "western-wedding": {
+    pageTitle: "จัดงานแต่งงานสไตล์ตะวันตกในภูเก็ต",
     title: "งานแต่งสไตล์ตะวันตก",
     subtitle: "คลาสสิกที่ทันสมัย",
     metaDescription:
@@ -620,6 +625,7 @@ const weddingTypesTh: Record<string, WeddingText> = {
     ],
   },
   "lgbtq-wedding": {
+    pageTitle: "สถานที่จัดงานแต่งงาน LGBTQ+ ในภูเก็ต",
     title: "งานแต่ง LGBTQ+",
     subtitle: "เปิดกว้าง ฉลองได้ เป็นตัวของตัวเอง",
     metaDescription:
@@ -664,7 +670,10 @@ export function getWeddingPageCopy(locale: Locale) {
   return weddingPage[locale === "th" ? "th" : "en"];
 }
 
-export function getLocalizedWeddingType(slug: string, locale: Locale): WeddingTypeDetail | undefined {
+export function getLocalizedWeddingType(
+  slug: string,
+  locale: Locale,
+): (WeddingTypeDetail & { pageTitle?: string }) | undefined {
   const base = WEDDING_TYPES[slug];
   if (!base) return undefined;
   if (locale !== "th") return base;

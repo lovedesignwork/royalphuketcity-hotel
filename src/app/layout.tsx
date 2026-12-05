@@ -13,6 +13,7 @@ import { getInnerPathname, getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary } from "@/lib/i18n/messages";
 import { getLanguageTag, openGraphLocales } from "@/lib/i18n/config";
 import { getPageAlternates } from "@/lib/seo-utils";
+import { isIndexableLocale } from "@/lib/seo-indexing";
 import { getMobileFlags } from "@/lib/mobile-server";
 import "./globals.css";
 
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getDictionary(locale);
   const path = await getInnerPathname();
   const alternates = getPageAlternates(path, locale);
-  const index = locale === "en";
+  const index = isIndexableLocale(locale, path);
   const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
   return {

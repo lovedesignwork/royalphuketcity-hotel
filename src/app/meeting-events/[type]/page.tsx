@@ -33,14 +33,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const path = localizeHref(`/meeting-events/${eventData.slug}`, locale);
+  const title = eventData.pageTitle ?? eventData.title;
 
   return localizeMetadata({
-    title: eventData.title,
+    title,
     description: eventData.metaDescription,
-    keywords: eventData.seoKeywords.join(", "),
     alternates: getPageAlternates(path, locale),
     openGraph: {
-      title: `${eventData.title} | Royal Phuket City Hotel`,
+      title: `${title} | Royal Phuket City Hotel`,
       description: eventData.metaDescription,
       images: [eventData.heroImage],
       url: `${SITE_CONFIG.url}${path}`,
@@ -68,7 +68,7 @@ export default async function MiceEventTypePage({ params }: PageProps) {
     <ServerCopy><div>
       {/* Hero Section */}
       <HeroSection
-        title={eventData.title}
+        title={eventData.pageTitle ?? eventData.title}
         subtitle={eventData.subtitle}
         image={eventData.heroImage}
         height="medium"
@@ -407,15 +407,6 @@ export default async function MiceEventTypePage({ params }: PageProps) {
         </div>
       </section>
 
-      {/* SEO Keywords (Hidden) */}
-      <div className="sr-only" aria-hidden="true">
-        <h2>Related Keywords</h2>
-        <ul>
-          {eventData.seoKeywords.map((keyword, index) => (
-            <li key={index}>{keyword}</li>
-          ))}
-        </ul>
-      </div>
     </div></ServerCopy>
   );
 }

@@ -58,13 +58,36 @@ test("Thai previews remain noindex without prematurely advertising translations"
   assert.equal(page.alternates.languages, undefined);
 });
 
-test("all localized routes have an HTTP noindex header during review", async () => {
+test("published Thai venue URLs have reciprocal hreflang and a self canonical", () => {
+  const env = harness();
+  const { generatePageMetadata, getPageAlternates } = env.load("src/lib/seo-utils.ts");
+  const { THAI_VENUE_PATHS } = env.load("src/lib/seo-indexing.ts");
+  for (const path of THAI_VENUE_PATHS) {
+    const en = `https://royalphuketcity.com${path}`;
+    const th = `https://royalphuketcity.com/th${path}`;
+    const english = getPageAlternates(path);
+    const thai = generatePageMetadata({ title: "สถานที่จัดงาน", description: "ภูเก็ต", path, locale: "th" });
+    assert.equal(english.canonical, en);
+    assert.equal(thai.alternates.canonical, th);
+    assert.equal(thai.robots?.index, undefined);
+    for (const alternates of [english, thai.alternates]) {
+      assert.equal(alternates.languages.en, en);
+      assert.equal(alternates.languages.th, th);
+      assert.equal(alternates.languages["x-default"], en);
+    }
+    assert.equal(getPageAlternates(path, "ja").languages, undefined);
+  }
+  assert.equal(getPageAlternates("/meeting-events/unknown", "th").languages, undefined);
+});
+
+test("preview languages with no indexable routes have a blanket noindex header", async () => {
   const env = harness();
   const headers = await env.load("next.config.ts").default.headers();
-  for (const locale of ["th", "ru", "ar", "hi", "ja", "ko", "zh"]) {
+  for (const locale of ["ru", "ar", "hi", "ja", "ko", "zh"]) {
     const route = headers.find(({ source }) => source === `/${locale}/:path*`);
     assert(route?.headers.some(({ key, value }) => key.toLowerCase() === "x-robots-tag" && /\bnoindex\b/.test(value)));
   }
+  assert(!headers.some(({ source }) => source === "/th/:path*"));
 });
 
 test("language links preserve their destination, query and fragment", () => {
@@ -86,8 +109,11 @@ test("sitemap covers every real page type without duplicates or preview/admin/gu
   for (const slug of Object.keys(env.load("src/lib/room-data.ts").ROOM_DETAILS)) assert(urls.has(`https://royalphuketcity.com/rooms-suites/${slug}`));
   for (const slug of env.load("src/lib/wedding-types-data.ts").WEDDING_TYPE_SLUGS) assert(urls.has(`https://royalphuketcity.com/wedding-venues/${slug}`));
   for (const slug of env.load("src/lib/mice-event-types-data.ts").MICE_EVENT_TYPE_SLUGS) assert(urls.has(`https://royalphuketcity.com/meeting-events/${slug}`));
+  const venues = [...urls].filter((url) => /\/(?:wedding-venues|meeting-events)(?:\/|$)/.test(new URL(url).pathname) && !new URL(url).pathname.startsWith("/th/"));
+  const thai = [...urls].filter((url) => new URL(url).pathname.startsWith("/th/"));
+  assert.deepEqual(thai.sort(), venues.map((url) => new URL(`/th${new URL(url).pathname}`, url).href).sort());
   for (const entry of sitemap) {
-    assert(!/^\/(?:th|ru|ar|hi|ja|ko|zh|admin|api|m)(?:\/|$)/.test(new URL(entry.url).pathname));
+    assert(!/^\/(?:ru|ar|hi|ja|ko|zh|admin|api|m)(?:\/|$)/.test(new URL(entry.url).pathname));
     assert.equal(entry.lastModified, undefined);
     assert.equal(entry.priority, undefined);
     assert.equal(entry.changeFrequency, undefined);

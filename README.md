@@ -161,9 +161,11 @@ vercel
 - Auto-generated `sitemap.xml` and `robots.txt`
 - Semantic HTML throughout
 
-Public metadata is included in the initial HTML head. The sitemap lists the English
-content routes and published articles. Localized routes remain available to visitors
-with a noindex header while the copy is reviewed.
+Public metadata is included in the initial HTML head. The sitemap lists English
+content routes, published articles, and the Thai wedding, meeting and event venue
+pages listed in `src/lib/seo-indexing.ts`. These venue pages link to their Thai and
+English counterparts with reciprocal hreflang tags. Other localized routes retain
+their noindex headers while the copy is reviewed.
 
 The public language menu uses English, Thai, Russian, Arabic, Hindi, Japanese,
 Korean and Simplified Chinese. English uses the existing URLs. Other languages use locale prefixes such as

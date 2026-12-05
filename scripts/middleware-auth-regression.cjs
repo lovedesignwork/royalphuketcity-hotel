@@ -159,6 +159,7 @@ test("localized pages keep their query and use the chosen language on unprefixed
     const page = await env.run(`/${locale}/contact?topic=wedding`, "GET", host, { "sec-fetch-dest": "document" });
     assert.equal(page.headers.get("x-middleware-rewrite"), `https://${host}/contact?topic=wedding`);
     assert.equal(page.headers.get("x-middleware-request-x-locale"), locale);
+    assert.equal(page.headers.get("x-robots-tag"), "noindex, follow");
     assert.equal(page.cookies.get("rpc_locale").value, locale);
     const preferred = await env.run("/contact?topic=wedding", "GET", host, { cookie: `rpc_locale=${locale}` });
     assert.equal(preferred.headers.get("location"), `https://${host}/${locale}/contact?topic=wedding`);
@@ -168,4 +169,24 @@ test("localized pages keep their query and use the chosen language on unprefixed
   assert.equal(english.headers.get("x-middleware-request-x-locale"), "en");
   assert.equal(english.headers.get("x-middleware-next"), "1");
   assert.equal(env.sessionChecks, 0);
+});
+
+test("only published Thai venue paths escape the locale noindex header", async () => {
+  const env = harness();
+  const host = "royalphuketcity.com";
+  for (const path of ["/th/wedding-venues", "/th/meeting-events/team-building"]) {
+    const thai = await env.run(path, "GET", host, { "sec-fetch-dest": "document" });
+    assert.equal(thai.headers.get("x-robots-tag"), null);
+    assert.equal(thai.headers.get("x-middleware-request-x-locale"), "th");
+    assert.equal(thai.cookies.get("rpc_locale").value, "th");
+    const english = await env.run(path.slice(3), "GET", host, { cookie: "rpc_locale=th" });
+    assert.equal(english.headers.get("location"), null);
+    assert.equal(english.headers.get("x-middleware-request-x-locale"), "en");
+  }
+  for (const path of ["/th/meeting-events/unknown", "/en/wedding-venues", "/ja/wedding-venues"]) {
+    const page = await env.run(path, "GET", host);
+    assert.equal(page.headers.get("x-robots-tag"), "noindex, follow");
+  }
+  const mobile = await env.run("/th/wedding-venues", "GET", "m.royalphuketcity.com");
+  assert.equal(mobile.headers.get("x-robots-tag"), "noindex, follow");
 });

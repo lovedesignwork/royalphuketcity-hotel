@@ -9,7 +9,7 @@ import SectionHeading from "@/components/SectionHeading";
 import MICEPhotoSlider from "@/components/MICEPhotoSlider";
 import EventInquiryForm from "@/components/EventInquiryForm";
 import VenuePlanningGuide from "@/components/VenuePlanningGuide";
-import { MEETING_PLANNING_GUIDE } from "@/lib/venue-planning-data";
+import { MEETING_PLANNING_GUIDE, THAI_MEETING_PLANNING_GUIDE } from "@/lib/venue-planning-data";
 import { SITE_CONFIG } from "@/lib/constants";
 import { MICE_EVENT_TYPE_SLUGS } from "@/lib/mice-event-types-data";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -344,6 +344,7 @@ export default async function MeetingEventsPage() {
       </section>
 
       {locale === "en" && <VenuePlanningGuide guide={MEETING_PLANNING_GUIDE} />}
+      {locale === "th" && <VenuePlanningGuide guide={THAI_MEETING_PLANNING_GUIDE} />}
 
       {/* CTA - Request a Proposal */}
       <section className="py-16 md:py-20 bg-[#8B7355]/10">
@@ -923,7 +924,7 @@ export default async function MeetingEventsPage() {
           />
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {MICE_EVENT_TYPE_SLUGS.slice(0, 12).map((slug) => {
+            {MICE_EVENT_TYPE_SLUGS.map((slug) => {
               const event = getLocalizedMiceType(slug, locale);
               if (!event) return null;
               return (
