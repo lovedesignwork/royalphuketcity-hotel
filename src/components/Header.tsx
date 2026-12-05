@@ -18,9 +18,9 @@ export default function Header() {
   const nav = getNavLinks(t);
   const allNavLinks = [...nav.left, ...nav.right];
   const english = locale === "en";
-  const navClass = `flex items-center gap-0.5 whitespace-nowrap font-medium text-gray-700 hover:text-[#8b7355] transition-colors ${english
-    ? "text-[9px] xl:text-[11px] tracking-[0.1em] xl:tracking-[0.12em] uppercase"
-    : "text-[11px] xl:text-[13px]"}`;
+  const navClass = `flex min-h-[30px] items-center gap-0.5 whitespace-nowrap font-medium leading-tight text-gray-700 hover:text-[#8b7355] transition-colors ${english
+    ? "text-[9px] xl:text-[10px] tracking-[0.08em] xl:tracking-[0.1em] uppercase"
+    : "text-[10px] xl:text-[11px] 2xl:text-[12px]"}`;
 
   function reserve(className: string) {
     return (
@@ -39,113 +39,112 @@ export default function Header() {
   return (
     <ClientCopy><>
       <header className="bg-white w-full z-50 sticky top-0 border-b border-gray-200 shadow-[0_3px_12px_rgba(0,0,0,0.05)]">
-        <div className="hidden lg:block">
-          <div className="container mx-auto px-6">
-            <div className="grid min-h-14 grid-cols-[1fr_auto_1fr] items-center gap-4" dir="ltr">
-            <LocaleLink href="/" className="justify-self-start">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo.svg"
-                alt="Royal Phuket City Hotel"
-                width={842}
-                height={340}
-                style={{ aspectRatio: "841.79 / 340.19" }}
-                className="h-12 w-auto"
-              />
-            </LocaleLink>
+        <div className="mx-auto hidden w-full max-w-[1536px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 px-4 min-[1120px]:grid xl:gap-x-6 xl:px-6" dir="ltr">
+          <LocaleLink href="/" className="justify-self-start">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo.svg"
+              alt="Royal Phuket City Hotel"
+              width={842}
+              height={340}
+              style={{ aspectRatio: "841.79 / 340.19" }}
+              className="h-8 w-auto xl:h-9"
+            />
+          </LocaleLink>
 
+          <div className="min-w-0">
+            <div className="flex min-h-8 items-center justify-center px-2">
               <span
                 dir="auto"
-                className={`text-center text-gray-500 ${english ? "text-[9px] tracking-[0.15em] uppercase" : "text-[11px]"}`}
+                className={`text-center leading-tight text-gray-500 ${english ? "text-[9px] tracking-[0.13em] uppercase" : "text-[10px]"}`}
               >
                 {t.header.location}
               </span>
-              <div className="relative z-10 flex items-center gap-2 justify-self-end">
-                <LanguageSwitcher />
-                {reserve(`min-h-9 px-4 ${english ? "text-[10px] tracking-[0.12em] uppercase" : "text-[13px]"}`)}
-              </div>
             </div>
-
-            <div className="flex items-center justify-center pb-2">
-              <div className="flex flex-col items-center mx-auto">
-                <div className="w-full h-px bg-[#8b7355] mb-2" />
-                <nav aria-label="Main navigation" className="flex items-center justify-center gap-2 lg:gap-3 xl:gap-5">
-                  {allNavLinks.map((link) => {
-                    const hasDropdown = "dropdown" in link && link.dropdown;
-                    return (
-                      <div
-                        key={link.label}
-                        className="relative"
-                        onMouseEnter={() => hasDropdown && setActiveDropdown(link.label)}
-                        onMouseLeave={() => setActiveDropdown(null)}
-                        onFocus={() => hasDropdown && setActiveDropdown(link.label)}
-                        onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null); }}
-                        onKeyDown={(event) => {
-                          if (event.key === "Escape") {
-                            event.currentTarget.querySelector<HTMLElement>("button, a")?.focus();
-                            setActiveDropdown(null);
-                          }
-                        }}
-                      >
-                        {link.href === "#" ? (
-                          <button type="button" aria-expanded={activeDropdown === link.label} onClick={() => setActiveDropdown(link.label)} className={navClass}>
-                            {link.label}
-                            {hasDropdown && (
-                              <svg className="w-2 h-2 xl:w-2.5 xl:h-2.5 ml-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                              </svg>
-                            )}
-                          </button>
-                        ) : (
-                          <LocaleLink href={link.href} className={navClass} aria-expanded={hasDropdown ? activeDropdown === link.label : undefined}>
-                            {link.label}
-                            {hasDropdown && (
-                              <svg className="w-2 h-2 xl:w-2.5 xl:h-2.5 ml-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                              </svg>
-                            )}
-                          </LocaleLink>
-                        )}
-
+            <nav
+              aria-label="Main navigation"
+              dir={locale === "ar" ? "rtl" : "ltr"}
+              className="mx-auto flex min-h-8 w-fit max-w-full flex-wrap items-center justify-center gap-x-2 border-t border-[#ded5c8] xl:gap-x-2.5 2xl:gap-x-4"
+            >
+              {allNavLinks.map((link) => {
+                const hasDropdown = "dropdown" in link && link.dropdown;
+                return (
+                  <div
+                    key={link.label}
+                    className="relative"
+                    onMouseEnter={() => hasDropdown && setActiveDropdown(link.label)}
+                    onMouseLeave={() => setActiveDropdown(null)}
+                    onFocus={() => hasDropdown && setActiveDropdown(link.label)}
+                    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null); }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        event.currentTarget.querySelector<HTMLElement>("button, a")?.focus();
+                        setActiveDropdown(null);
+                      }
+                    }}
+                  >
+                    {link.href === "#" ? (
+                      <button type="button" aria-expanded={activeDropdown === link.label} onClick={() => setActiveDropdown(link.label)} className={navClass}>
+                        {link.label}
                         {hasDropdown && (
-                          <AnimatePresence>
-                            {activeDropdown === link.label && (
-                              <motion.div
-                                initial={{ opacity: 0, y: 8 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: 8 }}
-                                transition={{ duration: 0.15 }}
-                                className="absolute top-full start-0 w-56 bg-white shadow-lg border border-gray-100 z-50"
-                              >
-                                <div className="py-1">
-                                  {link.dropdown.map((item) => (
-                                    <LocaleLink
-                                      key={item.href}
-                                      href={item.href}
-                                      className={
-                                        !english
-                                          ? "block px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-[#8b7355] transition-colors"
-                                          : "block px-4 py-2.5 text-[10px] tracking-[0.12em] uppercase font-medium text-gray-700 hover:bg-gray-50 hover:text-[#8b7355] transition-colors"
-                                      }
-                                    >
-                                      {item.label}
-                                    </LocaleLink>
-                                  ))}
-                                </div>
-                              </motion.div>
-                            )}
-                          </AnimatePresence>
+                          <svg className="w-2 h-2 xl:w-2.5 xl:h-2.5 ml-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
                         )}
-                      </div>
-                    );
-                  })}
-                </nav>
-              </div>
-            </div>
+                      </button>
+                    ) : (
+                      <LocaleLink href={link.href} className={navClass} aria-expanded={hasDropdown ? activeDropdown === link.label : undefined}>
+                        {link.label}
+                        {hasDropdown && (
+                          <svg className="w-2 h-2 xl:w-2.5 xl:h-2.5 ml-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                          </svg>
+                        )}
+                      </LocaleLink>
+                    )}
+
+                    {hasDropdown && (
+                      <AnimatePresence>
+                        {activeDropdown === link.label && (
+                          <motion.div
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: 8 }}
+                            transition={{ duration: 0.15 }}
+                            className="absolute top-full start-0 w-56 bg-white shadow-lg border border-gray-100 z-50"
+                          >
+                            <div className="py-1">
+                              {link.dropdown.map((item) => (
+                                <LocaleLink
+                                  key={item.href}
+                                  href={item.href}
+                                  className={
+                                    !english
+                                      ? "block px-4 py-2.5 text-[13px] font-medium text-gray-700 hover:bg-gray-50 hover:text-[#8b7355] transition-colors"
+                                      : "block px-4 py-2.5 text-[10px] tracking-[0.12em] uppercase font-medium text-gray-700 hover:bg-gray-50 hover:text-[#8b7355] transition-colors"
+                                  }
+                                >
+                                  {item.label}
+                                </LocaleLink>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    )}
+                  </div>
+                );
+              })}
+            </nav>
+          </div>
+
+          <div className="relative z-10 flex items-center gap-1 justify-self-end xl:gap-2">
+            <LanguageSwitcher />
+            {reserve(`min-h-9 px-3 xl:px-4 ${english ? "text-[10px] tracking-[0.1em] uppercase" : "text-[12px]"}`)}
           </div>
         </div>
 
-        <div className="lg:hidden">
+        <div className="min-[1120px]:hidden">
           <div className="container mx-auto px-2 min-[375px]:px-3 sm:px-4">
             <div className="flex items-center justify-between gap-1 h-16" dir="ltr">
               <LocaleLink href="/" className="flex-shrink-0">
