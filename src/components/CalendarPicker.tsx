@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { hotelDateValue } from "@/lib/guest-form-validation";
 
 interface CalendarPickerProps {
@@ -12,7 +13,7 @@ interface CalendarPickerProps {
 
 export default function CalendarPicker({ value, onChange, minDate = new Date(), required = false, id = "event-date" }: CalendarPickerProps) {
   return (
-    <input
+    <ClientCopy><input
       id={id}
       type="date"
       name="eventDate"
@@ -22,6 +23,6 @@ export default function CalendarPicker({ value, onChange, minDate = new Date(), 
       onChange={(event) => onChange(event.target.value)}
       required={required}
       className="w-full min-w-0 px-4 py-3 bg-white hairline-border focus:border-[--color-accent] focus:outline-none transition-colors"
-    />
+    /></ClientCopy>
   );
 }

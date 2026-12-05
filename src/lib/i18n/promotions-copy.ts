@@ -339,7 +339,7 @@ const promotionsTh: Record<PromoSlug, PromoCopy> = {
 };
 
 export function getPromotionsPageCopy(locale: Locale) {
-  return promotionsPage[locale];
+  return promotionsPage[locale === "th" ? "th" : "en"];
 }
 
 export function getLocalizedPromotion<T extends (typeof PROMOTIONS)[number]>(promo: T, locale: Locale) {

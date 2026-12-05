@@ -1,8 +1,9 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 
 interface BlogPost {
   id: string;
@@ -46,7 +47,7 @@ export default function BlogSection() {
   }
 
   return (
-    <section className="py-20 md:py-28 bg-[#faf9f7]">
+    <ClientCopy><section className="py-20 md:py-28 bg-[#faf9f7]">
       <div className="container mx-auto px-6">
         {/* Header */}
         <div className="text-center mb-12">
@@ -136,6 +137,6 @@ export default function BlogSection() {
           </Link>
         </div>
       </div>
-    </section>
+    </section></ClientCopy>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 
@@ -75,7 +76,7 @@ export function StyledSelect({ label, value, onChange, options, disabled = false
     }
   };
 
-  return <div className="min-w-40">
+  return <ClientCopy><div className="min-w-40">
     <label id={`${id}-label`} className="mb-1.5 block text-xs font-medium text-gray-600">{label}</label>
     <button ref={trigger} type="button" role="combobox" aria-labelledby={`${id}-label`}
       aria-expanded={open} aria-controls={open ? `${id}-list` : undefined} aria-haspopup="listbox"
@@ -96,5 +97,5 @@ export function StyledSelect({ label, value, onChange, options, disabled = false
         {option.label}
       </li>)}
     </ul>, document.body)}
-  </div>;
+  </div></ClientCopy>;
 }

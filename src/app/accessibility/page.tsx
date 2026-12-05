@@ -1,16 +1,19 @@
-import { Metadata } from "next";
-import Link from "next/link";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Accessibility",
-  description:
-    "Royal Phuket City Hotel's commitment to accessibility for guests with disabilities. Learn about our accessible facilities, services, and accommodations.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/accessibility`,
-  },
-};
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Accessibility",
+    description:
+      "Royal Phuket City Hotel's commitment to accessibility for guests with disabilities. Learn about our accessible facilities, services, and accommodations.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/accessibility`,
+    },
+});
+}
 
 const accessibilityFeatures = [
   {
@@ -101,7 +104,7 @@ const services = [
 
 export default function AccessibilityPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Accessibility"
         subtitle="Welcoming All Guests"
@@ -270,6 +273,6 @@ export default function AccessibilityPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

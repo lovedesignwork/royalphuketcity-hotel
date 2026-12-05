@@ -1,8 +1,10 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { MICE_EVENT_TYPE_SLUGS } from "@/lib/mice-event-types-data";
 import HeroSection from "@/components/HeroSection";
 import EventInquiryForm from "@/components/EventInquiryForm";
@@ -25,14 +27,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const eventData = getLocalizedMiceType(type, locale);
 
   if (!eventData) {
-    return {
+    return localizeMetadata({
       title: "Event Not Found",
-    };
+    });
   }
 
   const path = localizeHref(`/meeting-events/${eventData.slug}`, locale);
 
-  return {
+  return localizeMetadata({
     title: eventData.title,
     description: eventData.metaDescription,
     keywords: eventData.seoKeywords.join(", "),
@@ -44,7 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       url: `${SITE_CONFIG.url}${path}`,
       locale: locale === "th" ? "th_TH" : "en_US",
     },
-  };
+  });
 }
 
 export default async function MiceEventTypePage({ params }: PageProps) {
@@ -63,7 +65,7 @@ export default async function MiceEventTypePage({ params }: PageProps) {
     .filter((item): item is NonNullable<typeof item> => Boolean(item));
 
   return (
-    <div>
+    <ServerCopy><div>
       {/* Hero Section */}
       <HeroSection
         title={eventData.title}
@@ -414,6 +416,6 @@ export default async function MiceEventTypePage({ params }: PageProps) {
           ))}
         </ul>
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

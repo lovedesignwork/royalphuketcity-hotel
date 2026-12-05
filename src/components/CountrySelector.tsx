@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import type { Country } from "react-phone-number-input";
 
 const COUNTRIES: { code: Country; name: string }[] = [
@@ -138,7 +139,7 @@ interface CountrySelectorProps {
 
 export default function CountrySelector({ value, onChange, required = false, id = "country" }: CountrySelectorProps) {
   return (
-    <select
+    <ClientCopy><select
       id={id}
       name="country"
       aria-label="Country"
@@ -150,6 +151,6 @@ export default function CountrySelector({ value, onChange, required = false, id 
     >
       <option value="">Select Country</option>
       {COUNTRIES.map((country) => <option key={country.code} value={country.name}>{country.name}</option>)}
-    </select>
+    </select></ClientCopy>
   );
 }

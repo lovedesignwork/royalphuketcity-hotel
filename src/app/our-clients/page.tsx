@@ -1,38 +1,41 @@
-import { Metadata } from "next";
-import Link from "next/link";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection, SectionHeading, CTABanner } from "@/components";
 import { SITE_CONFIG } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Our Clients",
-  description:
-    "Trusted by leading corporations, government agencies, and organizations for meetings, events, and corporate stays at Royal Phuket City Hotel.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/our-clients`,
-  },
-  openGraph: {
-    title: "Our Clients | Royal Phuket City Hotel",
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Our Clients",
     description:
-      "Trusted partner for leading corporations and organizations for meetings and corporate stays.",
-    url: `${SITE_CONFIG.url}/our-clients`,
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        alt: "Our Clients - Royal Phuket City Hotel",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Our Clients | Royal Phuket City Hotel",
-    description:
-      "Trusted partner for leading corporations and organizations.",
-    images: ["/images/og-image.jpg"],
-  },
-};
+      "Trusted by leading corporations, government agencies, and organizations for meetings, events, and corporate stays at Royal Phuket City Hotel.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/our-clients`,
+    },
+    openGraph: {
+      title: "Our Clients | Royal Phuket City Hotel",
+      description:
+        "Trusted partner for leading corporations and organizations for meetings and corporate stays.",
+      url: `${SITE_CONFIG.url}/our-clients`,
+      siteName: SITE_CONFIG.name,
+      images: [
+        {
+          url: "/images/og-image.jpg",
+          alt: "Our Clients - Royal Phuket City Hotel",
+        },
+      ],
+      locale: "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Our Clients | Royal Phuket City Hotel",
+      description:
+        "Trusted partner for leading corporations and organizations.",
+      images: ["/images/og-image.jpg"],
+    },
+});
+}
 
 const clientCategories = [
   {
@@ -123,7 +126,7 @@ const partnerships = [
 
 export default function OurClientsPage() {
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title="Our Clients"
@@ -280,6 +283,6 @@ export default function OurClientsPage() {
         subtitle="Start Your Partnership Today"
         image="https://images.unsplash.com/photo-1511578314322-379afb476865?q=80&w=2069&auto=format&fit=crop"
       />
-    </>
+    </></ServerCopy>
   );
 }

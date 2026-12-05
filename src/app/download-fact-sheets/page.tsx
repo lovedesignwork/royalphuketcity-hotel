@@ -1,10 +1,11 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { trackInquirySuccess } from "@/lib/analytics-events";
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import HeroSection from "@/components/HeroSection";
 import CountryPhoneSelector from "@/components/CountryPhoneSelector";
 
@@ -45,14 +46,14 @@ function FlagIcon({ langCode, size = 24 }: { langCode: string; size?: number }) 
   if (!flag) return null;
   
   return (
-    <Image
+    <ClientCopy><Image
       src={`https://flagcdn.com/w40/${flag.code}.png`}
       alt={flag.name}
       width={size}
       height={Math.round(size * 0.75)}
       className="inline-block object-cover"
       style={{ borderRadius: 2 }}
-    />
+    /></ClientCopy>
   );
 }
 
@@ -216,7 +217,7 @@ export default function DownloadFactSheetsPage() {
   };
 
   return (
-    <div>
+    <ClientCopy><div>
       <HeroSection
         title="Downloads"
         subtitle="Brochures & Fact Sheets"
@@ -576,6 +577,6 @@ export default function DownloadFactSheetsPage() {
           </div>
         </div>
       </section>
-    </div>
+    </div></ClientCopy>
   );
 }

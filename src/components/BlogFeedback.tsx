@@ -1,4 +1,5 @@
 "use client";
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useState } from "react";
 
 export default function BlogFeedback({ slug }: { slug: string }) {
@@ -27,9 +28,9 @@ export default function BlogFeedback({ slug }: { slug: string }) {
     } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to save your vote."); }
     finally { setBusy(false); }
   }
-  return <section className="mt-12 py-8 border-t border-gray-200" aria-label="Article feedback">
+  return <ClientCopy><section className="mt-12 py-8 border-t border-gray-200" aria-label="Article feedback">
     <h2 className="font-heading text-2xl mb-4">Was this helpful?</h2>
     <div className="flex flex-wrap gap-3">{[[1, "Yes, helpful"], [-1, "No, not helpful"]].map(([value, label]) => <button key={value} disabled={busy} onClick={() => submit(Number(value))} aria-pressed={vote === value} className={`px-4 py-3 border disabled:opacity-50 ${vote === value ? "border-[#8B7355] bg-[#8B7355]/10" : "border-gray-200"}`}>{label}{counts && ` (${value === 1 ? counts.likes : counts.dislikes})`}</button>)}</div>
     <p role="status" className="mt-3 text-sm text-gray-600">{message}</p>
-  </section>;
+  </section></ClientCopy>;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import CountryPhoneSelector from "@/components/CountryPhoneSelector";
@@ -108,7 +109,7 @@ export default function SpaBookingForm() {
 
   if (status === "success") {
     return (
-      <div role="status" className="rounded-[16px] bg-[var(--m-card)] p-5 text-center">
+      <ClientCopy><div role="status" className="rounded-[16px] bg-[var(--m-card)] p-5 text-center">
         <p className="text-sm text-[var(--m-gold)]">Request sent</p>
         <h2 className="mt-2 font-heading text-2xl">Your spa request is received</h2>
         {reference ? (
@@ -127,12 +128,12 @@ export default function SpaBookingForm() {
         >
           Browse treatments
         </MobileLink>
-      </div>
+      </div></ClientCopy>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="min-w-0 space-y-5">
+    <ClientCopy><form onSubmit={handleSubmit} className="min-w-0 space-y-5">
       <p className="text-sm text-[var(--m-muted)]">
         Request a slot during your stay. The spa will confirm availability. Pay at the spa. Hotel guests get 10% off.
       </p>
@@ -350,6 +351,6 @@ export default function SpaBookingForm() {
           Pay online on spa site
         </a>
       ) : null}
-    </form>
+    </form></ClientCopy>
   );
 }

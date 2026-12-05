@@ -1,6 +1,4 @@
-import type { Locale } from "@/lib/i18n/config";
-
-type LocalizedText = Record<Locale, string>;
+type LocalizedText = { en: string; th: string };
 
 export interface PreFooterGroup {
   id: string;

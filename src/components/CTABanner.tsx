@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import ReserveButton from "./ReserveButton";
@@ -22,7 +23,7 @@ export default function CTABanner({
   tall = false,
 }: CTABannerProps) {
   return (
-    <section className={`relative ${tall ? "py-32 md:py-[350px] lg:py-[430px]" : "py-24 md:py-32"}`}>
+    <ClientCopy><section className={`relative ${tall ? "py-32 md:py-[350px] lg:py-[430px]" : "py-24 md:py-32"}`}>
       {/* Background Image */}
       <Image
         src={image}
@@ -57,6 +58,6 @@ export default function CTABanner({
           <ReserveButton variant={buttonVariant} size="large" />
         </motion.div>
       </div>
-    </section>
+    </section></ClientCopy>
   );
 }

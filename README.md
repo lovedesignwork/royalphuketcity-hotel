@@ -161,12 +161,25 @@ vercel
 - Auto-generated `sitemap.xml` and `robots.txt`
 - Semantic HTML throughout
 
-Public metadata is included in the initial HTML head. The sitemap includes published
-articles and real content routes; it excludes private pages, noindexed policies, and
-Thai previews. Thai indexing and reciprocal language alternatives follow
-`SHOW_LANGUAGE_SWITCHER` in `src/lib/i18n/config.ts`, which stays off until the
-translations are approved. Set `GOOGLE_SITE_VERIFICATION` only to a real Search
-Console HTML verification token, if that verification method is used.
+Public metadata is included in the initial HTML head. The sitemap lists the English
+content routes and published articles. Localized routes remain available to visitors
+with a noindex header while the copy is reviewed.
+
+The public language menu uses English, Thai, Russian, Arabic, Hindi, Japanese,
+Korean and Simplified Chinese. English uses the existing URLs. Other languages use locale prefixes such as
+`/ja/rooms-suites`. Existing Thai translations take precedence over the generated
+catalog.
+
+After adding or editing public website copy, refresh the checked-in translation
+catalogs with `node scripts/generate-translations.cjs https://royalphuketcity.com`.
+The optional public origin supplies published pages and articles from its sitemap.
+Append a language code, such as `zh`, to refresh only that catalog.
+Review the generated translations before publishing. Public pages render using
+the server catalogs in `src/lib/i18n/catalogs`. Use `ServerCopy` for public
+server-rendered copy and `ClientCopy` for copy owned by interactive components.
+The root layout supplies a smaller catalog of those interactive strings. To
+rebuild this subset from existing translations, run
+`node scripts/generate-translations.cjs --client-only`.
 
 Blog pages read published articles directly from the server database. Saved draft
 previews require an authenticated admin at `/admin/blog/[id]/preview`. Public

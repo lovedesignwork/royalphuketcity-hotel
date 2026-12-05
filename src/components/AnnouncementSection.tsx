@@ -1,9 +1,11 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { isTwistFestivePoster } from "@/lib/twist-festive";
 import FestiveAnnouncementDetails, { festiveAnnouncementActionClass } from "./FestiveAnnouncementDetails";
 
@@ -21,13 +23,14 @@ interface Announcement {
 }
 
 export default function AnnouncementSection() {
+  const { locale } = useLocale();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   useEffect(() => {
     const controller = new AbortController();
     async function fetchAnnouncements() {
       try {
-        const res = await fetch("/api/announcements", { signal: controller.signal, cache: "no-store" });
+        const res = await fetch(`/api/announcements?locale=${locale}`, { signal: controller.signal, cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (!controller.signal.aborted) setAnnouncements(data.announcements ?? []);
@@ -39,13 +42,13 @@ export default function AnnouncementSection() {
 
     void fetchAnnouncements();
     return () => controller.abort();
-  }, []);
+  }, [locale]);
 
   if (!announcements.length) return null;
   const paired = announcements.length > 1;
 
   return (
-    <section id="announcements" aria-labelledby="homepage-announcements-heading" className="py-20 md:py-28 bg-white relative overflow-hidden">
+    <ClientCopy><section id="announcements" aria-labelledby="homepage-announcements-heading" className="py-20 md:py-28 bg-white relative overflow-hidden">
 
       <div className="container mx-auto px-6 relative z-10">
         {/* Special Announcement Badge */}
@@ -64,7 +67,7 @@ export default function AnnouncementSection() {
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#8B7355]/30 to-transparent" />
-    </section>
+    </section></ClientCopy>
   );
 }
 
@@ -87,7 +90,7 @@ function AnnouncementCard({ announcement, paired }: { announcement: Announcement
       />
     );
     return (
-      <article className={`flex min-w-0 flex-col overflow-hidden border border-[#8B7355]/30 bg-[#1a1a2e] shadow-2xl ${paired ? "" : "mx-auto w-full max-w-xl"}`}>
+      <ClientCopy><article className={`flex min-w-0 flex-col overflow-hidden border border-[#8B7355]/30 bg-[#1a1a2e] shadow-2xl ${paired ? "" : "mx-auto w-full max-w-xl"}`}>
         {linkHref ? (
           <Link href={linkHref} target={isExternal ? "_blank" : undefined} rel={isExternal ? "noopener noreferrer" : undefined}
             aria-label={`View event details for ${announcement.title}`}
@@ -107,12 +110,12 @@ function AnnouncementCard({ announcement, paired }: { announcement: Announcement
             </Link>
           )}
         />
-      </article>
+      </article></ClientCopy>
     );
   }
 
   return (
-    <article className="relative flex min-w-0 flex-col bg-[#1a1a2e] border border-[#8B7355]/30 overflow-hidden shadow-2xl">
+    <ClientCopy><article className="relative flex min-w-0 flex-col bg-[#1a1a2e] border border-[#8B7355]/30 overflow-hidden shadow-2xl">
 
       <div className={`grid flex-1 ${paired ? "grid-rows-[auto_1fr]" : "lg:grid-cols-2"}`}>
         {/* Image Side */}
@@ -188,6 +191,6 @@ function AnnouncementCard({ announcement, paired }: { announcement: Announcement
 
       {/* Decorative corner accents */}
       <div className="absolute bottom-4 right-4 w-12 h-12 border-b-2 border-r-2 border-[#8B7355]/40" />
-    </article>
+    </article></ClientCopy>
   );
 }

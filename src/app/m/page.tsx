@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import {
   Bed,
@@ -17,13 +19,15 @@ import { HOTEL_INFO, PROMOTIONS, RESTAURANTS } from "@/lib/constants";
 import { desktopCanonicalUrl, mobileRobots } from "@/lib/mobile";
 import { isPromotionActive } from "@/lib/promotion-validity";
 
-export const metadata = {
-  title: "Your stay",
-  description:
-    "Guest guide for your stay at Royal Phuket City Hotel. Front desk, dining hours, pool, and hotel services.",
-  robots: mobileRobots,
-  alternates: { canonical: desktopCanonicalUrl("/") },
-};
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Your stay",
+    description:
+      "Guest guide for your stay at Royal Phuket City Hotel. Front desk, dining hours, pool, and hotel services.",
+    robots: mobileRobots,
+    alternates: { canonical: desktopCanonicalUrl("/") },
+});
+}
 
 const telHref = `tel:${HOTEL_INFO.phone.replace(/\s/g, "")}`;
 
@@ -37,7 +41,7 @@ const today = [
 export default function MobileHomePage() {
   const activePromotions = PROMOTIONS.filter((promo) => isPromotionActive(promo.validUntil));
   return (
-    <div className="mobile-content">
+    <ServerCopy><div className="mobile-content">
       <section className="relative h-[320px] overflow-hidden">
         <Image
           src="/images/HOTEL WEBSITE/RPC-Main-Image.jpg"
@@ -281,6 +285,6 @@ export default function MobileHomePage() {
           </span>
         </MobileLink>
       </section>
-    </div>
+    </div></ServerCopy>
   );
 }

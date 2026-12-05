@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState, useRef } from "react";
 import CountryPhoneSelector from "./CountryPhoneSelector";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -87,7 +88,7 @@ export default function ContactForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <ClientCopy><form onSubmit={handleSubmit} className="space-y-6">
       {/* Success Message */}
       {status === "success" && (
         <div role="status" className="p-4 bg-green-50 border border-green-200 text-green-800 text-sm">
@@ -262,6 +263,6 @@ export default function ContactForm() {
       >
         {status === "loading" ? t.form.sending : t.form.send}
       </button>
-    </form>
+    </form></ClientCopy>
   );
 }

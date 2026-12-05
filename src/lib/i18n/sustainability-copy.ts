@@ -201,5 +201,5 @@ export const sustainabilityPage = {
 } as const;
 
 export function getSustainabilityCopy(locale: Locale) {
-  return sustainabilityPage[locale];
+  return sustainabilityPage[locale === "th" ? "th" : "en"];
 }

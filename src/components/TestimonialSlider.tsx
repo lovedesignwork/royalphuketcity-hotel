@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -65,7 +66,7 @@ export default function TestimonialSlider() {
   };
 
   return (
-    <section className="relative py-20 md:py-28 overflow-hidden">
+    <ClientCopy><section className="relative py-20 md:py-28 overflow-hidden">
       {/* Background Image */}
       <Image
         src="/images/HOTEL WEBSITE/RPCHotel.jpg"
@@ -177,6 +178,6 @@ export default function TestimonialSlider() {
           </div>
         </div>
       </div>
-    </section>
+    </section></ClientCopy>
   );
 }

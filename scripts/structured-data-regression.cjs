@@ -21,9 +21,12 @@ function load(filename) {
   function localRequire(name) {
     if (name === "@/lib/blog") return { getPublishedPost: async () => null, getPublishedPosts: async () => ({posts: [], total: 0}) };
     if (name === "next/navigation") return { notFound: () => { throw new Error("NEXT_NOT_FOUND"); } };
-    if (name === "next/link") return ({ children, href, ...props }) => React.createElement("a", { href, ...props }, children);
+    if (name === "next/link" || name === "@/components/i18n/LocaleLink") return ({ children, href, ...props }) => React.createElement("a", { href, ...props }, children);
     if (name === "@/components/i18n/LocaleLink") return ({ children, href, ...props }) => React.createElement("a", { href, ...props }, children);
     if (name === "@/components/i18n/LocaleProvider") return { useLocale: () => ({ locale: "en" }) };
+    if (name === "@/components/i18n/ServerCopy" || name === "@/components/i18n/ClientCopy") return ({ children }) => children;
+    if (name === "@/lib/i18n/metadata-copy") return { localizeMetadata: async (metadata) => metadata };
+    if (name === "@/lib/i18n/server-copy" || name === "@/lib/i18n/article-copy") return {};
     if (name === "@/lib/i18n/get-locale") return { getLocale: async () => "en" };
     if (name === "@/components/ImageGallery") return () => null;
     if (name === "@/components") return {
@@ -113,7 +116,7 @@ test("room images are absolute, decimal floor sizes are retained and breadcrumbs
   assert.deepEqual(crumbs.itemListElement.map((item) => item.position), [1, 2]);
 });
 
-test("all 15 landing pages render content, breadcrumbs, matching FAQs and unique canonicals", async () => {
+test("all landing pages render content, breadcrumbs, matching FAQs and unique canonicals", async () => {
   const canonicals = new Set();
   for (const slug of SEO_PAGE_SLUGS) {
     const props = { params: Promise.resolve({ slug }) };
@@ -145,7 +148,8 @@ test("all 15 landing pages render content, breadcrumbs, matching FAQs and unique
       const actualPage = fs.existsSync(path.join(root, "src/app", href, "page.tsx"));
       const knownLanding = Boolean(SEO_PAGES[href.slice(1)]);
       const room = href.startsWith("/rooms-suites/") && Boolean(load("src/lib/room-data.ts").ROOM_DETAILS[href.split("/").pop()]);
-      assert(actualPage || knownLanding || room, `${slug}: broken content link ${href}`);
+      const article = fs.existsSync(path.join(root, "content/blog", `${href.slice(1)}.json`));
+      assert(actualPage || knownLanding || room || article, `${slug}: broken content link ${href}`);
     }
   }
   assert.equal(canonicals.size, SEO_PAGE_SLUGS.length);

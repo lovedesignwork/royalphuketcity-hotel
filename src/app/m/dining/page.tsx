@@ -1,16 +1,20 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import VisualCard from "@/components/mobile/VisualCard";
 import { RESTAURANTS } from "@/lib/constants";
 import { mobileMetadata } from "@/lib/mobile";
 
-export const metadata = mobileMetadata(
-  "Dining",
-  "/dining",
-  "Yan Long Cantonese dining and TWIST rooftop at Royal Phuket City Hotel."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "Dining",
+    "/dining",
+    "Yan Long Cantonese dining and TWIST rooftop at Royal Phuket City Hotel."
+  ));
+}
 
 export default function MobileDiningPage() {
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-4 text-sm text-[var(--m-muted)]">
         Hours and floors for tonight. Call the desk to reserve a table.
       </p>
@@ -30,6 +34,6 @@ export default function MobileDiningPage() {
           </div>
         ))}
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

@@ -75,15 +75,17 @@ test("authorized admin requests still continue through middleware", async () => 
   assert.equal(env.signOuts, 0);
 });
 
-test("Thai API aliases reject before any rewrite or handler for both hosts and methods", async () => {
+test("localized API aliases reject before any rewrite for both hosts and methods", async () => {
   const env = harness();
   for (const host of ["royalphuketcity.com", "m.royalphuketcity.com"]) {
-    for (const route of ["/th/api", "/th/api/admin/blog?preview=true", "/th/api/contact"]) {
-      for (const method of ["GET", "POST"]) {
-        const response = await env.run(route, method, host);
-        assert.equal(response.status, 404);
-        assert.equal(response.headers.get("x-middleware-next"), null);
-        assert.equal(response.headers.get("x-middleware-rewrite"), null);
+    for (const locale of ["th", "ru", "ar", "hi", "ja", "ko", "zh"]) {
+      for (const route of ["/api", "/api/admin/blog?preview=true", "/api/contact"]) {
+        for (const method of ["GET", "POST"]) {
+          const response = await env.run(`/${locale}${route}`, method, host);
+          assert.equal(response.status, 404);
+          assert.equal(response.headers.get("x-middleware-next"), null);
+          assert.equal(response.headers.get("x-middleware-rewrite"), null);
+        }
       }
     }
   }
@@ -150,13 +152,18 @@ test("public APIs and localized public pages keep working", async () => {
   assert.equal(env.sessionChecks, 0);
 });
 
-test("Thai preview keeps query and locale while its cookie cannot redirect English visitors before launch", async () => {
+test("localized pages keep their query and use the chosen language on unprefixed visits", async () => {
   const env = harness();
-  const preview = await env.run("/th/contact?topic=wedding");
-  assert.equal(preview.headers.get("x-middleware-rewrite"), "https://royalphuketcity.com/contact?topic=wedding");
-  assert.equal(preview.headers.get("x-middleware-request-x-locale"), "th");
-  assert.equal(preview.cookies.get("rpc_locale").value, "th");
-  const english = await env.run("/contact?topic=wedding", "GET", "royalphuketcity.com", { cookie: "rpc_locale=th" });
+  const host = "royalphuketcity.com";
+  for (const locale of ["th", "ru", "ar", "hi", "ja", "ko", "zh"]) {
+    const page = await env.run(`/${locale}/contact?topic=wedding`, "GET", host, { "sec-fetch-dest": "document" });
+    assert.equal(page.headers.get("x-middleware-rewrite"), `https://${host}/contact?topic=wedding`);
+    assert.equal(page.headers.get("x-middleware-request-x-locale"), locale);
+    assert.equal(page.cookies.get("rpc_locale").value, locale);
+    const preferred = await env.run("/contact?topic=wedding", "GET", host, { cookie: `rpc_locale=${locale}` });
+    assert.equal(preferred.headers.get("location"), `https://${host}/${locale}/contact?topic=wedding`);
+  }
+  const english = await env.run("/contact?topic=wedding", "GET", host, { cookie: "rpc_locale=en" });
   assert.equal(english.headers.get("location"), null);
   assert.equal(english.headers.get("x-middleware-request-x-locale"), "en");
   assert.equal(english.headers.get("x-middleware-next"), "1");

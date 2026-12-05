@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -85,7 +86,7 @@ export default function PhotoSlider() {
   const getIndex = (offset: number) => (current + offset) % total;
 
   return (
-    <section className="relative w-full overflow-hidden">
+    <ClientCopy><section className="relative w-full overflow-hidden">
       {/* 3-column photo strip — moves 1 at a time */}
       <div className="relative w-full">
         <AnimatePresence mode="popLayout" custom={direction} initial={false}>
@@ -153,6 +154,6 @@ export default function PhotoSlider() {
           </button>
         ))}
       </div>
-    </section>
+    </section></ClientCopy>
   );
 }

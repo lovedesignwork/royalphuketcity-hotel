@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { getSupabaseClient } from "@/lib/supabase";
+import { isLocale } from "@/lib/i18n/config";
+import { getTranslator } from "@/lib/i18n/server-copy";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
     const supabase = getSupabaseClient();
     if (!supabase) {
@@ -45,7 +47,20 @@ export async function GET() {
       return true;
     });
 
-    return NextResponse.json({ announcements: validAnnouncements.slice(0, 2) });
+    const announcements = validAnnouncements.slice(0, 2);
+    const locale = new URL(request.url).searchParams.get("locale");
+    if (!isLocale(locale) || locale === "en") return NextResponse.json({ announcements });
+
+    const translate = await getTranslator(locale);
+    const localize = (text: unknown) => typeof text === "string" ? translate(text) : text;
+    return NextResponse.json({ announcements: announcements.map((item) => ({
+      ...item,
+      title: localize(item.title),
+      subtitle: localize(item.subtitle),
+      description: localize(item.description),
+      image_alt: localize(item.image_alt),
+      button_text: localize(item.button_text),
+    })) });
   } catch (error) {
     console.error("Error in announcements API:", error);
     return NextResponse.json({ announcements: [] });

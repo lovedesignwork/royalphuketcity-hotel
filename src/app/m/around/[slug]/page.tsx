@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { notFound } from "next/navigation";
 import { MapPin } from "@phosphor-icons/react/dist/ssr";
 import ExpandableMap from "@/components/mobile/ExpandableMap";
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   const { slug } = await params;
   const section = getAroundSection(slug);
   if (!section) notFound();
-  return mobileMetadata(section.title, `/around/${slug}`, section.intro);
+  return localizeMetadata(mobileMetadata(section.title, `/around/${slug}`, section.intro));
 }
 
 export default async function MobileAroundSectionPage({
@@ -31,7 +33,7 @@ export default async function MobileAroundSectionPage({
   if (!section) notFound();
 
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-5 text-sm text-[var(--m-muted)]">{section.intro}</p>
 
       <div className="space-y-4">
@@ -84,6 +86,6 @@ export default async function MobileAroundSectionPage({
           </article>
         ))}
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

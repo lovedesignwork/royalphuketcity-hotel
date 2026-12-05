@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState } from "react";
 import Image from "next/image";
 
@@ -24,7 +25,7 @@ export default function PhotoStrip({
   const fitClass = imageFit === "contain" ? "object-contain" : "object-cover";
 
   return (
-    <div className={padded ? "px-4" : undefined}>
+    <ClientCopy><div className={padded ? "px-4" : undefined}>
       <div className={`relative overflow-hidden bg-black/5 ${heroClassName}`}>
         <Image
           key={current.src}
@@ -83,6 +84,6 @@ export default function PhotoStrip({
           })}
         </div>
       ) : null}
-    </div>
+    </div></ClientCopy>
   );
 }

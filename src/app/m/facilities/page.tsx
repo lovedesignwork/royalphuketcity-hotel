@@ -1,17 +1,21 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import MobileLink from "@/components/mobile/MobileLink";
 import { FACILITIES } from "@/lib/constants";
 import { mobileMetadata } from "@/lib/mobile";
 
-export const metadata = mobileMetadata(
-  "Facilities",
-  "/facilities",
-  "Pool, spa, fitness, rooftop breakfast, and shuttle at Royal Phuket City Hotel."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "Facilities",
+    "/facilities",
+    "Pool, spa, fitness, rooftop breakfast, and shuttle at Royal Phuket City Hotel."
+  ));
+}
 
 export default function MobileFacilitiesPage() {
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-4 text-sm text-[var(--m-muted)]">
         A compact look at the hotel spaces guests use most.
       </p>
@@ -57,6 +61,6 @@ export default function MobileFacilitiesPage() {
           );
         })}
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

@@ -88,5 +88,5 @@ export const royalGreenPage = {
 } as const;
 
 export function getRoyalGreenCopy(locale: Locale) {
-  return royalGreenPage[locale];
+  return royalGreenPage[locale === "th" ? "th" : "en"];
 }

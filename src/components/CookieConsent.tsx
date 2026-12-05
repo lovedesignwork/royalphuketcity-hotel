@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useState } from "react";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import LocaleLink from "@/components/i18n/LocaleLink";
@@ -36,7 +37,7 @@ export default function CookieConsent({ aboveTabBar = false }: { aboveTabBar?: b
   if (!mounted || !visible) return null;
 
   return (
-    <>
+    <ClientCopy><>
       {/* Mobile: Fixed bottom bar */}
       <div
         role="dialog"
@@ -187,6 +188,6 @@ export default function CookieConsent({ aboveTabBar = false }: { aboveTabBar?: b
           padding-bottom: max(12px, env(safe-area-inset-bottom));
         }
       `}</style>
-    </>
+    </></ClientCopy>
   );
 }

@@ -4,8 +4,6 @@ import { ROOM_DETAILS } from "@/lib/room-data";
 import { SEO_PAGE_SLUGS } from "@/lib/seo-pages-data";
 import { WEDDING_TYPE_SLUGS } from "@/lib/wedding-types-data";
 import { MICE_EVENT_TYPE_SLUGS } from "@/lib/mice-event-types-data";
-import { SHOW_LANGUAGE_SWITCHER } from "@/lib/i18n/config";
-import { getPageAlternates } from "@/lib/seo-utils";
 import { getBlogPath } from "@/lib/blog-path";
 import { getPublishedPostSitemapEntries } from "@/lib/blog";
 
@@ -50,20 +48,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...SEO_PAGE_SLUGS.map((slug) => `/${slug}`),
   ];
 
-  const pages: MetadataRoute.Sitemap = [...new Set(paths)].flatMap((path) => {
-    const alternates = getPageAlternates(path);
-    const englishPage = { url: new URL(path, SITE_CONFIG.url).toString() };
-
-    // The Thai copy is still a preview. Do not submit noindexed pages or
-    // advertise language alternates until the existing launch flag is enabled.
-    if (!SHOW_LANGUAGE_SWITCHER) return [englishPage];
-
-    const languages = alternates?.languages as Record<string, string>;
-    return [
-      { ...englishPage, alternates: { languages } },
-      { url: languages.th, alternates: { languages } },
-    ];
-  });
+  const pages: MetadataRoute.Sitemap = [...new Set(paths)].map((path) => ({
+    url: new URL(path, SITE_CONFIG.url).toString(),
+  }));
 
   const posts = await getPublishedPostSitemapEntries();
   for (const post of posts) {

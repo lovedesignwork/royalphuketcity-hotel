@@ -1,9 +1,8 @@
-"use client";
-
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import ImageGallery from "@/components/ImageGallery";
 import LocaleLink from "@/components/i18n/LocaleLink";
-import { useLocale } from "@/components/i18n/LocaleProvider";
+import type { Locale } from "@/lib/i18n/config";
 import { getDiningVenueCopy } from "@/lib/i18n/dining-copy";
 import { getLocalizedRestaurants } from "@/lib/i18n/localized-data";
 import { RestaurantDetail } from "@/lib/restaurant-data";
@@ -12,12 +11,13 @@ import { localizeHref } from "@/lib/i18n/path";
 
 interface RestaurantPageTemplateProps {
   restaurant: RestaurantDetail;
+  locale?: Locale;
 }
 
 export default function RestaurantPageTemplate({
   restaurant,
+  locale = "en",
 }: RestaurantPageTemplateProps) {
-  const { locale } = useLocale();
   const t = getDiningVenueCopy(locale);
   const phoneHref = restaurant.phone
     ? `tel:${restaurant.phone.replace(/\s*(?:ext\.?|extension|x)\s*(\d+)$/i, ";ext=$1").replace(/[\s()-]/g, "")}`
@@ -27,7 +27,7 @@ export default function RestaurantPageTemplate({
   );
 
   return (
-    <>
+    <ServerCopy><>
       <RestaurantJsonLd
         name={restaurant.name}
         description={restaurant.description[0]}
@@ -210,6 +210,6 @@ export default function RestaurantPageTemplate({
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

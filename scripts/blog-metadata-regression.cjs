@@ -17,6 +17,8 @@ function metadataFor(post) {
   function requireMock(name) {
     if (name === "@/lib/constants") return { SITE_CONFIG: { name: hotelName, url: origin } };
     if (name === "@/lib/blog") return { getPublishedPost: async () => post };
+    if (name === "@/lib/i18n/metadata-copy") return { localizeMetadata: async (metadata) => metadata };
+    if (["@/lib/i18n/get-locale", "@/lib/i18n/server-copy", "@/lib/i18n/article-copy", "@/components/i18n/ServerCopy"].includes(name)) return {};
     if (name === "@/lib/article-content") return {};
     if (name === "@/lib/blog-path") return { getBlogPath: slug => `/${slug}` };
     if (name === "@/lib/article-editorial") {
@@ -27,7 +29,7 @@ function metadataFor(post) {
       vm.runInNewContext(compiled, { require: requireMock, module: editorial, exports: editorial.exports });
       return editorial.exports;
     }
-    if (["next/image", "next/link", "next/navigation", "@/components", "@/components/BlogFeedback", "@/components/BlogShare", "@/components/JsonLd"].includes(name)) return {};
+    if (["next/image", "next/navigation", "@/components/i18n/LocaleLink", "@/components", "@/components/BlogFeedback", "@/components/BlogShare", "@/components/JsonLd"].includes(name)) return {};
     return require(name);
   }
   vm.runInNewContext(source, { require: requireMock, module, exports: module.exports });

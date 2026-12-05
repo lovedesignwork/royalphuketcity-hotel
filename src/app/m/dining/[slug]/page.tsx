@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { notFound } from "next/navigation";
 import { Phone } from "@phosphor-icons/react/dist/ssr";
 import PhotoStrip from "@/components/mobile/PhotoStrip";
@@ -19,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   const { slug } = await params;
   const venue = Object.prototype.hasOwnProperty.call(RESTAURANT_DETAILS, slug) ? RESTAURANT_DETAILS[slug] : undefined;
   if (!venue) notFound();
-  return mobileMetadata(venue.name, `/dining/${slug}`, venue.description[0]);
+  return localizeMetadata(mobileMetadata(venue.name, `/dining/${slug}`, venue.description[0]));
 }
 
 const telHref = `tel:${HOTEL_INFO.phone.replace(/\s/g, "")}`;
@@ -34,7 +36,7 @@ export default async function MobileDiningDetailPage({
   if (!venue) notFound();
 
   return (
-    <div className="mobile-content pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
+    <ServerCopy><div className="mobile-content pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
       <PhotoStrip photos={venue.mobileImages ?? venue.images} />
 
       <div className="px-4 pt-5">
@@ -88,6 +90,6 @@ export default async function MobileDiningDetailPage({
           </div>
         ) : null}
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

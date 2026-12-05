@@ -1,20 +1,23 @@
-import { Metadata } from "next";
-import Link from "next/link";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Disclaimer",
-  description:
-    "Legal disclaimer for Royal Phuket City Hotel website including liability limitations, accuracy of information, and external links policy.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/disclaimer`,
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Disclaimer",
+    description:
+      "Legal disclaimer for Royal Phuket City Hotel website including liability limitations, accuracy of information, and external links policy.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/disclaimer`,
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+});
+}
 
 const sections = [
   {
@@ -91,7 +94,7 @@ const sections = [
 
 export default function DisclaimerPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Disclaimer"
         subtitle="Legal Notice"
@@ -180,6 +183,6 @@ export default function DisclaimerPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

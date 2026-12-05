@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState } from "react";
 
 export default function ArticleImageTools({ onInsert }: { onInsert: (html: string) => void }) {
@@ -24,7 +25,7 @@ export default function ArticleImageTools({ onInsert }: { onInsert: (html: strin
     } catch (error) { setError(error instanceof Error ? error.message : "Upload failed"); }
     finally { setBusy(false); }
   }
-  return <fieldset className="border border-gray-200 rounded-lg p-4 mt-5 space-y-3">
+  return <ClientCopy><fieldset className="border border-gray-200 rounded-lg p-4 mt-5 space-y-3">
     <legend className="text-sm font-medium px-1">Add a supporting image</legend>
     <p className="text-xs text-gray-500">Upload a new photograph owned by this article. It will be resized and compressed to WebP. The figure is appended below; move it beside the relevant section in the editor.</p>
     <label className="block text-sm">Image description<input value={alt} onChange={event => setAlt(event.target.value)} className="block w-full mt-1 px-3 py-2 border rounded-lg" /></label>
@@ -32,5 +33,5 @@ export default function ArticleImageTools({ onInsert }: { onInsert: (html: strin
     <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={generated} onChange={event => setGenerated(event.target.checked)} />AI-generated editorial illustration</label>
     <label className="block text-sm">{busy ? "Optimising image…" : "Choose image"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={busy} onChange={event => { void insert(event.target.files?.[0]); event.target.value = ""; }} className="block mt-2 text-sm" /></label>
     {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-  </fieldset>;
+  </fieldset></ClientCopy>;
 }

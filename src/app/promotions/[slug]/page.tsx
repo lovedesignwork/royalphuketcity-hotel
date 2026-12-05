@@ -1,9 +1,11 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { isPromotionActive } from "@/lib/promotion-validity";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { PROMOTIONS, EXTERNAL_LINKS, SITE_CONFIG } from "@/lib/constants";
 import { OfferJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { getLocale } from "@/lib/i18n/get-locale";
@@ -31,15 +33,15 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const base = PROMOTIONS.find((p) => p.slug === slug);
 
   if (!base) {
-    return {
+    return localizeMetadata({
       title: `${t.notFound} | Royal Phuket City Hotel`,
-    };
+    });
   }
 
   const promo = getLocalizedPromotion(base, locale);
   const path = localizeHref(`/promotions/${slug}`, locale);
 
-  return {
+  return localizeMetadata({
     title: `${promo.title} | ${t.promotions}`,
     description: promo.shortDescription,
     alternates: getPageAlternates(path, locale),
@@ -63,7 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description: promo.shortDescription,
       images: [promo.image],
     },
-  };
+  });
 }
 
 export default async function PromotionDetailPage({ params }: PageProps) {
@@ -83,7 +85,7 @@ export default async function PromotionDetailPage({ params }: PageProps) {
   );
 
   return (
-    <div>
+    <ServerCopy><div>
       <OfferJsonLd
         name={promo.title}
         description={promo.shortDescription}
@@ -275,6 +277,6 @@ export default async function PromotionDetailPage({ params }: PageProps) {
           </div>
         </div>
       </section>
-    </div>
+    </div></ServerCopy>
   );
 }

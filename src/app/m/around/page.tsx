@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import {
   Bicycle,
   Bus,
@@ -11,11 +13,13 @@ import MobileLink from "@/components/mobile/MobileLink";
 import { AROUND_SECTIONS } from "@/lib/around-phuket";
 import { mobileMetadata } from "@/lib/mobile";
 
-export const metadata = mobileMetadata(
-  "Around Phuket",
-  "/around",
-  "Old Town, nature, culture, Michelin rooms, activities, and how to get around from Royal Phuket City Hotel."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "Around Phuket",
+    "/around",
+    "Old Town, nature, culture, Michelin rooms, activities, and how to get around from Royal Phuket City Hotel."
+  ));
+}
 
 const icons = {
   "old-town": MapPin,
@@ -28,7 +32,7 @@ const icons = {
 
 export default function MobileAroundPage() {
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-5 text-sm text-[var(--m-muted)]">
         Walkable Old Town first. Parks, temples, boats, and the free EV bus from the door.
       </p>
@@ -52,6 +56,6 @@ export default function MobileAroundPage() {
           );
         })}
       </ul>
-    </div>
+    </div></ServerCopy>
   );
 }

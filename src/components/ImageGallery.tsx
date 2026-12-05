@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -25,7 +26,7 @@ export default function ImageGallery({
   };
 
   return (
-    <>
+    <ClientCopy><>
       {/* Gallery Grid */}
       <div className={`grid ${columnClasses[columns]} gap-4`}>
         {images.map((image, index) => (
@@ -173,6 +174,6 @@ export default function ImageGallery({
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </></ClientCopy>
   );
 }

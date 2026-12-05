@@ -1,4 +1,5 @@
-import Link from "next/link";
+import ServerCopy from "@/components/i18n/ServerCopy";
+import Link from "@/components/i18n/LocaleLink";
 import { SITE_CONFIG } from "@/lib/constants";
 import { JsonLd } from "./JsonLd";
 
@@ -26,7 +27,7 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
   };
 
   return (
-    <>
+    <ServerCopy><>
       <JsonLd data={jsonLd} />
       <nav aria-label="Breadcrumb" className="py-4">
         <ol className="flex flex-wrap items-center gap-2 text-sm text-[--color-text-secondary]">
@@ -63,6 +64,6 @@ export default function Breadcrumbs({ items }: BreadcrumbsProps) {
           ))}
         </ol>
       </nav>
-    </>
+    </></ServerCopy>
   );
 }

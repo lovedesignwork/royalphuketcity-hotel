@@ -1,39 +1,42 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { HeroSection, CTABanner } from "@/components";
 import { SITE_CONFIG } from "@/lib/constants";
 import FacilityImageCarousel from "@/components/FacilityImageCarousel";
 import { getLocale } from "@/lib/i18n/get-locale";
 
-export const metadata: Metadata = {
-  title: "Facilities",
-  description:
-    "World-class facilities at Royal Phuket City Hotel: outdoor pool, fitness center, spa, EV charging stations, and complimentary Smart Bus shuttle service.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/facilities`,
-  },
-  openGraph: {
-    title: "Facilities | Royal Phuket City Hotel",
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Facilities",
     description:
-      "World-class facilities including outdoor pool, fitness center, spa, and complimentary shuttle service.",
-    url: `${SITE_CONFIG.url}/facilities`,
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        alt: "Facilities at Royal Phuket City Hotel",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Facilities | Royal Phuket City Hotel",
-    description:
-      "World-class facilities including outdoor pool, fitness center, spa, and shuttle service.",
-    images: ["/images/og-image.jpg"],
-  },
-};
+      "World-class facilities at Royal Phuket City Hotel: outdoor pool, fitness center, spa, EV charging stations, and complimentary Smart Bus shuttle service.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/facilities`,
+    },
+    openGraph: {
+      title: "Facilities | Royal Phuket City Hotel",
+      description:
+        "World-class facilities including outdoor pool, fitness center, spa, and complimentary shuttle service.",
+      url: `${SITE_CONFIG.url}/facilities`,
+      siteName: SITE_CONFIG.name,
+      images: [
+        {
+          url: "/images/og-image.jpg",
+          alt: "Facilities at Royal Phuket City Hotel",
+        },
+      ],
+      locale: "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Facilities | Royal Phuket City Hotel",
+      description:
+        "World-class facilities including outdoor pool, fitness center, spa, and shuttle service.",
+      images: ["/images/og-image.jpg"],
+    },
+});
+}
 
 const facilities = [
   {
@@ -258,7 +261,7 @@ export default async function FacilitiesPage() {
     return { ...facility, ...th };
   });
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title={locale === "th" ? "ครบในโรงแรม ที่เดียวจบ" : "Everything You Need, All in One Place"}
@@ -339,6 +342,6 @@ export default async function FacilitiesPage() {
         subtitle={locale === "th" ? "จองห้องพัก" : "Book Your Stay"}
         image="/images/HOTEL WEBSITE/RPC-Mainss.png"
       />
-    </>
+    </></ServerCopy>
   );
 }

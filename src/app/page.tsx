@@ -1,3 +1,4 @@
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import { Suspense } from "react";
 import {
@@ -24,7 +25,7 @@ export default async function HomePage() {
   const rooms = getLocalizedRooms(locale);
   const restaurants = getLocalizedRestaurants(locale);
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title={t.home.heroTitle}
@@ -631,6 +632,6 @@ export default async function HomePage() {
 
       {/* Testimonials */}
       <TestimonialSlider />
-    </>
+    </></ServerCopy>
   );
 }

@@ -1,3 +1,4 @@
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { EXTERNAL_LINKS } from "@/lib/constants";
 
 export default function StickyBookBar({
@@ -12,7 +13,7 @@ export default function StickyBookBar({
     : EXTERNAL_LINKS.booking;
 
   return (
-    <div className="mobile-book-bar border-t border-[var(--m-border)] bg-[var(--m-card)] px-4 py-3">
+    <ServerCopy><div className="mobile-book-bar border-t border-[var(--m-border)] bg-[var(--m-card)] px-4 py-3">
       {code ? (
         <p className="mb-2 text-center text-xs text-[var(--m-muted)]">
           Use code <span className="font-medium text-[var(--m-ink)]">{code}</span>
@@ -26,6 +27,6 @@ export default function StickyBookBar({
       >
         {label}
       </a>
-    </div>
+    </div></ServerCopy>
   );
 }

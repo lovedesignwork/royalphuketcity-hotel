@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState, type ReactNode } from "react";
 import { CaretDown } from "@phosphor-icons/react";
 
@@ -16,7 +17,7 @@ export default function PreFooterCategory({
   const panelId = `pre-footer-${id}`;
 
   return (
-    <div className="min-w-0 border-b border-border md:border-0">
+    <ClientCopy><div className="min-w-0 border-b border-border md:border-0">
       <h3 className="font-heading text-xl leading-snug md:mb-3">
         <span className="hidden md:block">{title}</span>
         <button
@@ -37,6 +38,6 @@ export default function PreFooterCategory({
       <div id={panelId} className={`${open ? "block" : "hidden"} pb-4 md:block md:pb-0`}>
         {children}
       </div>
-    </div>
+    </div></ClientCopy>
   );
 }

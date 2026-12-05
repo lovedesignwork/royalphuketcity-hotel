@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import LocaleLink from "@/components/i18n/LocaleLink";
@@ -33,7 +34,7 @@ export default function RoomCard({
   );
 
   return (
-    <motion.article
+    <ClientCopy><motion.article
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
@@ -124,6 +125,6 @@ export default function RoomCard({
           </div>
         </div>
       </LocaleLink>
-    </motion.article>
+    </motion.article></ClientCopy>
   );
 }

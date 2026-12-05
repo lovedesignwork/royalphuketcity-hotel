@@ -8,9 +8,10 @@ import DesktopSiteChrome from "@/components/DesktopSiteChrome";
 import { HotelJsonLd, WebSiteJsonLd, OrganizationJsonLd } from "@/components/JsonLd";
 import { AnalyticsProvider } from "@/components/Analytics";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
+import { getClientCatalog } from "@/lib/i18n/server-copy";
 import { getInnerPathname, getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary } from "@/lib/i18n/messages";
-import { SHOW_LANGUAGE_SWITCHER } from "@/lib/i18n/config";
+import { getLanguageTag, openGraphLocales } from "@/lib/i18n/config";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { getMobileFlags } from "@/lib/mobile-server";
 import "./globals.css";
@@ -20,7 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getDictionary(locale);
   const path = await getInnerPathname();
   const alternates = getPageAlternates(path, locale);
-  const index = locale !== "th" || SHOW_LANGUAGE_SWITCHER;
+  const index = locale === "en";
   const googleVerification = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 
   return {
@@ -65,10 +66,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       siteName: SITE_CONFIG.name,
-      locale: locale === "th" ? "th_TH" : "en_US",
-      ...(SHOW_LANGUAGE_SWITCHER ? {
-        alternateLocale: locale === "th" ? ["en_US"] : ["th_TH"],
-      } : {}),
+      locale: openGraphLocales[locale],
       url: alternates?.canonical as string,
       // Next inherits the final page title/description when these are omitted.
       images: [
@@ -115,11 +113,12 @@ export default async function RootLayout({
 }>) {
   const locale = await getLocale();
   const dictionary = getDictionary(locale);
-  const { isApp } = await getMobileFlags();
+  const [{ isApp }, catalog] = await Promise.all([getMobileFlags(), getClientCatalog(locale)]);
 
   return (
     <html
-      lang={locale}
+      lang={getLanguageTag(locale)}
+      dir={locale === "ar" ? "rtl" : "ltr"}
       className={`${marcellus.variable} ${inter.variable} ${notoSansThai.variable} ${
         locale === "th" ? notoSansThai.className : ""
       }`}
@@ -134,7 +133,7 @@ export default async function RootLayout({
         )}
       </head>
       <body className={isApp ? "antialiased mobile-app-body" : "antialiased"}>
-        <LocaleProvider locale={locale} dictionary={dictionary}>
+        <LocaleProvider locale={locale} dictionary={dictionary} catalog={catalog}>
           <AnalyticsProvider>
             <DesktopSiteChrome
               header={isApp ? null : <Header />}

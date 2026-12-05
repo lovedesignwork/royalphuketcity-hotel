@@ -1,14 +1,17 @@
-import { Metadata } from "next";
-import Link from "next/link";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { generatePageMetadata } from "@/lib/seo-utils";
 
-export const metadata: Metadata = generatePageMetadata({
-  title: "Michelin Restaurants Near Royal Phuket City Hotel",
-  description:
-    "Discover award-winning Michelin Guide restaurants near Royal Phuket City Hotel in Phuket Old Town.",
-  path: "/sustainability/michelin-restaurants",
-});
+export function generateMetadata() {
+  return localizeMetadata(generatePageMetadata({
+    title: "Michelin Restaurants Near Royal Phuket City Hotel",
+    description:
+      "Discover award-winning Michelin Guide restaurants near Royal Phuket City Hotel in Phuket Old Town.",
+    path: "/sustainability/michelin-restaurants",
+}));
+}
 
 const restaurants = [
   {
@@ -51,7 +54,7 @@ const restaurants = [
 
 export default function MichelinRestaurantsPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Michelin Guide Restaurants"
         subtitle="Culinary Excellence in Phuket"
@@ -149,6 +152,6 @@ export default function MichelinRestaurantsPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

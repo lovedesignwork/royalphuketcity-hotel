@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import LocaleLink from "@/components/i18n/LocaleLink";
@@ -27,7 +28,7 @@ export default function RestaurantCard({
   const { locale, t } = useLocale();
   const isThai = locale === "th";
   return (
-    <motion.div
+    <ClientCopy><motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-50px" }}
@@ -102,6 +103,6 @@ export default function RestaurantCard({
         </LocaleLink>
 
       </div>
-    </motion.div>
+    </motion.div></ClientCopy>
   );
 }

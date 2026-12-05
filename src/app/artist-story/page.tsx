@@ -1,38 +1,41 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import { HeroSection, SectionHeading, ImageGallery, CTABanner } from "@/components";
 import { SITE_CONFIG } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Artist Story",
-  description:
-    "Explore the art collection at Royal Phuket City Hotel. Local Thai artists' works celebrating Phuket's rich Sino-Portuguese heritage and cultural traditions.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/artist-story`,
-  },
-  openGraph: {
-    title: "Artist Story | Royal Phuket City Hotel",
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Artist Story",
     description:
-      "Discover local Thai artists and their works celebrating Phuket's rich cultural heritage.",
-    url: `${SITE_CONFIG.url}/artist-story`,
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        alt: "Artist Story - Royal Phuket City Hotel",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Artist Story | Royal Phuket City Hotel",
-    description:
-      "Discover local Thai artists and their works celebrating Phuket's heritage.",
-    images: ["/images/og-image.jpg"],
-  },
-};
+      "Explore the art collection at Royal Phuket City Hotel. Local Thai artists' works celebrating Phuket's rich Sino-Portuguese heritage and cultural traditions.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/artist-story`,
+    },
+    openGraph: {
+      title: "Artist Story | Royal Phuket City Hotel",
+      description:
+        "Discover local Thai artists and their works celebrating Phuket's rich cultural heritage.",
+      url: `${SITE_CONFIG.url}/artist-story`,
+      siteName: SITE_CONFIG.name,
+      images: [
+        {
+          url: "/images/og-image.jpg",
+          alt: "Artist Story - Royal Phuket City Hotel",
+        },
+      ],
+      locale: "en_US",
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: "Artist Story | Royal Phuket City Hotel",
+      description:
+        "Discover local Thai artists and their works celebrating Phuket's heritage.",
+      images: ["/images/og-image.jpg"],
+    },
+});
+}
 
 const featuredArtists = [
   {
@@ -90,7 +93,7 @@ const artCollection = [
 
 export default function ArtistStoryPage() {
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title="Artist Story"
@@ -278,6 +281,6 @@ export default function ArtistStoryPage() {
         subtitle="Book Your Stay"
         image="https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?q=80&w=2044&auto=format&fit=crop"
       />
-    </>
+    </></ServerCopy>
   );
 }

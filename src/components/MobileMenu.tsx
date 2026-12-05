@@ -1,13 +1,12 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { EXTERNAL_LINKS, HOTEL_INFO } from "@/lib/constants";
 import { getNavLinks } from "@/lib/i18n/nav";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import LocaleLink from "@/components/i18n/LocaleLink";
-import LanguageSwitcher from "@/components/LanguageSwitcher";
-import { SHOW_LANGUAGE_SWITCHER } from "@/lib/i18n/config";
 
 interface MobileMenuProps {
   isOpen: boolean;
@@ -46,7 +45,7 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
   }, [isOpen, onClose]);
 
   return (
-    <AnimatePresence>
+    <ClientCopy><AnimatePresence>
       {isOpen && (
         <>
           <motion.div
@@ -98,12 +97,6 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
                   </svg>
                 </button>
               </div>
-
-              {SHOW_LANGUAGE_SWITCHER && (
-                <div className="mb-6 pb-6 hairline-border-b">
-                  <LanguageSwitcher compact />
-                </div>
-              )}
 
               <nav aria-label="Main navigation" className="space-y-1">
                 {allLinks.map((link) => (
@@ -236,6 +229,6 @@ export default function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
           </motion.div>
         </>
       )}
-    </AnimatePresence>
+    </AnimatePresence></ClientCopy>
   );
 }

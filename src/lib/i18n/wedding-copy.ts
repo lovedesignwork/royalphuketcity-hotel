@@ -661,7 +661,7 @@ const weddingTypesTh: Record<string, WeddingText> = {
 };
 
 export function getWeddingPageCopy(locale: Locale) {
-  return weddingPage[locale];
+  return weddingPage[locale === "th" ? "th" : "en"];
 }
 
 export function getLocalizedWeddingType(slug: string, locale: Locale): WeddingTypeDetail | undefined {

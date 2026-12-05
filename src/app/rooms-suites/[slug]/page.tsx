@@ -1,7 +1,9 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import {
   ImageGallery,
   ReserveButton,
@@ -28,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     notFound();
   }
 
-  return {
+  return localizeMetadata({
     title: room.name,
     description: `${room.name} room at Royal Phuket City Hotel. ${room.size} of elegant comfort with ${room.views.join(", ")}. Perfect for up to ${room.maxGuests} guests.`,
     alternates: {
@@ -54,7 +56,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: room.description[0],
       images: [room.images[0].src],
     },
-  };
+  });
 }
 
 export default async function RoomDetailPage({ params }: Props) {
@@ -68,7 +70,7 @@ export default async function RoomDetailPage({ params }: Props) {
   const otherRooms = ROOMS.filter((r) => r.slug !== slug);
 
   return (
-    <>
+    <ServerCopy><>
       <HotelRoomJsonLd
         name={room.name}
         description={room.description[0]}
@@ -210,6 +212,6 @@ export default async function RoomDetailPage({ params }: Props) {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

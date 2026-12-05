@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useRef, useState } from "react";
 
 export default function GuestChatForm() {
@@ -41,17 +42,17 @@ export default function GuestChatForm() {
 
   if (status === "success") {
     return (
-      <div role="status" className="rounded-[16px] bg-[var(--m-card)] p-5">
+      <ClientCopy><div role="status" className="rounded-[16px] bg-[var(--m-card)] p-5">
         <p className="font-heading text-xl">Message sent</p>
         <p className="mt-2 text-sm text-[var(--m-muted)]">
           The front desk has your note and room number. For urgent requests, please call the front desk.
         </p>
-      </div>
+      </div></ClientCopy>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <ClientCopy><form onSubmit={onSubmit} className="space-y-4">
       <input type="text" name="_hp" className="hidden" tabIndex={-1} autoComplete="off" />
       <label className="block">
         <span className="mb-1.5 block font-medium">Your name</span>
@@ -93,6 +94,6 @@ export default function GuestChatForm() {
       >
         {status === "sending" ? "Sending…" : "Send to front desk"}
       </button>
-    </form>
+    </form></ClientCopy>
   );
 }

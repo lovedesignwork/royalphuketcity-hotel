@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState } from "react";
 import Image from "next/image";
 import { useLocale } from "@/components/i18n/LocaleProvider";
@@ -61,7 +62,7 @@ export default function WeddingGallery() {
   };
 
   return (
-    <>
+    <ClientCopy><>
       <section className="bg-white">
         {/* Section Title */}
         <div className="text-center py-16 md:py-20">
@@ -174,6 +175,6 @@ export default function WeddingGallery() {
           </div>
         </div>
       )}
-    </>
+    </></ClientCopy>
   );
 }

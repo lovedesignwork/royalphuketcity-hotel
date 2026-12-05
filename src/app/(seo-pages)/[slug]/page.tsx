@@ -1,8 +1,10 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getPublishedPost } from "@/lib/blog";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { SEO_PAGES, SEO_PAGE_SLUGS, SeoPageData } from "@/lib/seo-pages-data";
 import HeroSection from "@/components/HeroSection";
 import Breadcrumbs from "@/components/Breadcrumbs";
@@ -28,12 +30,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return generateBlogMetadata({ params });
   }
 
-  return generatePageMetadata({
+  return localizeMetadata(generatePageMetadata({
     title: pageData.title,
     description: pageData.metaDescription,
     path: `/${slug}`,
     ogImage: pageData.heroImage,
-  });
+  }));
 }
 
 function getCategoryLabel(category: SeoPageData["category"]) {
@@ -53,7 +55,7 @@ export default async function SeoPage({ params }: PageProps) {
 
   if (!pageData) {
     if (!await getPublishedPost(slug)) notFound();
-    return <BlogArticle params={params} />;
+    return <ServerCopy><BlogArticle params={params} /></ServerCopy>;
   }
 
   const relatedPages = pageData.relatedPages
@@ -61,7 +63,7 @@ export default async function SeoPage({ params }: PageProps) {
     .filter(Boolean);
 
   return (
-    <div>
+    <ServerCopy><div>
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "WebPage",
@@ -496,6 +498,6 @@ export default async function SeoPage({ params }: PageProps) {
         </section>
       )}
 
-    </div>
+    </div></ServerCopy>
   );
 }

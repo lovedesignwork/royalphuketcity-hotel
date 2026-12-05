@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { isMobileAppAlias, isMobileAppPath, isMobileHost } from "@/lib/mobile";
+import { stripLocalePrefix } from "@/lib/i18n/path";
 
 function hideDesktopChrome(pathname: string): boolean {
   // Admin has its own navigation and main landmark. Keep the public site's
@@ -27,7 +28,7 @@ export default function DesktopSiteChrome({
 }) {
   const pathname = usePathname();
 
-  if (hideDesktopChrome(pathname)) {
+  if (hideDesktopChrome(stripLocalePrefix(pathname))) {
     return <>{children}</>;
   }
 

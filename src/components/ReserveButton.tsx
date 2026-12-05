@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { EXTERNAL_LINKS } from "@/lib/constants";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 
@@ -35,13 +36,13 @@ export default function ReserveButton({
   };
 
   return (
-    <a
+    <ClientCopy><a
       href={EXTERNAL_LINKS.booking}
       target="_blank"
       rel="noopener noreferrer"
       className={`${baseClasses} ${tracking} ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
     >
       {t.common.reserve}
-    </a>
+    </a></ClientCopy>
   );
 }

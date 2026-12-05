@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useState } from "react";
 
 type Level = { label: string; className: string };
@@ -43,8 +44,8 @@ export default function BreakfastTraffic() {
   if (!level) return null;
 
   return (
-    <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${level.className}`}>
+    <ClientCopy><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${level.className}`}>
       {level.label}
-    </span>
+    </span></ClientCopy>
   );
 }

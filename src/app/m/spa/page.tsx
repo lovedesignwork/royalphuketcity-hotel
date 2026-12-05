@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import { Clock, MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
 import MobileLink from "@/components/mobile/MobileLink";
@@ -11,18 +13,20 @@ import {
   spaTreatments,
 } from "@/lib/spa-treatments";
 
-export const metadata = mobileMetadata(
-  "Spa",
-  "/spa",
-  "Book Royal Wellness Spa treatments from your room. 3rd floor, hotel guests 10% off."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "Spa",
+    "/spa",
+    "Book Royal Wellness Spa treatments from your room. 3rd floor, hotel guests 10% off."
+  ));
+}
 
 const telHref = `tel:${SPA_PHONE.replace(/\s/g, "")}`;
 const menuCategories = categories.filter((item) => item !== "Top-Up / Add-On");
 
 export default function MobileSpaPage() {
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="text-sm text-[var(--m-muted)]">
         Royal Wellness Spa is on the {SPA_FLOOR}. Hotel guests get 10% off.
       </p>
@@ -125,6 +129,6 @@ export default function MobileSpaPage() {
           </section>
         );
       })}
-    </div>
+    </div></ServerCopy>
   );
 }

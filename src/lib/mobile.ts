@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_CONFIG } from "@/lib/constants";
+import { stripLocalePrefix } from "@/lib/i18n/path";
 
 export const MOBILE_SITE_URL = "https://m.royalphuketcity.com";
 export const MOBILE_FRAME_MAX = 430;
@@ -35,7 +36,6 @@ export function shouldSkipMobileRewrite(pathname: string): boolean {
   if (pathname.startsWith("/api")) return true;
   if (pathname.startsWith("/_next")) return true;
   if (pathname.startsWith("/admin")) return true;
-  if (pathname.startsWith("/th/admin")) return true;
   if (pathname.startsWith("/images/")) return true;
   if (/\.[a-z0-9]+$/i.test(pathname)) return true;
   return false;
@@ -57,6 +57,7 @@ export function mobileHref(path: string, prefix: "" | "/m"): string {
 }
 
 export function stripMobilePrefix(pathname: string): string {
+  pathname = stripLocalePrefix(pathname);
   if (pathname === "/m" || pathname === "/m/") return "/";
   if (pathname.startsWith("/m/")) return pathname.slice(2);
   return pathname;

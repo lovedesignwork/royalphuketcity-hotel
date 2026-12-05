@@ -1,15 +1,18 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { generatePageMetadata } from "@/lib/seo-utils";
 
-export const metadata: Metadata = generatePageMetadata({
-  title: "Public Transportation in Phuket | Royal Phuket City Hotel",
-  description:
-    "Guide to public transportation in Phuket including the free EV Smart Bus shuttle and local transport options near Royal Phuket City Hotel.",
-  path: "/sustainability/transportation",
-});
+export function generateMetadata() {
+  return localizeMetadata(generatePageMetadata({
+    title: "Public Transportation in Phuket | Royal Phuket City Hotel",
+    description:
+      "Guide to public transportation in Phuket including the free EV Smart Bus shuttle and local transport options near Royal Phuket City Hotel.",
+    path: "/sustainability/transportation",
+}));
+}
 
 const transportOptions = [
   {
@@ -72,7 +75,7 @@ const transportOptions = [
 
 export default function TransportationPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Getting Around Phuket"
         subtitle="Sustainable Transportation"
@@ -183,6 +186,6 @@ export default function TransportationPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

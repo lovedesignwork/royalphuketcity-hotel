@@ -7,7 +7,7 @@ const ts = require("typescript");
 const test = require("node:test");
 const root = path.resolve(__dirname, "..");
 
-function harness({ thaiLaunched = false, posts = [], blogError = false } = {}) {
+function harness({ posts = [], blogError = false } = {}) {
   const modules = new Map();
   function load(filename) {
     const resolved = path.resolve(root, filename);
@@ -22,9 +22,6 @@ function harness({ thaiLaunched = false, posts = [], blogError = false } = {}) {
         if (blogError) throw new Error("Database unavailable");
         return posts;
       } };
-      if (name === "@/lib/i18n/config" || name === "./i18n/config" || name === "./config") {
-        return { SHOW_LANGUAGE_SWITCHER: thaiLaunched, TH_PREFIX: "/th" };
-      }
       if (name.startsWith("@/")) return load(`src/${name.slice(2)}.ts`);
       if (name.startsWith(".")) return load(path.resolve(path.dirname(resolved), `${name}.ts`));
       throw new Error(`Unexpected dependency: ${name}`);
@@ -61,26 +58,23 @@ test("Thai previews remain noindex without prematurely advertising translations"
   assert.equal(page.alternates.languages, undefined);
 });
 
-test("actual Thai launch gate and HTTP noindex stay in place pending professional review", async () => {
+test("all localized routes have an HTTP noindex header during review", async () => {
   const env = harness();
-  // Read the real launch setting, not the harness's mocked helper setting.
-  const config = env.load("src/lib/i18n/config.ts");
-  assert.equal(config.SHOW_LANGUAGE_SWITCHER, false,
-    "Thai indexing requires professional language review and an explicit launch decision");
   const headers = await env.load("next.config.ts").default.headers();
-  const thai = headers.find(({ source }) => source === "/th/:path*");
-  assert(thai, "Thai previews need an HTTP noindex rule even on untranslated fallback pages");
-  assert(thai.headers.some(({ key, value }) => key.toLowerCase() === "x-robots-tag" && /\bnoindex\b/.test(value)));
+  for (const locale of ["th", "ru", "ar", "hi", "ja", "ko", "zh"]) {
+    const route = headers.find(({ source }) => source === `/${locale}/:path*`);
+    assert(route?.headers.some(({ key, value }) => key.toLowerCase() === "x-robots-tag" && /\bnoindex\b/.test(value)));
+  }
 });
 
-test("approved language variants have reciprocal self-inclusive alternates", () => {
-  const { getPageAlternates } = harness({ thaiLaunched: true }).load("src/lib/seo-utils.ts");
-  const en = getPageAlternates("/contact", "en");
-  const th = getPageAlternates("/th/contact", "th");
-  assert.equal(JSON.stringify(en.languages), JSON.stringify(th.languages));
-  assert.equal(en.languages.en, en.canonical);
-  assert.equal(th.languages.th, th.canonical);
-  assert.equal(en.languages["x-default"], en.canonical);
+test("language links preserve their destination, query and fragment", () => {
+  const { localizeHref } = harness().load("src/lib/i18n/path.ts");
+  assert.equal(localizeHref("/ja/blog?page=2#more", "ar"), "/ar/blog?page=2#more");
+  assert.equal(localizeHref("/ar#rooms", "en"), "/#rooms");
+  assert.equal(localizeHref("/m/rooms", "ko"), "/ko/m/rooms");
+  assert.equal(localizeHref("/ko/meeting-events/product-launch", "zh"), "/zh/meeting-events/product-launch");
+  assert.equal(localizeHref("/admin/settings", "ru"), "/admin/settings");
+  assert.equal(localizeHref("//example.com/file", "th"), "//example.com/file");
 });
 
 test("sitemap covers every real page type without duplicates or preview/admin/guest URLs", async () => {
@@ -93,7 +87,7 @@ test("sitemap covers every real page type without duplicates or preview/admin/gu
   for (const slug of env.load("src/lib/wedding-types-data.ts").WEDDING_TYPE_SLUGS) assert(urls.has(`https://royalphuketcity.com/wedding-venues/${slug}`));
   for (const slug of env.load("src/lib/mice-event-types-data.ts").MICE_EVENT_TYPE_SLUGS) assert(urls.has(`https://royalphuketcity.com/meeting-events/${slug}`));
   for (const entry of sitemap) {
-    assert(!/^\/(?:th|admin|api|m)(?:\/|$)/.test(new URL(entry.url).pathname));
+    assert(!/^\/(?:th|ru|ar|hi|ja|ko|zh|admin|api|m)(?:\/|$)/.test(new URL(entry.url).pathname));
     assert.equal(entry.lastModified, undefined);
     assert.equal(entry.priority, undefined);
     assert.equal(entry.changeFrequency, undefined);

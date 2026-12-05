@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
-import { LOCALE_COOKIE, SHOW_LANGUAGE_SWITCHER } from "@/lib/i18n/config";
-import { shouldSkipLocale, stripLocalePrefix } from "@/lib/i18n/path";
+import { isLocale, LOCALE_COOKIE, type Locale } from "@/lib/i18n/config";
+import { getPathLocale, isProtectedPath, localizeHref, shouldSkipLocale, stripLocalePrefix } from "@/lib/i18n/path";
 import {
   isMobileAppAlias,
   isMobileAppPath,
@@ -22,7 +22,7 @@ function applyHeaders(
 
 function applyLocaleHeaders(
   request: NextRequest,
-  locale: "en" | "th",
+  locale: Locale,
   innerPath: string
 ) {
   return applyHeaders(request, {
@@ -49,19 +49,27 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const host = request.headers.get("host") || "";
   const mobileHost = isMobileHost(host);
-
-  // API routes are never localized. A locale rewrite would otherwise reach an
-  // admin API after the authentication checks for its original pathname.
-  if (pathname === "/th/api" || pathname.startsWith("/th/api/")) {
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
-
-  if (pathname === "/th/internalreport" || pathname === "/th/admin" || pathname.startsWith("/th/admin/")) {
-    const destination = new URL(
-      `${stripLocalePrefix(pathname)}${request.nextUrl.search}`,
-      mobileHost ? "https://royalphuketcity.com" : request.url
-    );
-    return NextResponse.redirect(destination, 308);
+  const innerPath = stripLocalePrefix(pathname);
+  const prefixed = innerPath !== pathname;
+  const locale = getPathLocale(pathname);
+  if (prefixed) {
+    let decodedInner: string;
+    try {
+      decodedInner = decodeURIComponent(innerPath);
+    } catch {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    // API and other protected paths must go through their original middleware.
+    if (/^\/api(?:\/|$)/i.test(decodedInner) || /%(?:2f|5c|2e|25)/i.test(innerPath)) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+    if (isProtectedPath(decodedInner)) {
+      const destination = new URL(
+        `${decodedInner}${request.nextUrl.search}`,
+        mobileHost ? "https://royalphuketcity.com" : request.url
+      );
+      return NextResponse.redirect(destination, 308);
+    }
   }
 
   const isInternalReport = pathname === "/internalreport";
@@ -78,93 +86,45 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(dest);
   }
 
-  if (mobileHost && !shouldSkipMobileRewrite(pathname)) {
-    let inner = pathname;
-    if (inner === "/th" || inner.startsWith("/th/")) {
-      inner = stripLocalePrefix(inner);
-    }
-
-    const destPath = isMobileAppPath(inner)
-      ? inner
-      : inner === "/"
-        ? "/m"
-        : `/m${inner}`;
-
-    const mobileHeaders = applyHeaders(request, {
-      "x-locale": "en",
-      "x-pathname": destPath,
-      "x-mobile-app": "1",
-      "x-mobile-host": "1",
-    });
-
-    if (destPath === pathname) {
-      return NextResponse.next({
-        request: { headers: mobileHeaders },
-      });
-    }
-
-    const url = request.nextUrl.clone();
-    url.pathname = destPath;
-    return NextResponse.rewrite(url, {
-      request: { headers: mobileHeaders },
-    });
-  }
-
-  if (!mobileHost && isMobileAppAlias(pathname)) {
-    const destPath = `/m${pathname}`;
-    const url = request.nextUrl.clone();
-    url.pathname = destPath;
-    return NextResponse.rewrite(url, {
-      request: {
-        headers: applyHeaders(request, {
-          "x-locale": "en",
-          "x-pathname": destPath,
-          "x-mobile-app": "1",
-        }),
-      },
-    });
-  }
-
-  if (isMobileAppPath(pathname)) {
-    return NextResponse.next({
-      request: {
-        headers: applyHeaders(request, {
-          "x-locale": "en",
-          "x-pathname": pathname,
-          "x-mobile-app": "1",
-        }),
-      },
-    });
-  }
-
-  if (!isAdminPage && !isAdminApi && !shouldSkipLocale(pathname)) {
-    const isThaiPath = pathname === "/th" || pathname.startsWith("/th/");
+  if (!isAdminPage && !isAdminApi && !shouldSkipLocale(innerPath)) {
     const localeCookie = request.cookies.get(LOCALE_COOKIE)?.value;
-    const innerPath = isThaiPath ? stripLocalePrefix(pathname) : pathname;
-
-    if (SHOW_LANGUAGE_SWITCHER && !isThaiPath && localeCookie === "th") {
+    if (!prefixed && isLocale(localeCookie) && localeCookie !== "en" &&
+        (request.method === "GET" || request.method === "HEAD")) {
       const url = request.nextUrl.clone();
-      url.pathname = innerPath === "/" ? "/th" : `/th${innerPath}`;
-      return NextResponse.redirect(url);
-    }
-
-    if (isThaiPath) {
-      const url = request.nextUrl.clone();
-      url.pathname = innerPath;
-      const response = NextResponse.rewrite(url, {
-        request: { headers: applyLocaleHeaders(request, "th", innerPath) },
-      });
-      response.cookies.set(LOCALE_COOKIE, "th", {
-        path: "/",
-        maxAge: 60 * 60 * 24 * 365,
-        sameSite: "lax",
-      });
+      url.pathname = localizeHref(pathname, localeCookie);
+      const response = NextResponse.redirect(url);
+      response.headers.set("Cache-Control", "private, no-store");
       return response;
     }
 
-    return NextResponse.next({
-      request: { headers: applyLocaleHeaders(request, "en", pathname) },
-    });
+    const isApp = isMobileAppPath(innerPath) ||
+      (mobileHost ? !shouldSkipMobileRewrite(innerPath) : isMobileAppAlias(innerPath));
+    const destPath = isApp && !isMobileAppPath(innerPath)
+      ? innerPath === "/" ? "/m" : `/m${innerPath}`
+      : innerPath;
+    const headers = applyLocaleHeaders(request, locale, destPath);
+    if (isApp) {
+      headers.set("x-mobile-app", "1");
+      if (mobileHost) headers.set("x-mobile-host", "1");
+    }
+    if (destPath !== pathname) {
+      const url = request.nextUrl.clone();
+      url.pathname = destPath;
+      const response = NextResponse.rewrite(url, { request: { headers } });
+      if (prefixed) {
+        response.headers.set("X-Robots-Tag", "noindex, follow");
+        if (request.headers.get("sec-fetch-dest") === "document") {
+          response.cookies.set(LOCALE_COOKIE, locale, {
+            path: "/",
+            maxAge: 60 * 60 * 24 * 365,
+            sameSite: "lax",
+          });
+        }
+      }
+      return response;
+    }
+
+    return NextResponse.next({ request: { headers } });
   }
 
   if (!isAdminPage && !isAdminApi) {

@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { motion } from "framer-motion";
 
 interface SectionHeadingProps {
@@ -36,7 +37,7 @@ export default function SectionHeading({
   };
 
   return (
-    <motion.div
+    <ClientCopy><motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-100px" }}
@@ -64,6 +65,6 @@ export default function SectionHeading({
           {subtitle}
         </p>
       )}
-    </motion.div>
+    </motion.div></ClientCopy>
   );
 }

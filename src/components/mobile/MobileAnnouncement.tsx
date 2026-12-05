@@ -1,5 +1,7 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { useEffect, useState } from "react";
 import { ArrowRight } from "@phosphor-icons/react";
 import Image from "next/image";
@@ -21,13 +23,14 @@ interface Announcement {
 }
 
 export default function MobileAnnouncement() {
+  const { locale } = useLocale();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const res = await fetch("/api/announcements", { cache: "no-store" });
+        const res = await fetch(`/api/announcements?locale=${locale}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled) {
@@ -41,14 +44,14 @@ export default function MobileAnnouncement() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [locale]);
 
   if (!announcements.length) return null;
 
   return (
-    <section aria-label="Special announcements" className="grid gap-4">
+    <ClientCopy><section aria-label="Special announcements" className="grid gap-4">
       {announcements.map((announcement) => <MobileAnnouncementCard key={announcement.id} announcement={announcement} />)}
-    </section>
+    </section></ClientCopy>
   );
 }
 
@@ -101,13 +104,13 @@ function MobileAnnouncementCard({ announcement }: { announcement: Announcement }
   );
 
   if (innerHref) {
-    return <MobileLink href={innerHref} aria-label={actionLabel}>{body}</MobileLink>;
+    return <ClientCopy><MobileLink href={innerHref} aria-label={actionLabel}>{body}</MobileLink></ClientCopy>;
   }
   if (externalHref) {
     return (
-      <a href={externalHref} target="_blank" rel="noopener noreferrer" aria-label={actionLabel}>
+      <ClientCopy><a href={externalHref} target="_blank" rel="noopener noreferrer" aria-label={actionLabel}>
         {body}
-      </a>
+      </a></ClientCopy>
     );
   }
   return body;

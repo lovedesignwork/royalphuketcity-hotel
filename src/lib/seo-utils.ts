@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SITE_CONFIG } from "./constants";
-import { SHOW_LANGUAGE_SWITCHER, type Locale } from "./i18n/config";
+import { openGraphLocales, type Locale } from "./i18n/config";
 import { localizeHref, stripLocalePrefix } from "./i18n/path";
 
 interface PageSEOOptions {
@@ -20,15 +20,8 @@ function normalizePagePath(path: string): string {
 
 export function getPageAlternates(path: string, locale: Locale = "en"): Metadata["alternates"] {
   const pathname = normalizePagePath(path);
-  const enUrl = new URL(pathname, SITE_CONFIG.url).toString();
-  const thUrl = new URL(localizeHref(pathname, "th"), SITE_CONFIG.url).toString();
-
   return {
-    canonical: locale === "th" ? thUrl : enUrl,
-    // Thai URLs are previews until the existing translation launch flag is enabled.
-    ...(SHOW_LANGUAGE_SWITCHER ? {
-      languages: { en: enUrl, th: thUrl, "x-default": enUrl },
-    } : {}),
+    canonical: new URL(localizeHref(pathname, locale), SITE_CONFIG.url).toString(),
   };
 }
 
@@ -58,10 +51,7 @@ export function generatePageMetadata({
       url,
       siteName: SITE_CONFIG.name,
       images: [{ url: imageUrl, alt: `${title} - ${SITE_CONFIG.name}` }],
-      locale: locale === "th" ? "th_TH" : "en_US",
-      ...(SHOW_LANGUAGE_SWITCHER ? {
-        alternateLocale: locale === "th" ? ["en_US"] : ["th_TH"],
-      } : {}),
+      locale: openGraphLocales[locale],
       type: "website",
     },
     twitter: {
@@ -72,7 +62,7 @@ export function generatePageMetadata({
     },
   };
 
-  if (noIndex || (locale === "th" && !SHOW_LANGUAGE_SWITCHER)) {
+  if (noIndex || locale !== "en") {
     metadata.robots = {
       index: false,
       follow: true,

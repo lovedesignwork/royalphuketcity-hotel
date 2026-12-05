@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import {
   CalendarBlank,
   CalendarCheck,
@@ -17,11 +19,13 @@ import MobileLink from "@/components/mobile/MobileLink";
 import { EXTERNAL_LINKS, HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 import { mobileMetadata } from "@/lib/mobile";
 
-export const metadata = mobileMetadata(
-  "More",
-  "/more",
-  "Facilities, promotions, Old Town, and hotel services at Royal Phuket City Hotel."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "More",
+    "/more",
+    "Facilities, promotions, Old Town, and hotel services at Royal Phuket City Hotel."
+  ));
+}
 
 const telHref = `tel:${HOTEL_INFO.phone.replace(/\s/g, "")}`;
 
@@ -38,7 +42,7 @@ const pages = [
 
 export default function MobileMorePage() {
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-5 text-sm text-[var(--m-muted)]">
         Hotel services during your stay. Call the desk if you need a hand.
       </p>
@@ -106,6 +110,6 @@ export default function MobileMorePage() {
       >
         Open the full website
       </a>
-    </div>
+    </div></ServerCopy>
   );
 }

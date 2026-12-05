@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -61,7 +62,7 @@ export default function ArtworkMasonry({
   const isSingle = works.length === 1;
 
   return (
-    <>
+    <ClientCopy><>
       {isSingle ? (
         <div className="grid gap-4 md:gap-6 grid-cols-1 max-w-3xl mx-auto">
           {works.map((work, i) => (
@@ -213,7 +214,7 @@ export default function ArtworkMasonry({
           </motion.div>
         )}
       </AnimatePresence>
-    </>
+    </></ClientCopy>
   );
 }
 
@@ -238,7 +239,7 @@ function WorkFigure({
       : "(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw";
 
   return (
-    <figure
+    <ClientCopy><figure
       className={`group relative overflow-hidden bg-[--color-surface] ${
         size === "large" ? "" : "mb-4 md:mb-6 break-inside-avoid"
       }`}
@@ -279,6 +280,6 @@ function WorkFigure({
           {work.title}
         </figcaption>
       )}
-    </figure>
+    </figure></ClientCopy>
   );
 }

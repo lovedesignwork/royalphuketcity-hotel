@@ -1,3 +1,4 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import RestaurantPageTemplate from "@/components/RestaurantPageTemplate";
@@ -15,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const meta = getRestaurantMeta(slug, locale);
   const path = localizeHref(`/${slug}`, locale);
-  return {
+  return localizeMetadata({
     title: meta.name,
     description: meta.metaDesc,
     alternates: getPageAlternates(path, locale),
@@ -39,12 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
       description: meta.ogDesc,
       images: [meta.image],
     },
-  };
+  });
 }
 
 export default async function YanLongPage() {
   const locale = await getLocale();
   const restaurant = getLocalizedRestaurantDetail(slug, locale);
   if (!restaurant) return null;
-  return <RestaurantPageTemplate restaurant={restaurant} />;
+  return <RestaurantPageTemplate restaurant={restaurant} locale={locale} />;
 }

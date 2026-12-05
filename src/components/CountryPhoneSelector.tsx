@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState, useCallback, useEffect, useRef } from "react";
 import { getCountryCallingCode, isPossiblePhoneNumber, parsePhoneNumber } from "react-phone-number-input";
 import type { Country } from "react-phone-number-input";
@@ -235,7 +236,7 @@ export default function CountryPhoneSelector({
   const FlagComponent = flags[country];
 
   return (
-    <div className="flex w-full min-w-0 hairline-border bg-white focus-within:border-[--color-accent] transition-colors">
+    <ClientCopy><div className="flex w-full min-w-0 hairline-border bg-white focus-within:border-[--color-accent] transition-colors">
       {/* Country Code Selector */}
       <div className="relative" ref={dropdownRef} onKeyDown={(event) => { if (event.key === "Escape") { setIsOpen(false); dropdownRef.current?.querySelector("button")?.focus(); } }}>
         <button
@@ -332,6 +333,6 @@ export default function CountryPhoneSelector({
         required={required}
         className="min-w-0 flex-1 px-4 py-3 bg-transparent focus:outline-none"
       />
-    </div>
+    </div></ClientCopy>
   );
 }

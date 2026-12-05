@@ -1,7 +1,8 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import CountryPhoneSelector from "./CountryPhoneSelector";
 import CountrySelector from "./CountrySelector";
 import CalendarPicker from "./CalendarPicker";
@@ -139,7 +140,7 @@ export default function WeddingInquiryForm({ compact = false }: { compact?: bool
     : "flex-1 px-4 py-3 bg-white hairline-border focus:border-[--color-accent] focus:outline-none transition-colors";
 
   return (
-    <section
+    <ClientCopy><section
       id="wedding-inquiry"
       className={
         compact
@@ -465,6 +466,6 @@ export default function WeddingInquiryForm({ compact = false }: { compact?: bool
           </div>
         </div>
       </div>
-    </section>
+    </section></ClientCopy>
   );
 }

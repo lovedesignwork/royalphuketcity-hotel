@@ -1,12 +1,13 @@
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { getPublishedPosts } from "@/lib/blog";
 import { getBlogPath } from "@/lib/blog-path";
 
 export default async function LatestBlogs() {
   const { posts } = await getPublishedPosts(1, 3);
   if (!posts.length) return null;
-  return <section className="py-20 bg-[#FAFAFA]" aria-labelledby="latest-guides-title">
+  return <ServerCopy><section className="py-20 bg-[#FAFAFA]" aria-labelledby="latest-guides-title">
     <div className="container mx-auto px-6">
       <div className="flex flex-wrap justify-between items-end gap-4 mb-10">
         <div><p className="label-accent text-[#8B7355] mb-3">Stories & Insights</p>
@@ -18,5 +19,5 @@ export default async function LatestBlogs() {
         <div className="p-6"><h3 className="font-heading text-2xl mb-3 group-hover:text-[#8B7355]">{post.title}</h3><p className="text-gray-600 line-clamp-3">{post.excerpt}</p></div>
       </Link>)}</div>
     </div>
-  </section>;
+  </section></ServerCopy>;
 }

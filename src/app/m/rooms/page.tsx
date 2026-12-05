@@ -1,16 +1,20 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import VisualCard from "@/components/mobile/VisualCard";
 import { ROOMS } from "@/lib/constants";
 import { mobileMetadata } from "@/lib/mobile";
 
-export const metadata = mobileMetadata(
-  "Rooms",
-  "/rooms",
-  "Room types and amenities at Royal Phuket City Hotel."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "Rooms",
+    "/rooms",
+    "Room types and amenities at Royal Phuket City Hotel."
+  ));
+}
 
 export default function MobileRoomsPage() {
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-4 text-sm text-[var(--m-muted)]">
         See what is in each room type, or add a night with the front desk.
       </p>
@@ -30,6 +34,6 @@ export default function MobileRoomsPage() {
           </div>
         ))}
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

@@ -1,3 +1,4 @@
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import MobileLink from "./MobileLink";
 
@@ -23,7 +24,7 @@ export default function VisualCard({
   priority = false,
 }: Props) {
   return (
-    <MobileLink
+    <ServerCopy><MobileLink
       href={href}
       className={`group relative block overflow-hidden rounded-[16px] ${className}`}
     >
@@ -45,6 +46,6 @@ export default function VisualCard({
         <h3 className="font-heading text-xl leading-tight">{title}</h3>
         {subtitle ? <p className="mt-1 text-sm text-white/85">{subtitle}</p> : null}
       </div>
-    </MobileLink>
+    </MobileLink></ServerCopy>
   );
 }

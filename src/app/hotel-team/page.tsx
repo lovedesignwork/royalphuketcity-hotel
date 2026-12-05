@@ -1,5 +1,7 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { JsonLd } from "@/components/JsonLd";
 import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 import { HOTEL_TEAM_AUTHOR, HOTEL_TEAM_PATH } from "@/lib/article-editorial";
@@ -7,16 +9,18 @@ import { generatePageMetadata } from "@/lib/seo-utils";
 
 const description = "About the Royal Phuket City Hotel Team byline, the hotel's official guides, and contacts for accommodation, dining, weddings and meetings in Phuket Town.";
 
-export const metadata = generatePageMetadata({
-  title: "Royal Phuket City Hotel Team",
-  description,
-  path: HOTEL_TEAM_PATH,
-  ogImage: "/images/HOTEL WEBSITE/RPC-Main-Image.jpg",
-});
+export function generateMetadata() {
+  return localizeMetadata(generatePageMetadata({
+    title: "Royal Phuket City Hotel Team",
+    description,
+    path: HOTEL_TEAM_PATH,
+    ogImage: "/images/HOTEL WEBSITE/RPC-Main-Image.jpg",
+}));
+}
 
 export default function HotelTeamPage() {
   return (
-    <article className="bg-white pt-32 pb-20 md:pt-40">
+    <ServerCopy><article className="bg-white pt-32 pb-20 md:pt-40">
       <JsonLd data={{
         "@context": "https://schema.org",
         "@type": "ProfilePage",
@@ -95,6 +99,6 @@ export default function HotelTeamPage() {
           <p><Link href="/blog" className="underline underline-offset-4">Explore the hotel&apos;s articles and guides</Link></p>
         </div>
       </div>
-    </article>
+    </article></ServerCopy>
   );
 }

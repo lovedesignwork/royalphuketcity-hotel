@@ -1,20 +1,23 @@
-import { Metadata } from "next";
-import Link from "next/link";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions",
-  description:
-    "Terms and conditions for booking and staying at Royal Phuket City Hotel, including reservation policies, payment terms, and guest responsibilities.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/terms-conditions`,
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Terms & Conditions",
+    description:
+      "Terms and conditions for booking and staying at Royal Phuket City Hotel, including reservation policies, payment terms, and guest responsibilities.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/terms-conditions`,
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+});
+}
 
 const sections = [
   {
@@ -124,7 +127,7 @@ const sections = [
 
 export default function TermsConditionsPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Terms & Conditions"
         subtitle="Booking Terms"
@@ -220,6 +223,6 @@ export default function TermsConditionsPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

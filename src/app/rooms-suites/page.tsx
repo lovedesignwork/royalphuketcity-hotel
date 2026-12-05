@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import { HeroSection, SectionHeading, RoomCard } from "@/components";
@@ -11,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getDictionary(locale);
   const path = localizeHref("/rooms-suites", locale);
-  return {
+  return localizeMetadata({
   title: t.roomsPage.metaTitle,
   description: t.roomsPage.metaDesc,
   alternates: getPageAlternates(path, locale),
@@ -37,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       "Discover 251 elegant rooms and suites with stunning views of Phuket Old Town and the Andaman Sea.",
     images: ["/images/og-image.jpg"],
   },
-  };
+  });
 }
 
 export default async function RoomsSuitesPage() {
@@ -46,7 +48,7 @@ export default async function RoomsSuitesPage() {
   const rooms = getLocalizedRooms(locale);
   const amenityNames = t.roomsPage.amenities;
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title={t.roomsPage.heroTitle}
@@ -197,6 +199,6 @@ export default async function RoomsSuitesPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

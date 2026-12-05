@@ -136,7 +136,7 @@ const artistsTh: LocalizedArtist[] = [
 ];
 
 export function getArtistPageCopy(locale: Locale) {
-  return artistPage[locale];
+  return artistPage[locale === "th" ? "th" : "en"];
 }
 
 export function getLocalizedArtists(locale: Locale) {

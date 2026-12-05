@@ -1,23 +1,26 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { HeroSection } from "@/components";
 import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "Royal Phuket City Hotel privacy policy. Learn how we collect, use, and protect your personal information.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/privacy-policy`,
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Privacy Policy",
+    description:
+      "Royal Phuket City Hotel privacy policy. Learn how we collect, use, and protect your personal information.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/privacy-policy`,
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+});
+}
 
 export default function PrivacyPolicyPage() {
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title="Privacy Policy"
@@ -241,6 +244,6 @@ export default function PrivacyPolicyPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

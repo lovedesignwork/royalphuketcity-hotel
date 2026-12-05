@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
@@ -20,7 +21,7 @@ export default function ExpandableMap({ src, alt }: { src: string; alt: string }
   }, [open]);
 
   return (
-    <>
+    <ClientCopy><>
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -62,6 +63,6 @@ export default function ExpandableMap({ src, alt }: { src: string; alt: string }
           />
         </div>
       ) : null}
-    </>
+    </></ClientCopy>
   );
 }

@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import StickyBookBar from "@/components/mobile/StickyBookBar";
@@ -13,8 +15,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
   const { slug } = await params;
   const promo = PROMOTIONS.find((item) => item.slug === slug);
-  if (!promo) return mobileMetadata("Offer", "/promotions");
-  return mobileMetadata(promo.title, `/promotions/${slug}`, promo.shortDescription);
+  if (!promo) return localizeMetadata(mobileMetadata("Offer", "/promotions"));
+  return localizeMetadata(mobileMetadata(promo.title, `/promotions/${slug}`, promo.shortDescription));
 }
 
 export default async function MobilePromotionDetailPage({
@@ -27,7 +29,7 @@ export default async function MobilePromotionDetailPage({
   if (!promo) notFound();
 
   return (
-    <div className="mobile-content has-book-bar pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
+    <ServerCopy><div className="mobile-content has-book-bar pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
       <div className="relative h-56">
         <Image
           src={promo.image}
@@ -60,6 +62,6 @@ export default async function MobilePromotionDetailPage({
         label="Book this offer"
         code={promo.bookingCode || undefined}
       />
-    </div>
+    </div></ServerCopy>
   );
 }

@@ -1,6 +1,8 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { notFound } from "next/navigation";
 import { SITE_CONFIG } from "@/lib/constants";
 import { getBlogPath } from "@/lib/blog-path";
@@ -10,6 +12,9 @@ import { JsonLd } from "@/components/JsonLd";
 import { getPublishedPost, getPublishedPosts, type BlogPost } from "@/lib/blog";
 import { HOTEL_TEAM_AUTHOR, HOTEL_TEAM_PATH } from "@/lib/article-editorial";
 import { articleTopic, prepareArticleContent } from "@/lib/article-content";
+import { getLocale } from "@/lib/i18n/get-locale";
+import { getTranslator } from "@/lib/i18n/server-copy";
+import { translateArticleHtml } from "@/lib/i18n/article-copy";
 
 async function getRelatedPosts(current: BlogPost) {
   const { posts } = await getPublishedPosts(1, 100);
@@ -24,10 +29,10 @@ async function getRelatedPosts(current: BlogPost) {
 export async function generateBlogMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const post = await getPublishedPost(slug);
-  if (!post) return { title: "Post Not Found", robots: { index: false, follow: true } };
+  if (!post) return localizeMetadata({ title: "Post Not Found", robots: { index: false, follow: true } });
   const title = post.title.includes(SITE_CONFIG.name) ? post.title : `${post.title} | ${SITE_CONFIG.name}`;
   const description = post.meta_description || post.excerpt || post.title;
-  return {
+  return localizeMetadata({
     title: { absolute: title }, description,
     authors: [{ name: HOTEL_TEAM_AUTHOR.name, url: HOTEL_TEAM_AUTHOR.url }],
     keywords: post.seo_keywords?.join(", "),
@@ -35,7 +40,7 @@ export async function generateBlogMetadata({ params }: { params: Promise<{ slug:
     openGraph: { title, description, url: `${SITE_CONFIG.url}${getBlogPath(post.slug)}`, siteName: SITE_CONFIG.name,
       images: post.featured_image ? [{ url: post.featured_image, alt: post.featured_image_alt || post.title }] : [], locale: "en_US", type: "article" },
     twitter: { card: "summary_large_image", title, description, images: post.featured_image ? [post.featured_image] : [] },
-  };
+  });
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -44,8 +49,10 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
   if (!post) notFound();
   const relatedPosts = await getRelatedPosts(post);
   const { html, headings } = prepareArticleContent(post.content);
+  const locale = await getLocale();
+  const bodyHtml = locale === "en" ? html : translateArticleHtml(html, await getTranslator(locale));
   const url = `${SITE_CONFIG.url}${getBlogPath(post.slug)}`;
-  return <div className="bg-white">
+  return <ServerCopy><div className="bg-white">
     <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: post.title,
       description: post.meta_description || post.excerpt, image: post.featured_image ? new URL(post.featured_image, SITE_CONFIG.url).href : undefined,
       author: HOTEL_TEAM_AUTHOR, publisher: { "@type": "Organization", name: SITE_CONFIG.name,
@@ -81,7 +88,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <nav aria-label="Table of contents"><ol className="grid gap-3 mt-5 text-sm list-decimal pl-5">{headings.map(heading =>
               <li key={heading.id}><a href={`#${heading.id}`} className="text-[#555] hover:text-[#705C42] underline-offset-4 hover:underline">{heading.title}</a></li>)}</ol></nav>
           </details>}
-          <div className="blog-prose text-base md:text-lg" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="blog-prose text-base md:text-lg" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
           <BlogFeedback slug={post.slug} />
           <div className="mt-12 pt-7 border-t border-[#E8E5E0] flex flex-wrap items-center justify-between gap-6">
             <Link href="/blog" className="text-[#705C42] underline underline-offset-4">Back to all articles</Link>
@@ -101,5 +108,5 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         </Link>)}</div>
       </div>
     </section>}
-  </div>;
+  </div></ServerCopy>;
 }

@@ -1,3 +1,4 @@
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { HOTEL_INFO, EXTERNAL_LINKS } from "@/lib/constants";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary } from "@/lib/i18n/messages";
@@ -14,7 +15,7 @@ export default async function Footer() {
     : "text-xs text-[--color-text-secondary] hover:text-[#806849] transition-colors uppercase tracking-wider";
 
   return (
-    <>
+    <ServerCopy><>
     <MegaPreFooter locale={locale} />
     <footer className="bg-white border-t border-gray-200">
       <div className="container mx-auto px-6 py-16">
@@ -176,6 +177,6 @@ export default async function Footer() {
         </div>
       </div>
     </footer>
-    </>
+    </></ServerCopy>
   );
 }

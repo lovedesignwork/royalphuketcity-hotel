@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import Image from "next/image";
@@ -13,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getArtistPageCopy(locale);
   const path = localizeHref("/artist", locale);
   const siteName = locale === "th" ? "โรงแรมรอยัล ภูเก็ต ซิตี้" : "Royal Phuket City Hotel";
-  return {
+  return localizeMetadata({
     title: t.metaTitle,
     description: t.metaDesc,
     alternates: getPageAlternates(path, locale),
@@ -37,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t.ogDesc,
       images: ["/images/og-image.jpg"],
     },
-  };
+  });
 }
 
 export default async function ArtistPage() {
@@ -46,7 +48,7 @@ export default async function ArtistPage() {
   const artists = getLocalizedArtists(locale);
 
   return (
-    <div>
+    <ServerCopy><div>
       <HeroSection
         title={t.heroTitle}
         subtitle={t.heroSubtitle}
@@ -131,6 +133,6 @@ export default async function ArtistPage() {
           </div>
         </div>
       </section>
-    </div>
+    </div></ServerCopy>
   );
 }

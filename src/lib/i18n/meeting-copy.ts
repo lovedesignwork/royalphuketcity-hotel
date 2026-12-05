@@ -894,7 +894,7 @@ const miceTh: Record<string, MiceText> = {
 };
 
 export function getMeetingPageCopy(locale: Locale) {
-  return meetingPage[locale];
+  return meetingPage[locale === "th" ? "th" : "en"];
 }
 
 export function getLocalizedMiceType(slug: string, locale: Locale): MiceEventTypeDetail | undefined {

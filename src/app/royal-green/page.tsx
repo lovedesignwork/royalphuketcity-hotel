@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
@@ -12,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getRoyalGreenCopy(locale);
   const path = localizeHref("/royal-green", locale);
   const siteName = locale === "th" ? "โรงแรมรอยัล ภูเก็ต ซิตี้" : "Royal Phuket City Hotel";
-  return {
+  return localizeMetadata({
     title: t.metaTitle,
     description: t.metaDesc,
     alternates: getPageAlternates(path, locale),
@@ -25,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: locale === "th" ? "th_TH" : "en_US",
       type: "website",
     },
-  };
+  });
 }
 
 export default async function RoyalGreenPage() {
@@ -33,7 +35,7 @@ export default async function RoyalGreenPage() {
   const t = getRoyalGreenCopy(locale);
 
   return (
-    <div>
+    <ServerCopy><div>
       <HeroSection
         title={t.heroTitle}
         subtitle={t.heroSubtitle}
@@ -138,6 +140,6 @@ export default async function RoyalGreenPage() {
         description={t.ctaDesc}
         image="/images/HOTEL WEBSITE/RPC-Wide.jpg"
       />
-    </div>
+    </div></ServerCopy>
   );
 }

@@ -1,15 +1,18 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { generatePageMetadata } from "@/lib/seo-utils";
 
-export const metadata: Metadata = generatePageMetadata({
-  title: "Activities Near Royal Phuket City Hotel",
-  description:
-    "Discover exciting activities near Royal Phuket City Hotel including island hopping, water parks, and adventure sports.",
-  path: "/sustainability/activities",
-});
+export function generateMetadata() {
+  return localizeMetadata(generatePageMetadata({
+    title: "Activities Near Royal Phuket City Hotel",
+    description:
+      "Discover exciting activities near Royal Phuket City Hotel including island hopping, water parks, and adventure sports.",
+    path: "/sustainability/activities",
+}));
+}
 
 const activities = [
   {
@@ -49,7 +52,7 @@ const activities = [
 
 export default function ActivitiesPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Activities & Adventures"
         subtitle="Experience Phuket"
@@ -144,6 +147,6 @@ export default function ActivitiesPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

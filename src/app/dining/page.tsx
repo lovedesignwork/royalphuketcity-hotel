@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import { HeroSection, SectionHeading, RestaurantCard } from "@/components";
@@ -11,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getDictionary(locale);
   const path = localizeHref("/dining", locale);
-  return {
+  return localizeMetadata({
   title: t.diningPage.metaTitle,
   description: t.diningPage.metaDesc,
   alternates: getPageAlternates(path, locale),
@@ -36,7 +38,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.diningPage.metaDesc,
     images: ["/images/og-image.jpg"],
   },
-  };
+  });
 }
 
 export default async function DiningPage() {
@@ -44,7 +46,7 @@ export default async function DiningPage() {
   const t = getDictionary(locale);
   const restaurants = getLocalizedRestaurants(locale);
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title={t.diningPage.heroTitle}
@@ -79,6 +81,6 @@ export default async function DiningPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

@@ -1,19 +1,23 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { EnvelopeSimple, MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
 import ContactForm from "@/components/ContactForm";
 import { EXTERNAL_LINKS, HOTEL_INFO } from "@/lib/constants";
 import { mobileMetadata } from "@/lib/mobile";
 
-export const metadata = mobileMetadata(
-  "Contact",
-  "/contact",
-  "Call, email, or write to Royal Phuket City Hotel."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "Contact",
+    "/contact",
+    "Call, email, or write to Royal Phuket City Hotel."
+  ));
+}
 
 const telHref = `tel:${HOTEL_INFO.phone.replace(/\s/g, "")}`;
 
 export default function MobileContactPage() {
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-4 text-sm text-[var(--m-muted)]">
         Reach the hotel desk, or send a note and we will reply.
       </p>
@@ -57,6 +61,6 @@ export default function MobileContactPage() {
         <h2 className="mb-4 font-heading text-xl">Send a message</h2>
         <ContactForm />
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

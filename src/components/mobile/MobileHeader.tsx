@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useRouter, usePathname } from "next/navigation";
 import { ArrowLeft, ChatCircle, Phone } from "@phosphor-icons/react";
 import Image from "next/image";
@@ -7,6 +8,9 @@ import { HOTEL_INFO } from "@/lib/constants";
 import { mobileHref, stripMobilePrefix } from "@/lib/mobile";
 import { useMobilePrefix } from "./MobileAppProvider";
 import MobileLink from "./MobileLink";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { localizeHref } from "@/lib/i18n/path";
 
 function headerFor(path: string): { title: string | null; backTo: string | null; home: boolean } {
   if (path === "/") return { title: null, backTo: null, home: true };
@@ -42,17 +46,18 @@ export default function MobileHeader() {
   const pathname = usePathname();
   const router = useRouter();
   const prefix = useMobilePrefix();
+  const { locale } = useLocale();
   const current = stripMobilePrefix(pathname);
   const { title, backTo, home } = headerFor(current);
 
   return (
-    <header className={`mobile-header ${home ? "bg-transparent" : "mobile-glass border-b"}`}>
+    <ClientCopy><header className={`mobile-header ${home ? "bg-transparent" : "mobile-glass border-b"}`}>
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         <div className="flex min-w-11 items-center">
           {backTo ? (
             <button
               type="button"
-              onClick={() => router.push(mobileHref(backTo, prefix))}
+              onClick={() => router.push(localizeHref(mobileHref(backTo, prefix), locale))}
               className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--m-ink)] transition-transform duration-150 active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--m-gold)]"
               aria-label="Go back"
             >
@@ -83,6 +88,7 @@ export default function MobileHeader() {
         )}
 
         <div className="flex items-center gap-3">
+          <div className={home ? "bg-white/95 rounded-sm" : undefined}><LanguageSwitcher compact /></div>
           {home ? (
             <MobileLink
               href="/chat"
@@ -103,6 +109,6 @@ export default function MobileHeader() {
           </a>
         </div>
       </div>
-    </header>
+    </header></ClientCopy>
   );
 }

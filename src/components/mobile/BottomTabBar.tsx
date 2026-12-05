@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -13,6 +14,8 @@ import {
 import { mobileHref, stripMobilePrefix } from "@/lib/mobile";
 import { useMobilePrefix } from "./MobileAppProvider";
 import MobileLink from "./MobileLink";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { localizeHref } from "@/lib/i18n/path";
 
 const tabClass =
   "flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 py-1 text-center";
@@ -59,6 +62,7 @@ export default function BottomTabBar() {
   const pathname = usePathname();
   const router = useRouter();
   const prefix = useMobilePrefix();
+  const { locale } = useLocale();
   const current = stripMobilePrefix(pathname);
   const [pending, setPending] = useState<string | null>(null);
 
@@ -68,20 +72,20 @@ export default function BottomTabBar() {
 
   useEffect(() => {
     for (const tab of TABS) {
-      router.prefetch(mobileHref(tab.href, prefix));
+      router.prefetch(localizeHref(mobileHref(tab.href, prefix), locale));
     }
-  }, [prefix, router]);
+  }, [locale, prefix, router]);
 
   const shown = pending ?? current;
 
   return (
-    <nav className="mobile-tabbar mobile-glass rounded-t-3xl border-t" aria-label="Hotel app">
+    <ClientCopy><nav className="mobile-tabbar mobile-glass rounded-t-3xl border-t" aria-label="Hotel app">
       <ul className="grid grid-cols-6 items-end px-0.5 pt-1 pb-1">
         {TABS.map((tab) => (
           <li key={tab.href}>
             <TabLink
               href={tab.href}
-              dest={mobileHref(tab.href, prefix)}
+              dest={localizeHref(mobileHref(tab.href, prefix), locale)}
               label={tab.label}
               active={tab.match(shown)}
               Icon={tab.Icon}
@@ -90,7 +94,7 @@ export default function BottomTabBar() {
           </li>
         ))}
       </ul>
-    </nav>
+    </nav></ClientCopy>
   );
 }
 
@@ -112,7 +116,7 @@ function TabLink({
   const router = useRouter();
 
   return (
-    <MobileLink
+    <ClientCopy><MobileLink
       href={href}
       prefetch
       aria-current={active ? "page" : undefined}
@@ -142,6 +146,6 @@ function TabLink({
       >
         {label}
       </span>
-    </MobileLink>
+    </MobileLink></ClientCopy>
   );
 }

@@ -1,3 +1,4 @@
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { notFound, permanentRedirect } from "next/navigation";
 import BlogArticle, { generateBlogMetadata } from "@/components/BlogArticle";
 import { getPublishedPost } from "@/lib/blog";
@@ -10,5 +11,5 @@ export default async function LegacyBlogPage({ params }: Props) {
   if (!await getPublishedPost(slug)) notFound();
   const path = getBlogPath(slug);
   if (!path.startsWith("/blog/")) permanentRedirect(path);
-  return <BlogArticle params={params} />;
+  return <ServerCopy><BlogArticle params={params} /></ServerCopy>;
 }

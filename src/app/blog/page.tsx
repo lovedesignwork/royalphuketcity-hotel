@@ -1,6 +1,8 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { getBlogPath } from "@/lib/blog-path";
 import { SITE_CONFIG } from "@/lib/constants";
 import { HeroSection, SectionHeading } from "@/components";
@@ -31,20 +33,20 @@ export async function generateMetadata({ searchParams }: BlogPageProps): Promise
   const page = parseBlogPage((await searchParams).page);
   const url = `${SITE_CONFIG.url}/blog${page > 1 ? `?page=${page}` : ""}`;
   const title = `Phuket Travel Guides & Hotel News${page > 1 ? ` | Page ${page}` : ""}`;
-  return {
+  return localizeMetadata({
     ...blogMetadata,
     title,
     alternates: { canonical: url },
     openGraph: { ...blogMetadata.openGraph, title, url, images: [SITE_CONFIG.ogImage] },
     twitter: { card: "summary_large_image", title, description: String(blogMetadata.description), images: [SITE_CONFIG.ogImage] },
-  };
+  });
 }
 
 function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boolean }) {
 
   if (featured) {
     return (
-      <Link href={getBlogPath(post.slug)} className="group block">
+      <ServerCopy><Link href={getBlogPath(post.slug)} className="group block">
         <article className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
           <div className="relative aspect-[4/3] overflow-hidden">
             {post.featured_image ? (
@@ -92,12 +94,12 @@ function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boole
             </div>
           </div>
         </article>
-      </Link>
+      </Link></ServerCopy>
     );
   }
 
   return (
-    <Link href={getBlogPath(post.slug)} className="group block">
+    <ServerCopy><Link href={getBlogPath(post.slug)} className="group block">
       <article className="h-full border border-gray-200 hover:border-[#8B7355] transition-colors hover:shadow-lg bg-white">
         <div className="relative aspect-[16/10] overflow-hidden">
           {post.featured_image ? (
@@ -145,7 +147,7 @@ function BlogCard({ post, featured = false }: { post: BlogPost; featured?: boole
           </div>
         </div>
       </article>
-    </Link>
+    </Link></ServerCopy>
   );
 }
 
@@ -158,7 +160,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   const remainingPosts = posts.slice(1);
 
   return (
-    <div>
+    <ServerCopy><div>
       {/* Hero Section */}
       <HeroSection
         title="Stories & Insights"
@@ -233,6 +235,6 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         </div>
       </section>
 
-    </div>
+    </div></ServerCopy>
   );
 }

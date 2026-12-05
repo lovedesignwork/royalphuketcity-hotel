@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 
@@ -22,7 +23,7 @@ export default function FacilityImageCarousel({ images, alt }: FacilityImageCaro
   }, [images.length]);
 
   return (
-    <div className="relative aspect-[4/3] overflow-hidden">
+    <ClientCopy><div className="relative aspect-[4/3] overflow-hidden">
       {images.map((image, index) => (
         <div
           key={index}
@@ -57,6 +58,6 @@ export default function FacilityImageCarousel({ images, alt }: FacilityImageCaro
           ))}
         </div>
       )}
-    </div>
+    </div></ClientCopy>
   );
 }

@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import { SHOW_LANGUAGE_SWITCHER } from "./src/lib/i18n/config";
+import { locales } from "./src/lib/i18n/config";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -19,7 +19,10 @@ const nextConfig: NextConfig = {
       { source: "/internalreport", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/m/:path*", headers: noindex },
       { source: "/:path*", has: [{ type: "host" as const, value: "m\\.royalphuketcity\\.com" }], headers: noindex },
-      ...(!SHOW_LANGUAGE_SWITCHER ? [{ source: "/th/:path*", headers: noindex }] : []),
+      ...locales.filter((locale) => locale !== "en").map((locale) => ({
+        source: `/${locale}/:path*`,
+        headers: noindex,
+      })),
     ];
   },
   experimental: {

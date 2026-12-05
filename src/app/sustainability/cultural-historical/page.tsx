@@ -1,15 +1,18 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { generatePageMetadata } from "@/lib/seo-utils";
 
-export const metadata: Metadata = generatePageMetadata({
-  title: "Cultural & Historical Attractions Near Royal Phuket City Hotel",
-  description:
-    "Explore Phuket's rich cultural heritage including temples, historic streets, and traditional markets near Royal Phuket City Hotel.",
-  path: "/sustainability/cultural-historical",
-});
+export function generateMetadata() {
+  return localizeMetadata(generatePageMetadata({
+    title: "Cultural & Historical Attractions Near Royal Phuket City Hotel",
+    description:
+      "Explore Phuket's rich cultural heritage including temples, historic streets, and traditional markets near Royal Phuket City Hotel.",
+    path: "/sustainability/cultural-historical",
+}));
+}
 
 const attractions = [
   {
@@ -73,7 +76,7 @@ const attractions = [
 
 export default function CulturalHistoricalPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Cultural & Historical Attractions"
         subtitle="Discover Phuket's Heritage"
@@ -168,6 +171,6 @@ export default function CulturalHistoricalPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

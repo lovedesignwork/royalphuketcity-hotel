@@ -94,7 +94,7 @@ const restaurantsTh: Record<string, RestaurantText> = {
 };
 
 export function getDiningVenueCopy(locale: Locale) {
-  return diningVenuePage[locale];
+  return diningVenuePage[locale === "th" ? "th" : "en"];
 }
 
 export function getLocalizedRestaurantDetail(

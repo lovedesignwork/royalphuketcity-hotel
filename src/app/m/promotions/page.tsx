@@ -1,12 +1,16 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import VisualCard from "@/components/mobile/VisualCard";
 import { PROMOTIONS } from "@/lib/constants";
 import { mobileMetadata } from "@/lib/mobile";
 
-export const metadata = mobileMetadata(
-  "Promotions",
-  "/promotions",
-  "Current stay offers at Royal Phuket City Hotel."
-);
+export function generateMetadata() {
+  return localizeMetadata(mobileMetadata(
+    "Promotions",
+    "/promotions",
+    "Current stay offers at Royal Phuket City Hotel."
+  ));
+}
 
 const HIDDEN_ON_MOBILE = new Set([
   "family-getaway",
@@ -19,7 +23,7 @@ const HIDDEN_ON_MOBILE = new Set([
 export default function MobilePromotionsPage() {
   const offers = PROMOTIONS.filter((promo) => !HIDDEN_ON_MOBILE.has(promo.slug));
   return (
-    <div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
+    <ServerCopy><div className="mobile-content px-4 pt-[calc(3.5rem+env(safe-area-inset-top,0px)+12px)]">
       <p className="mb-4 text-sm text-[var(--m-muted)]">
         Book direct with the code on each offer.
       </p>
@@ -39,6 +43,6 @@ export default function MobilePromotionsPage() {
           </div>
         ))}
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

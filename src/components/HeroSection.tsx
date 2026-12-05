@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import ReserveButton from "./ReserveButton";
@@ -63,7 +64,7 @@ export default function HeroSection({
         : "font-heading text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl font-normal mb-6 max-w-4xl mx-auto whitespace-pre-line";
 
   return (
-    <section className={`relative ${heightClasses[height]} ${height === "small" ? "min-h-[300px] md:min-h-[320px]" : "min-h-[500px]"}`}>
+    <ClientCopy><section className={`relative ${heightClasses[height]} ${height === "small" ? "min-h-[300px] md:min-h-[320px]" : "min-h-[500px]"}`}>
       {/* Background Image */}
       {portraitImage && height === "full" ? (
         <ResponsiveHeroImage src={image} portraitSrc={portraitImage}
@@ -141,6 +142,6 @@ export default function HeroSection({
           </motion.div>
         </motion.div>
       )}
-    </section>
+    </section></ClientCopy>
   );
 }

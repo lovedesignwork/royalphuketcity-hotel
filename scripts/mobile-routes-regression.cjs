@@ -12,6 +12,7 @@ function loadRoute(route) {
   const mocks = {
     'next/navigation': { notFound: () => { throw new Error('NEXT_HTTP_ERROR_FALLBACK;404'); } },
     '@/lib/mobile': { mobileMetadata: (title, url) => ({ title, url }) },
+    '@/lib/i18n/metadata-copy': { localizeMetadata: async (metadata) => metadata },
     '@/lib/constants': { ROOMS: [{slug:'known'}], RESTAURANTS: [{slug:'known'}], HOTEL_INFO: {phone:'+66 76 233 355'} },
     '@/lib/room-data': { ROOM_DETAILS: {known:detail} },
     '@/lib/restaurant-data': { RESTAURANT_DETAILS: {known:detail} },

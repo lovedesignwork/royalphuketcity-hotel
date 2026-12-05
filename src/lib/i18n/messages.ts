@@ -1,4 +1,6 @@
 import type { Locale } from "./config";
+import translatedMessages from "./translated-messages.json";
+import { translationOverrides } from "./translation-overrides";
 
 const en = {
   meta: {
@@ -789,8 +791,41 @@ const th: DictionaryShape<typeof en> = {
 
 export type Dictionary = DictionaryShape<typeof en>;
 
-export const dictionaries: Record<Locale, Dictionary> = { en, th };
-
 export function getDictionary(locale: Locale): Dictionary {
-  return dictionaries[locale];
+  if (locale === "en") return en;
+  if (locale === "th") return th;
+  const translations: Record<string, string> = { ...translatedMessages[locale], ...translationOverrides[locale] };
+  const heroTitles = {
+    ru: "КОМФОРТ БЕЗ ЗАБОТ,\nПРЕВОСХОДНОЕ РАСПОЛОЖЕНИЕ",
+    ar: "راحة تامة،\nوموقع مميز",
+    hi: "सहज आराम,\nबेहतरीन लोकेशन",
+    ja: "心地よい滞在、\n抜群のロケーション",
+    ko: "편안한 휴식,\n뛰어난 위치",
+    zh: "舒适入住，\n尽享优越地段",
+  };
+  const reserveLabels = {
+    ru: "Забронировать",
+    ar: "احجز الآن",
+    hi: "अभी बुक करें",
+    ja: "今すぐ予約",
+    ko: "지금 예약",
+    zh: "立即预订",
+  };
+
+  function translate(value: unknown): unknown {
+    if (typeof value === "string") {
+      return translations[value.replace(/\s+/g, " ").trim()] ?? value;
+    }
+    if (Array.isArray(value)) return value.map(translate);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, translate(item)]));
+    }
+    return value;
+  }
+
+  const result = translate(en) as Dictionary;
+  result.home.heroTitle = heroTitles[locale];
+  result.header.reserve = reserveLabels[locale];
+  result.common.reserve = reserveLabels[locale];
+  return result;
 }

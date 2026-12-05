@@ -1,9 +1,10 @@
-import Link from "next/link";
+import ServerCopy from "@/components/i18n/ServerCopy";
+import Link from "@/components/i18n/LocaleLink";
 import type { VenuePlanningGuideData } from "@/lib/venue-planning-data";
 
 export default function VenuePlanningGuide({ guide }: { guide: VenuePlanningGuideData }) {
   return (
-    <section id={guide.id} aria-labelledby={`${guide.id}-title`} className="py-16 md:py-20 bg-[--color-surface] scroll-mt-24">
+    <ServerCopy><section id={guide.id} aria-labelledby={`${guide.id}-title`} className="py-16 md:py-20 bg-[--color-surface] scroll-mt-24">
       <div className="container mx-auto px-6">
         <div className="max-w-3xl mb-10">
           <p className="label-accent text-[--color-accent] mb-3">{guide.label}</p>
@@ -50,6 +51,6 @@ export default function VenuePlanningGuide({ guide }: { guide: VenuePlanningGuid
           ))}
         </div>
       </div>
-    </section>
+    </section></ServerCopy>
   );
 }

@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import Image from "next/image";
@@ -13,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = getSustainabilityCopy(locale);
   const path = localizeHref("/sustainability", locale);
   const siteName = locale === "th" ? "โรงแรมรอยัล ภูเก็ต ซิตี้" : "Royal Phuket City Hotel";
-  return {
+  return localizeMetadata({
     title: t.metaTitle,
     description: t.metaDesc,
     alternates: getPageAlternates(path, locale),
@@ -31,7 +33,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${t.metaTitle} | ${siteName}`,
       description: t.ogDesc,
     },
-  };
+  });
 }
 
 export default async function SustainabilityPage() {
@@ -39,7 +41,7 @@ export default async function SustainabilityPage() {
   const t = getSustainabilityCopy(locale);
 
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title={t.heroTitle}
         subtitle={t.heroSubtitle}
@@ -285,6 +287,6 @@ export default async function SustainabilityPage() {
         subtitle={t.ctaSubtitle}
         image="/images/HOTEL WEBSITE/RPC-Wide.jpg"
       />
-    </>
+    </></ServerCopy>
   );
 }

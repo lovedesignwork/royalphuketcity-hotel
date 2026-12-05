@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import { HeroSection, SectionHeading } from "@/components";
@@ -10,7 +12,7 @@ import { localizeHref } from "@/lib/i18n/path";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getDictionary(locale);
-  return {
+  return localizeMetadata({
   title: t.contactPage.metaTitle,
   description: t.contactPage.metaDesc,
   alternates: getPageAlternates("/contact", locale),
@@ -34,14 +36,14 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t.contactPage.metaDesc,
     images: ["/images/og-image.jpg"],
   },
-  };
+  });
 }
 
 export default async function ContactPage() {
   const locale = await getLocale();
   const t = getDictionary(locale);
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title={t.contactPage.heroTitle}
@@ -287,6 +289,6 @@ export default async function ContactPage() {
           title={t.contactPage.mapTitle}
         />
       </section>
-    </>
+    </></ServerCopy>
   );
 }

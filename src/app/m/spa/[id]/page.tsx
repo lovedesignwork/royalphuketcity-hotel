@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Phone } from "@phosphor-icons/react/dist/ssr";
@@ -18,8 +20,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<Params> }) {
   const { id } = await params;
   const treatment = getSpaTreatment(Number(id));
-  if (!treatment) return mobileMetadata("Spa", "/spa");
-  return mobileMetadata(treatment.name, `/spa/${id}`, treatment.description);
+  if (!treatment) return localizeMetadata(mobileMetadata("Spa", "/spa"));
+  return localizeMetadata(mobileMetadata(treatment.name, `/spa/${id}`, treatment.description));
 }
 
 const telHref = `tel:${SPA_PHONE.replace(/\s/g, "")}`;
@@ -34,7 +36,7 @@ export default async function MobileSpaTreatmentPage({
   if (!treatment) notFound();
 
   return (
-    <div className="mobile-content pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
+    <ServerCopy><div className="mobile-content pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
       <div className="relative h-56">
         <Image
           src={treatment.image}
@@ -89,6 +91,6 @@ export default async function MobileSpaTreatmentPage({
           </a>
         </div>
       </div>
-    </div>
+    </div></ServerCopy>
   );
 }

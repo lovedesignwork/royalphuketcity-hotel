@@ -1,7 +1,9 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { notFound } from "next/navigation";
 import HeroSection from "@/components/HeroSection";
 import SectionHeading from "@/components/SectionHeading";
@@ -28,14 +30,14 @@ export async function generateMetadata({
   const weddingType = getLocalizedWeddingType(type, locale);
 
   if (!weddingType) {
-    return {
+    return localizeMetadata({
       title: "Wedding Type Not Found | Royal Phuket City Hotel",
-    };
+    });
   }
 
   const path = localizeHref(`/wedding-venues/${weddingType.slug}`, locale);
 
-  return {
+  return localizeMetadata({
     title: weddingType.title,
     description: weddingType.metaDescription,
     keywords: weddingType.seoKeywords.join(", "),
@@ -54,7 +56,7 @@ export async function generateMetadata({
       locale: locale === "th" ? "th_TH" : "en_US",
       type: "website",
     },
-  };
+  });
 }
 
 export default async function WeddingTypePage({
@@ -74,7 +76,7 @@ export default async function WeddingTypePage({
   const otherWeddingTypes = WEDDING_TYPE_SLUGS.filter((slug) => slug !== type).slice(0, 3);
 
   return (
-    <div>
+    <ServerCopy><div>
       {/* Hero Section */}
       <HeroSection
         title={weddingType.title}
@@ -287,6 +289,6 @@ export default async function WeddingTypePage({
           ))}
         </ul>
       </section>
-    </div>
+    </div></ServerCopy>
   );
 }

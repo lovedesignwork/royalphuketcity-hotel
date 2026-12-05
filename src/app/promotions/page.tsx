@@ -1,7 +1,9 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { isPromotionActive } from "@/lib/promotion-validity";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
 import CTABanner from "@/components/CTABanner";
@@ -18,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getPromotionsPageCopy(locale);
   const path = localizeHref("/promotions", locale);
-  return {
+  return localizeMetadata({
     title: t.metaTitle,
     description: t.metaDesc,
     alternates: getPageAlternates(path, locale),
@@ -37,7 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t.metaDesc,
       images: ["/images/og-image.jpg"],
     },
-  };
+  });
 }
 
 export default async function PromotionsPage() {
@@ -47,7 +49,7 @@ export default async function PromotionsPage() {
   const activePromotions = promotions.filter((p) => isPromotionActive(p.validUntil));
 
   return (
-    <div>
+    <ServerCopy><div>
       <HeroSection
         title={t.heroTitle}
         subtitle={t.heroSubtitle}
@@ -142,6 +144,6 @@ export default async function PromotionsPage() {
         description={t.ctaDesc}
         image="/images/HOTEL WEBSITE/RPC-Wide.jpg"
       />
-    </div>
+    </div></ServerCopy>
   );
 }

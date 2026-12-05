@@ -1,5 +1,6 @@
 "use client";
 
+import ClientCopy from "@/components/i18n/ClientCopy";
 import { useRef, useState } from "react";
 import MobileLink from "./MobileLink";
 
@@ -78,7 +79,7 @@ export default function StayFeedbackForm() {
 
   if (status === "success") {
     return (
-      <div role="status" className="rounded-[16px] bg-[var(--m-card)] p-5 text-center">
+      <ClientCopy><div role="status" className="rounded-[16px] bg-[var(--m-card)] p-5 text-center">
         <p className="text-sm text-[var(--m-gold)]">Thank you</p>
         <h2 className="mt-2 font-heading text-2xl">We read every note</h2>
         <p className="mt-3 text-[15px] leading-relaxed text-[var(--m-muted)]">
@@ -90,12 +91,12 @@ export default function StayFeedbackForm() {
         >
           Back to home
         </MobileLink>
-      </div>
+      </div></ClientCopy>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="min-w-0 space-y-6">
+    <ClientCopy><form onSubmit={handleSubmit} className="min-w-0 space-y-6">
       <p className="text-sm text-[var(--m-muted)]">
         Rate this stay. Add a comment if you want the desk to follow up.
       </p>
@@ -231,6 +232,6 @@ export default function StayFeedbackForm() {
       >
         {status === "sending" ? "Sending..." : "Send feedback"}
       </button>
-    </form>
+    </form></ClientCopy>
   );
 }

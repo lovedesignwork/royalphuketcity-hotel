@@ -1,7 +1,9 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import HeroSection from "@/components/HeroSection";
 import SectionHeading from "@/components/SectionHeading";
 import WeddingPhotoSlider from "@/components/WeddingPhotoSlider";
@@ -18,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getWeddingPageCopy(locale);
   const path = localizeHref("/wedding-venues", locale);
-  return {
+  return localizeMetadata({
     title: t.metaTitle,
     description: t.metaDesc,
     alternates: getPageAlternates(path, locale),
@@ -42,14 +44,14 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t.metaDesc,
       images: ["/images/og-image.jpg"],
     },
-  };
+  });
 }
 
 export default async function WeddingVenuesPage() {
   const locale = await getLocale();
   const t = getWeddingPageCopy(locale);
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title={t.heroTitle}
@@ -770,6 +772,6 @@ export default async function WeddingVenuesPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

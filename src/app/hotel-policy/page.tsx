@@ -1,19 +1,22 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { HeroSection } from "@/components";
 import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 
-export const metadata: Metadata = {
-  title: "Hotel Policy",
-  description:
-    "Royal Phuket City Hotel policies including check-in/check-out times, cancellation policy, children policy, and house rules.",
-  alternates: {
-    canonical: `${SITE_CONFIG.url}/hotel-policy`,
-  },
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export function generateMetadata() {
+  return localizeMetadata({
+    title: "Hotel Policy",
+    description:
+      "Royal Phuket City Hotel policies including check-in/check-out times, cancellation policy, children policy, and house rules.",
+    alternates: {
+      canonical: `${SITE_CONFIG.url}/hotel-policy`,
+    },
+    robots: {
+      index: false,
+      follow: false,
+    },
+});
+}
 
 const policies = [
   {
@@ -98,7 +101,7 @@ const policies = [
 
 export default function HotelPolicyPage() {
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title="Hotel Policy"
@@ -166,6 +169,6 @@ export default function HotelPolicyPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

@@ -1,7 +1,9 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import HeroSection from "@/components/HeroSection";
 import SectionHeading from "@/components/SectionHeading";
 import MICEPhotoSlider from "@/components/MICEPhotoSlider";
@@ -18,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getMeetingPageCopy(locale);
   const path = localizeHref("/meeting-events", locale);
-  return {
+  return localizeMetadata({
     title: t.metaTitle,
     description: t.metaDesc,
     alternates: getPageAlternates(path, locale),
@@ -42,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
       description: t.metaDesc,
       images: ["/images/og-image.jpg"],
     },
-  };
+  });
 }
 
 const meetingRooms = [
@@ -271,7 +273,7 @@ export default async function MeetingEventsPage() {
   const locale = await getLocale();
   const t = getMeetingPageCopy(locale);
   return (
-    <>
+    <ServerCopy><>
       {/* Hero Section */}
       <HeroSection
         title={t.heroTitle}
@@ -1000,6 +1002,6 @@ export default async function MeetingEventsPage() {
           </div>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }

@@ -1,3 +1,5 @@
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import { notFound } from "next/navigation";
 import PhotoStrip from "@/components/mobile/PhotoStrip";
 import StickyBookBar from "@/components/mobile/StickyBookBar";
@@ -18,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }) 
   const { slug } = await params;
   const room = Object.prototype.hasOwnProperty.call(ROOM_DETAILS, slug) ? ROOM_DETAILS[slug] : undefined;
   if (!room) notFound();
-  return mobileMetadata(room.name, `/rooms/${slug}`, room.description[0]);
+  return localizeMetadata(mobileMetadata(room.name, `/rooms/${slug}`, room.description[0]));
 }
 
 export default async function MobileRoomDetailPage({
@@ -31,7 +33,7 @@ export default async function MobileRoomDetailPage({
   if (!room) notFound();
 
   return (
-    <div className="mobile-content has-book-bar pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
+    <ServerCopy><div className="mobile-content has-book-bar pt-[calc(3.5rem+env(safe-area-inset-top,0px))]">
       <PhotoStrip photos={room.images.slice(0, 8)} />
 
       <div className="px-4 pt-5">
@@ -63,6 +65,6 @@ export default async function MobileRoomDetailPage({
       </div>
 
       <StickyBookBar label="Add nights" />
-    </div>
+    </div></ServerCopy>
   );
 }

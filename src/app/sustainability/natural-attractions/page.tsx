@@ -1,15 +1,18 @@
-import { Metadata } from "next";
+import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import ServerCopy from "@/components/i18n/ServerCopy";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/i18n/LocaleLink";
 import { HeroSection } from "@/components";
 import { generatePageMetadata } from "@/lib/seo-utils";
 
-export const metadata: Metadata = generatePageMetadata({
-  title: "Natural Attractions Near Royal Phuket City Hotel",
-  description:
-    "Discover beautiful natural attractions near Royal Phuket City Hotel including Khao Rang Viewpoint and Saphan Hin Park.",
-  path: "/sustainability/natural-attractions",
-});
+export function generateMetadata() {
+  return localizeMetadata(generatePageMetadata({
+    title: "Natural Attractions Near Royal Phuket City Hotel",
+    description:
+      "Discover beautiful natural attractions near Royal Phuket City Hotel including Khao Rang Viewpoint and Saphan Hin Park.",
+    path: "/sustainability/natural-attractions",
+}));
+}
 
 const attractions = [
   {
@@ -40,7 +43,7 @@ const attractions = [
 
 export default function NaturalAttractionsPage() {
   return (
-    <>
+    <ServerCopy><>
       <HeroSection
         title="Natural Attractions"
         subtitle="Explore Nature Near Our Hotel"
@@ -127,6 +130,6 @@ export default function NaturalAttractionsPage() {
           </Link>
         </div>
       </section>
-    </>
+    </></ServerCopy>
   );
 }
