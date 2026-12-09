@@ -8,6 +8,7 @@ import Link from "@/components/i18n/LocaleLink";
 import { useLocale } from "@/components/i18n/LocaleProvider";
 import { isTwistFestivePoster } from "@/lib/twist-festive";
 import FestiveAnnouncementDetails, { festiveAnnouncementActionClass } from "./FestiveAnnouncementDetails";
+import NewYearAnnouncement from "./NewYearAnnouncement";
 
 interface Announcement {
   id: string;
@@ -48,25 +49,21 @@ export default function AnnouncementSection() {
   const paired = announcements.length > 1;
 
   return (
-    <ClientCopy><section id="announcements" aria-labelledby="homepage-announcements-heading" className="py-20 md:py-28 bg-white relative overflow-hidden">
+    <ClientCopy><section id="announcements" aria-labelledby="homepage-announcements-heading" className="scroll-mt-16 border-b border-border bg-white py-10 md:py-16">
 
-      <div className="container mx-auto px-6 relative z-10">
-        {/* Special Announcement Badge */}
-        <div className="flex justify-center mb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-[#8B7355]/10 border border-[#8B7355]/30 rounded-full">
-            <span className="w-2 h-2 bg-[#8B7355] rounded-full animate-pulse" />
-            <h2 id="homepage-announcements-heading" className="text-[#705a41] text-sm font-medium tracking-wider uppercase">
-              {announcements.length === 1 ? "Special announcement" : "Special announcements"}
-            </h2>
-          </div>
+      <div className="mx-auto w-full max-w-[1536px] px-4 xl:px-6">
+        <div className="mb-5 flex items-center gap-5">
+          <h2 id="homepage-announcements-heading" className="min-w-0 text-xs font-semibold tracking-[0.15em] text-accent uppercase [overflow-wrap:anywhere]">
+            {announcements.length === 1 ? "Special announcement" : "Special announcements"}
+          </h2>
+          <span aria-hidden="true" className="h-px flex-1 bg-border" />
         </div>
 
-        <div className={`max-w-6xl mx-auto grid gap-8 ${paired ? "lg:grid-cols-2" : ""}`}>
+        <div className={`grid gap-8 ${paired ? "lg:grid-cols-2" : ""}`}>
           {announcements.map((announcement) => <AnnouncementCard key={announcement.id} announcement={announcement} paired={paired} />)}
         </div>
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#8B7355]/30 to-transparent" />
     </section></ClientCopy>
   );
 }
@@ -78,6 +75,11 @@ function AnnouncementCard({ announcement, paired }: { announcement: Announcement
   const isExternal = announcement.link_type === "external";
   const isPoster = isTwistFestivePoster(announcement.image);
   const imagePosition = announcement.image?.endsWith("/nye-fireworks-hero.webp") ? "lg:object-right" : "";
+
+  if (linkHref === "https://twistphuket.com/nye2027" && isExternal) {
+    return <NewYearAnnouncement title={announcement.title} subtitle={announcement.subtitle}
+      href={linkHref} buttonText={announcement.button_text} paired={paired} />;
+  }
 
   if (announcement.image && isPoster) {
     const poster = (
