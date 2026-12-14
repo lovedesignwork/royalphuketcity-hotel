@@ -47,7 +47,6 @@
 .key { width: .7rem; height: .7rem; flex: none; border: 1px solid #607b47; border-radius: 2px; background: #a6c190; }
 .key[data-status="booked"] { border-color: #a22328; background: #e84a4f; }
 .key[data-status="held"] { border: 2px dashed #a22328; background: #f8c5c6; }
-.key[data-status="pending"] { border: 2px dashed #84622d; background: #f3e0b8; }
 
 .selection, .message { padding: .6rem clamp(.75rem, 2.5vw, 1.25rem); font-size: .82rem; }
 .selection { min-height: 2.3rem; }
@@ -68,6 +67,5 @@
   background: #ff5358;
   mix-blend-mode: color;
 }
-.table[data-status="pending"] { outline: 2px dashed #ffda8d; }
 .table:hover, .table[aria-pressed="true"] { box-shadow: 0 0 0 3px #fff; }
 .dialog .table:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }

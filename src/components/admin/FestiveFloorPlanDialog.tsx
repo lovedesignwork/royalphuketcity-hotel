@@ -10,7 +10,6 @@ const statuses = {
   "Available": "available",
   "Booked": "booked",
   "Held by staff": "held",
-  "Payment pending": "pending",
 } as const;
 
 export function FestiveFloorPlanDialog({ dialogRef, event, data, loading, loadError, onRefresh }: {

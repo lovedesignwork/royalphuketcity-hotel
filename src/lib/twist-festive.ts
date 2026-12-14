@@ -40,7 +40,7 @@ export type FestiveFloorPlan = {
 export type EventBooking = {
   id: string;
   table_id: string;
-  status: "pending" | "paid" | "staff_confirmed";
+  status: "paid" | "staff_confirmed";
   guests: number | null;
   guest_name: string | null;
   guest_email: string | null;
@@ -54,6 +54,5 @@ export type FestiveBookings = { tables: FestiveTable[]; bookings: EventBooking[]
 export function festiveTableStatus(booking: EventBooking | undefined) {
   if (!booking) return "Available";
   if (booking.staff_source === "house") return "Held by staff";
-  if (booking.status === "pending") return "Payment pending";
   return "Booked";
 }

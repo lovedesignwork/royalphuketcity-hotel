@@ -57,7 +57,7 @@ export async function GET(request: NextRequest) {
     const [tables, bookings, floorPlan] = await Promise.all([
       db.from(tableCatalog).select("table_id,zone,capacity").order("position"),
       db.from(bookingsTable).select(bookingColumns).eq("event_id", eventId)
-        .in("status", ["pending", "paid", "staff_confirmed"]),
+        .not("table_id", "is", null).in("status", ["paid", "staff_confirmed"]),
       readFloorPlan(),
     ]);
     const error = tables.error ?? bookings.error;

@@ -171,8 +171,7 @@ function EventDesk({ event, onEventChange }: {
             const booking = data.bookings.find(({ table_id }) => table_id === table.table_id);
             if (!booking) return null;
             const isHeld = booking.staff_source === "house";
-            const status = booking.status === "paid" ? "Paid" :
-              booking.status === "pending" ? "Payment pending" : "Booked by staff";
+            const status = booking.status === "paid" ? "Paid" : "Booked by staff";
             return <li key={booking.id} className="min-w-0 px-4 py-4 sm:px-5">
               <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 gap-y-2 sm:gap-x-5">
                 <div><p className="font-semibold">Table {table.table_id}</p><p className="text-xs text-gray-600">{table.zone}</p></div>
