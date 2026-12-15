@@ -30,5 +30,6 @@ export interface BrandAnalyticsReport {
   events: Ga4Breakdown[];
   downloads: { views: number; users: number } | null;
   chatgptSessions: number | null;
+  chatgptEngagedSessions: number | null;
   warnings: string[];
 }

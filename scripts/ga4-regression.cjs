@@ -21,7 +21,7 @@ function harness(options = {}) {
         return {
           metadata: { timeZone: 'Asia/Bangkok', subjectToThresholding: true },
           rows: [{ dimensionValues: query.dimensions.map(({name}) => ({value: name === 'date' ? '20261028' : name === 'pagePath' ? '/' : name === 'country' ? 'Singapore' : name === 'countryId' ? 'SG' : 'Desktop'})),
-            metricValues: query.metrics.map(({ name }) => ({value: options.malformed ? 'not-a-number' : String({screenPageViews: 120, totalUsers: 80, sessions: 90, engagementRate: 0.75, bounceRate: 0.25, averageSessionDuration: 125.75, keyEvents: 4, eventCount: 240}[name])})) }],
+            metricValues: query.metrics.map(({ name }) => ({value: options.malformed ? 'not-a-number' : String({screenPageViews: 120, totalUsers: 80, sessions: query.dimensionFilter ? 15 : 90, engagedSessions: 8, engagementRate: 0.75, bounceRate: 0.25, averageSessionDuration: 125.75, keyEvents: 4, eventCount: 240}[name])})) }],
         };
       }) } };
     } } }),
@@ -87,7 +87,9 @@ test('GA metrics retain their units, property mapping and complete-day range', a
   assert.equal(chat.dimensionFilter.filter.fieldName, 'sessionSource');
   assert.deepEqual([...chat.dimensionFilter.filter.inListFilter.values], ['chatgpt.com', 'www.chatgpt.com', 'chat.openai.com']);
   assert.equal(chat.metrics[0].name, 'sessions');
-  assert.equal(body.chatgptSessions, 90);
+  assert.equal(chat.metrics[1].name, 'engagedSessions');
+  assert.equal(body.chatgptSessions, 15);
+  assert.equal(body.chatgptEngagedSessions, 8);
   assert.equal(h.calls[0].requestBody.requests[0].dateRanges[0].endDate, 'yesterday');
   assert.equal(h.auth[0].scopes[0], 'https://www.googleapis.com/auth/analytics.readonly');
 });
@@ -101,6 +103,7 @@ test('cache deduplicates concurrent requests and isolates brand, property and ra
   assert.equal(twist.propertyId, '202');
   assert.equal(twist.downloads, null);
   assert.equal(twist.chatgptSessions, null);
+  assert.equal(twist.chatgptEngagedSessions, null);
   await h.lib.getBrandAnalytics('hotel', '30d');
   h.env.GA4_HOTEL_PROPERTY_ID = '303';
   assert.equal((await h.lib.getBrandAnalytics('hotel', '7d')).propertyId, '303');
@@ -118,6 +121,8 @@ test('Google failures never leak provider messages or become zero reports', asyn
   assert.equal((await harness({ malformed: true }).run()).status, 502);
   const empty = await (await harness({ empty: true }).run()).json();
   assert.equal(empty.totals.views, 0);
+  assert.equal(empty.chatgptSessions, 0);
+  assert.equal(empty.chatgptEngagedSessions, 0);
   assert.equal(empty.totals.bounceRate, 0);
   assert.equal(empty.totals.averageSessionDuration, 0);
   assert.equal(empty.pages.length, 0);

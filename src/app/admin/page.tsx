@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ArrowClockwise, EnvelopeSimple } from "@phosphor-icons/react";
 import TrafficChart from "@/components/admin/TrafficChart";
+import { OverviewChatGPT } from "@/components/admin/ChatGPTTraffic";
 
 interface VisitorStats {
   todayPageViews: number;
@@ -30,6 +31,7 @@ const date = (value: string) => new Date(value).toLocaleDateString("en-GB", { da
 export default function AdminDashboard() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [refreshing, setRefreshing] = useState(true);
+  const [reportRefresh, setReportRefresh] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
   const fetchStats = useCallback(async () => {
@@ -64,7 +66,7 @@ export default function AdminDashboard() {
   return <div className="admin-overview">
     <div className="admin-page-heading">
       <div><h1>Overview</h1><p>A clear view of your hotel, dining and wellness inquiries.</p></div>
-      <div className="admin-refresh-group"><span>{data ? `Updated ${data.updatedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" })}` : refreshing ? "Loading overview…" : "Not yet updated"}</span><button className="admin-icon-button" aria-label="Refresh overview" title="Refresh overview" onClick={fetchStats} disabled={refreshing}><ArrowClockwise size={18} className={refreshing ? "admin-refreshing" : ""} /></button></div>
+      <div className="admin-refresh-group"><span>{data ? `Updated ${data.updatedAt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Bangkok" })}` : refreshing ? "Loading overview…" : "Not yet updated"}</span><button className="admin-icon-button" aria-label="Refresh overview" title="Refresh overview" onClick={() => { void fetchStats(); setReportRefresh(value => value + 1); }} disabled={refreshing}><ArrowClockwise size={18} className={refreshing ? "admin-refreshing" : ""} /></button></div>
     </div>
     {error && <div className="admin-error" role="alert"><span>{error} {data && "Showing the last successful update."}</span><button onClick={fetchStats} disabled={refreshing}>Retry</button></div>}
     <section className="admin-desks" aria-label="Restaurant and spa guest desks">
@@ -83,11 +85,12 @@ export default function AdminDashboard() {
               { label: "Page views", value: stats?.monthlyPageViews, period: "Last 30 days" },
             ].map((metric, i) => <div className="admin-metric" key={i}><span>{metric.label}</span><strong>{format(metric.value)}</strong><small>{metric.period}</small></div>)}
           </div>
+          <OverviewChatGPT refresh={reportRefresh} />
           {stats && (
-            <p className="my-3 text-sm text-neutral-600">
+            <p className="ga-explanation">
               {stats.chatgptPageViews == null
                 ? "ChatGPT referral data is unavailable."
-                : <>ChatGPT was the referrer for <strong>{format(stats.chatgptPageViews)} {stats.chatgptPageViews === 1 ? "page view" : "page views"}</strong> in the last 30 days.</>}
+                : <>The website separately recorded <strong>{format(stats.chatgptPageViews)} {stats.chatgptPageViews === 1 ? "page view" : "page views"}</strong> with a ChatGPT referrer in the past 30 days. Some visits arrive without a referrer.</>}
             </p>
           )}
           <div className="admin-chart-panel"><div className="admin-chart-heading"><h3>Daily page views</h3><span>Last 14 days · UTC</span></div>{stats ? stats.dailyStats.length ? <TrafficChart data={stats.dailyStats} /> : <p className="admin-empty">No traffic recorded in this period.</p> : <div className="admin-chart-placeholder">{refreshing ? "Loading website activity…" : "Website activity is unavailable."}</div>}</div>

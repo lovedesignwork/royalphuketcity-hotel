@@ -69,7 +69,7 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
     dimensionFilter: { filter: { fieldName: "pagePath", inListFilter: { values: ["/download-fact-sheets", "/download-fact-sheets/"] } } },
   }, {
     // A subset of the channel totals. Filter in GA4 so small sources survive top-ten limits.
-    ...request([], ["sessions"]),
+    ...request([], ["sessions", "engagedSessions"]),
     dimensionFilter: { filter: { fieldName: "sessionSource", inListFilter: {
       values: ["chatgpt.com", "www.chatgpt.com", "chat.openai.com"], caseSensitive: false,
     } } },
@@ -98,6 +98,7 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
     devices: breakdown(devices), channels: breakdown(channels), events: breakdown(events),
     downloads: downloads ? { views: metric(downloads, 0), users: metric(downloads, 1) } : null,
     chatgptSessions: chatgpt ? metric(chatgpt, 0) : null,
+    chatgptEngagedSessions: chatgpt ? metric(chatgpt, 1) : null,
     warnings,
   };
 }

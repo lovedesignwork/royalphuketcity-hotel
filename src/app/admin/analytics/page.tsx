@@ -6,6 +6,7 @@ import { Desktop, DeviceMobile, DeviceTablet, Television, Eye, SignIn, Heartbeat
 import ReactCountryFlag from "react-country-flag";
 import { StyledSelect } from "@/components/ui/StyledSelect";
 import TrafficChart from "@/components/admin/TrafficChart";
+import { ChatGPTTraffic } from "@/components/admin/ChatGPTTraffic";
 import { ANALYTICS_BRANDS, ANALYTICS_RANGES, type AnalyticsBrand, type AnalyticsRange, type BrandAnalyticsReport, type Ga4Breakdown } from "@/lib/ga4-types";
 
 const duration = (seconds: number) => {
@@ -103,13 +104,14 @@ export default function AnalyticsPage() {
         {[{ label: "Page views", value: count(current.totals.views), description: "Views recorded by GA4" }, { label: "Total users", value: count(current.totals.users), description: "Users across this period" }, { label: "Sessions", value: count(current.totals.sessions), description: "Visits recorded by GA4" }, { label: "Avg. time on site", value: current.totals.sessions ? duration(current.totals.averageSessionDuration) : "—", description: "Average session duration" }, { label: "Bounce rate", value: `${(current.totals.bounceRate * 100).toFixed(1)}%`, description: "Sessions without engagement" }, { label: "Engagement rate", value: `${(current.totals.engagementRate * 100).toFixed(1)}%`, description: "Engaged sessions / sessions" }].map((metric) => <div className="admin-metric" key={metric.label}><span>{metric.label}</span><strong>{metric.value}</strong><small>{metric.description}</small></div>)}
       </div>
       {current.totals.views === 0 && current.totals.users === 0 && <p className="ga-data-notes">Google Analytics returned no visitors or page views for this property in the selected period.</p>}
+      <ChatGPTTraffic report={current} />
       <section className="ga-traffic"><div className="admin-section-heading"><h2>Daily page views</h2><span className="admin-total">Complete days · {current.timeZone}</span></div><TrafficChart compact data={current.daily} label={`Daily page views for ${name} from ${current.startDate} to ${current.endDate}`} /></section>
       <div className="ga-report-grid">
         <section className="ga-report-panel"><div className="admin-section-heading"><h2>Most visited pages</h2><span className="admin-total">Top 10</span></div><div className="admin-table-wrap"><table className="ga-pages-table"><thead><tr><th>Page</th><th>Views</th><th>Users</th></tr></thead><tbody>{current.pages.map((page) => <tr key={page.path}><td title={page.path}>{page.path === "/" ? "Homepage" : page.path}</td><td>{count(page.views)}</td><td>{count(page.users)}</td></tr>)}</tbody></table></div>{!current.pages.length && <p className="admin-empty">No page views for this period.</p>}</section>
         <Breakdown title="Visitor countries" unit="Total users · top 10" rows={current.countries} iconKind="country" />
         <Breakdown title="Traffic sources" unit="Sessions" rows={current.channels} iconKind="channel"
           note={current.chatgptSessions == null ? undefined :
-            `GA4 attributed ${count(current.chatgptSessions)} ${current.chatgptSessions === 1 ? "session" : "sessions"} to ChatGPT. These visits are included in total sessions.`} />
+            "AI Assistant includes multiple services. The ChatGPT figures above use only ChatGPT session sources and are included in total sessions."} />
         <Breakdown title="Devices" unit="Total users" rows={current.devices} iconKind="device" />
         <Breakdown title="Events" unit="Event count · top 10" rows={current.events} iconKind="event" />
         <section className="ga-report-panel"><div className="admin-section-heading"><h2>Key events</h2></div><p className="ga-key-events">{count(current.totals.keyEvents)}</p><p className="ga-explanation">Events marked as key events in this Google Analytics property. This is not a count of saved inquiries or confirmed reservations.</p>{current.downloads && <div className="ga-downloads"><h3>Fact sheets & downloads page</h3><p><strong>{count(current.downloads.views)}</strong> page views · <strong>{count(current.downloads.users)}</strong> users</p><small>Visits to /download-fact-sheets. Actual file downloads appear separately as events when tracked.</small></div>}</section>
