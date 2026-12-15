@@ -8,6 +8,7 @@ import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary } from "@/lib/i18n/messages";
 import { getLocalizedRooms } from "@/lib/i18n/localized-data";
 import { localizeHref } from "@/lib/i18n/path";
+import Link from "@/components/i18n/LocaleLink";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -72,6 +73,13 @@ export default async function RoomsSuitesPage() {
               <RoomCard key={room.slug} {...room} />
             ))}
           </div>
+          {locale === "en" && (
+            <nav aria-label="Plan your stay" className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 text-[#765f41]">
+              <Link className="underline underline-offset-4 hover:text-black" href="/phuket-old-town-hotel">Staying near Phuket Old Town</Link>
+              <Link className="underline underline-offset-4 hover:text-black" href="/family-hotel-phuket">Rooms for families</Link>
+              <Link className="underline underline-offset-4 hover:text-black" href="/hotel-with-pool-phuket-town">Pool and children’s area</Link>
+            </nav>
+          )}
         </div>
       </section>
 

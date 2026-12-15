@@ -46,9 +46,10 @@ function BreakdownIcon({ row, kind }: { row: Ga4Breakdown; kind: BreakdownIconKi
     : channelIcons[row.name] || Question;
   return <span className="ga-row-icon" aria-hidden="true"><RowIcon size={17} /></span>;
 }
-function Breakdown({ title, unit, rows, iconKind }: { title: string; unit: string; rows: Ga4Breakdown[]; iconKind?: BreakdownIconKind }) {
+function Breakdown({ title, unit, rows, iconKind, note }: { title: string; unit: string; rows: Ga4Breakdown[]; iconKind?: BreakdownIconKind; note?: string }) {
   return <section className="ga-report-panel"><div className="admin-section-heading"><h2>{title}</h2><span className="admin-total">{unit}</span></div>
     {rows.length ? <ol className="ga-breakdown">{rows.map((row) => <li key={row.name}><span className="ga-breakdown-label">{iconKind && <BreakdownIcon key={row.countryCode || row.name} row={row} kind={iconKind} />}<span>{row.name}</span></span><strong>{count(row.value)}</strong></li>)}</ol> : <p className="admin-empty">No data for this period.</p>}
+    {note && <p className="mt-4 border-t border-neutral-200 pt-3 text-sm text-neutral-600">{note}</p>}
   </section>;
 }
 
@@ -106,7 +107,9 @@ export default function AnalyticsPage() {
       <div className="ga-report-grid">
         <section className="ga-report-panel"><div className="admin-section-heading"><h2>Most visited pages</h2><span className="admin-total">Top 10</span></div><div className="admin-table-wrap"><table className="ga-pages-table"><thead><tr><th>Page</th><th>Views</th><th>Users</th></tr></thead><tbody>{current.pages.map((page) => <tr key={page.path}><td title={page.path}>{page.path === "/" ? "Homepage" : page.path}</td><td>{count(page.views)}</td><td>{count(page.users)}</td></tr>)}</tbody></table></div>{!current.pages.length && <p className="admin-empty">No page views for this period.</p>}</section>
         <Breakdown title="Visitor countries" unit="Total users · top 10" rows={current.countries} iconKind="country" />
-        <Breakdown title="Traffic sources" unit="Sessions" rows={current.channels} iconKind="channel" />
+        <Breakdown title="Traffic sources" unit="Sessions" rows={current.channels} iconKind="channel"
+          note={current.chatgptSessions == null ? undefined :
+            `GA4 attributed ${count(current.chatgptSessions)} ${current.chatgptSessions === 1 ? "session" : "sessions"} to ChatGPT. These visits are included in total sessions.`} />
         <Breakdown title="Devices" unit="Total users" rows={current.devices} iconKind="device" />
         <Breakdown title="Events" unit="Event count · top 10" rows={current.events} iconKind="event" />
         <section className="ga-report-panel"><div className="admin-section-heading"><h2>Key events</h2></div><p className="ga-key-events">{count(current.totals.keyEvents)}</p><p className="ga-explanation">Events marked as key events in this Google Analytics property. This is not a count of saved inquiries or confirmed reservations.</p>{current.downloads && <div className="ga-downloads"><h3>Fact sheets & downloads page</h3><p><strong>{count(current.downloads.views)}</strong> page views · <strong>{count(current.downloads.users)}</strong> users</p><small>Visits to /download-fact-sheets. Actual file downloads appear separately as events when tracked.</small></div>}</section>

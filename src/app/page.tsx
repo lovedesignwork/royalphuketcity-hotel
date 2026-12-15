@@ -15,7 +15,8 @@ import PhotoSlider from "@/components/PhotoSlider";
 import { EXTERNAL_LINKS, HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 import { JsonLd } from "@/components/JsonLd";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { getDictionary, thaiHomeMetadata } from "@/lib/i18n/messages";
+import { getDictionary, thaiHomeMetadata, thaiStayQuestions } from "@/lib/i18n/messages";
+import GuestQuestions from "@/components/GuestQuestions";
 import { getLocalizedRestaurants, getLocalizedRooms } from "@/lib/i18n/localized-data";
 import { localizeHref } from "@/lib/i18n/path";
 import LocaleHomeLink from "@/components/FooterLink";
@@ -91,7 +92,7 @@ export default async function HomePage() {
               </div>
 
               {/* Stats */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 mt-10 pt-10 hairline-border-t">
+              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-6 mt-10 pt-10 hairline-border-t [overflow-wrap:anywhere]">
                 <div>
                   <p className="font-heading text-3xl text-[--color-accent]">
                     {HOTEL_INFO.totalRooms}
@@ -654,6 +655,10 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {locale === "th" && (
+        <GuestQuestions faqs={thaiStayQuestions} label="วางแผนการเข้าพัก" title="คำถามที่พบบ่อยเกี่ยวกับโรงแรม" />
+      )}
 
       {/* Latest three published articles, independent of the footer. */}
       {locale === "en" && (

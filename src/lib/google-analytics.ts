@@ -67,6 +67,12 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
   if (brand === "hotel") reports.push({
     ...request([], ["screenPageViews", "totalUsers"]),
     dimensionFilter: { filter: { fieldName: "pagePath", inListFilter: { values: ["/download-fact-sheets", "/download-fact-sheets/"] } } },
+  }, {
+    // A subset of the channel totals. Filter in GA4 so small sources survive top-ten limits.
+    ...request([], ["sessions"]),
+    dimensionFilter: { filter: { fieldName: "sessionSource", inListFilter: {
+      values: ["chatgpt.com", "www.chatgpt.com", "chat.openai.com"], caseSensitive: false,
+    } } },
   });
   // Google accepts at most five reports in one batch.
   const batches = await Promise.all([reports.slice(0, 5), reports.slice(5)].map((requests) =>
@@ -74,7 +80,7 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
   ));
   const result = batches.flatMap((batch) => batch.data.reports || []);
   if (result.length !== reports.length) throw new AnalyticsError("invalid_response", "Google Analytics returned an incomplete report. Please try again.", 502);
-  const [totals, daily, pages, countries, channels, devices, events, downloads] = result;
+  const [totals, daily, pages, countries, channels, devices, events, downloads, chatgpt] = result;
   const timeZone = totals.metadata?.timeZone || "UTC";
   const now = new Date();
   const dates = reportDates(days, timeZone, now);
@@ -91,6 +97,7 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
     countries: breakdown(countries).map((row, i) => ({ ...row, countryCode: countries.rows?.[i]?.dimensionValues?.[1]?.value || undefined })),
     devices: breakdown(devices), channels: breakdown(channels), events: breakdown(events),
     downloads: downloads ? { views: metric(downloads, 0), users: metric(downloads, 1) } : null,
+    chatgptSessions: chatgpt ? metric(chatgpt, 0) : null,
     warnings,
   };
 }

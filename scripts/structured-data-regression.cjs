@@ -155,6 +155,23 @@ test("all landing pages render content, breadcrumbs, matching FAQs and unique ca
   assert.equal(canonicals.size, SEO_PAGE_SLUGS.length);
 });
 
+test("Old Town guide answers hotel questions and links to real room categories", async () => {
+  const slug = "phuket-old-town-hotel";
+  const html = renderToStaticMarkup(await landingPage.default({ params: Promise.resolve({ slug }) }));
+  const faq = SEO_PAGES[slug].geo.faqs;
+  assert.equal((html.match(/<summary[ >]/g) || []).length, faq.length);
+  assert(faq.some(item => item.answer.includes(HOTEL_INFO.parkingSpaces.toString())));
+  assert(faq.some(item => item.question.includes("beach")));
+  assert(faq.some(item => item.question.includes("family")));
+  assert(!html.includes("Key Takeaways"));
+  const { ROOM_DETAILS } = load("src/lib/room-data.ts");
+  for (const key of ["premier-superior", "premier-deluxe", "suite-room", "executive-suite"]) {
+    assert(html.includes(`href="/rooms-suites/${key}"`));
+    assert(html.includes(ROOM_DETAILS[key].size));
+  }
+  assert(html.includes('"@type":"FAQPage"'));
+});
+
 test("unknown and inherited object-key slugs return not found instead of errors or indexable pages", async () => {
   for (const slug of ["not-a-real-page", "constructor", "toString", "__proto__"]) {
     await assert.rejects(landingPage.default({ params: Promise.resolve({ slug }) }), /NEXT_NOT_FOUND/);

@@ -56,7 +56,7 @@ export const SEO_PAGES: Record<string, SeoPageData> = {
     "title": "Phuket Old Town Hotel",
     "subtitle": "Rooms, dining and an outdoor pool on Phang-Nga Road",
     "heroImage": "/images/old-town/colorful-sino-portuguese-architecture-phukets-old-town-thailand.jpg",
-    "metaDescription": "Choose Royal Phuket City Hotel for a Phuket Old Town hotel stay. Compare rooms and suites, an outdoor pool and dining on Phang-Nga Road in Phuket Town.",
+    "metaDescription": "Stay near Phuket Old Town at Royal Phuket City Hotel. Compare twin and king rooms, suites, the outdoor pool, parking and walking routes to Thalang Road.",
     "seoKeywords": [
       "hotel in phuket town",
       "phuket town hotel",
@@ -67,25 +67,35 @@ export const SEO_PAGES: Record<string, SeoPageData> = {
     "category": "hotel",
     "content": {
       "intro": [
-        "Royal Phuket City Hotel is a hotel in Phuket Town at 154 Phang-Nga Road, with 251 rooms and suites. Stay here for time in the Old Town streets, meals in the city or a meeting in town, with an outdoor pool and dining options in the hotel.",
-        "Start with the room layout that suits your trip, then compare the details of your chosen rate. Whether you are travelling as a couple, with family or for work, confirm the guest numbers, bedding and any essential requests before booking.",
-        "Plan your city outings around the places you want to visit. Thalang Road, Soi Romanee and the surrounding heritage streets offer a starting point; check your route from the hotel entrance and leave room for a return to the hotel between activities."
+        "Royal Phuket City Hotel is a four-star hotel at 154 Phang-Nga Road in Phuket Town. Its 251 rooms and suites share a building with restaurants, an outdoor pool and nine meeting rooms."
       ],
       "planningSections": [
         {
           "title": "Choose a room that fits your stay",
           "paragraphs": [
-            "Premier Superior rooms are listed at 30 sqm and Premier Deluxe rooms at 38 sqm. The Suite offers 64 sqm with a separate living room; the Executive Suite is 75 sqm with living and dining space. Compare the photographs and exact category details to decide which arrangement you will use.",
+            "For two friends travelling together, the 30 sqm Premier Superior has twin beds and a city view. The 38 sqm Premier Deluxe offers a king or twin beds and a seating area. If you want a separate living room, compare the 64 sqm Suite with the 75 sqm Executive Suite, which also has a dining area.",
             "Room size and permitted occupancy are different questions. Tell reservations how many adults and children are travelling, including children’s ages, and ask which bedding arrangement can be confirmed. Check breakfast, payment and cancellation conditions for the specific offer you select."
           ],
           "links": [
             {
-              "label": "Compare rooms and suites",
+              "label": "Compare all six room types",
               "href": "/rooms-suites"
             },
             {
-              "label": "See current hotel offers",
-              "href": "/promotions"
+              "label": "Premier Superior with twin beds",
+              "href": "/rooms-suites/premier-superior"
+            },
+            {
+              "label": "Premier Deluxe with king or twin beds",
+              "href": "/rooms-suites/premier-deluxe"
+            },
+            {
+              "label": "Suite with a separate living room",
+              "href": "/rooms-suites/suite-room"
+            },
+            {
+              "label": "Executive Suite with dining space",
+              "href": "/rooms-suites/executive-suite"
             },
             {
               "label": "Room or suite for a family?",
@@ -100,8 +110,7 @@ export const SEO_PAGES: Record<string, SeoPageData> = {
         {
           "title": "Plan your time in Phuket Old Town",
           "paragraphs": [
-            "Use the hotel’s Phang-Nga Road address to plan visits to Thalang Road, Soi Romanee and the nearby shophouse streets. Choose a few stops that interest you instead of fitting every attraction into one outing. Our Old Town guides can help you build a city-focused day.",
-            "If Sunday Walking Street is part of your plan, check the current market arrangements before setting out. For a beach visit or an excursion elsewhere on the island, arrange the journey separately and confirm the return trip. A Phuket Town stay gives you a city base; beach access depends on your chosen outing."
+            "Walk from Phang-Nga Road towards the shophouses on Thalang Road, then turn into Soi Romanee for a coffee. On Sunday evenings, the Lard Yai market brings food stalls to Thalang Road. Guests arriving by car can leave it at the hotel and walk to the market."
           ],
           "links": [
             {
@@ -121,13 +130,16 @@ export const SEO_PAGES: Record<string, SeoPageData> = {
         {
           "title": "Make time for the pool and hotel dining",
           "paragraphs": [
-            "The outdoor swimming pool and fitness centre are on the third floor. The hotel also has restaurants and Royal Wellness Spa. Review the facilities and dining pages for the services that matter to your stay, and confirm current opening arrangements directly when planning around them.",
-            "Breakfast, restaurant meals, spa treatments and transport should be checked against your booking rather than assumed included. If a meal is important to your plans, ask about reservations, dietary requests and the current service arrangements before relying on it."
+            "Start the day with breakfast on the 19th floor. After a walk through Old Town, the outdoor pool and Workout Club fitness centre are both on the third floor. For dinner, choose Cantonese cooking at Yan Long or a rooftop table at TWIST."
           ],
           "links": [
             {
-              "label": "View hotel facilities",
+              "label": "Check pool and fitness hours",
               "href": "/facilities"
+            },
+            {
+              "label": "Swimming with children",
+              "href": "/hotel-with-pool-phuket-town"
             },
             {
               "label": "Explore hotel dining",
@@ -153,6 +165,10 @@ export const SEO_PAGES: Record<string, SeoPageData> = {
             {
               "label": "Read the hotel policy",
               "href": "/hotel-policy"
+            },
+            {
+              "label": "See current hotel offers",
+              "href": "/promotions"
             },
             {
               "label": "Plan airport transport",
@@ -193,6 +209,36 @@ export const SEO_PAGES: Record<string, SeoPageData> = {
         "buttonText": "View Rooms & Rates",
         "buttonLink": "/rooms-suites"
       }
+    },
+    geo: {
+      tldr: "Stay here if you want to walk to Phuket Old Town, swim between outings or attend an event in the hotel. For daily swims in the sea, a beachfront location may suit you better.",
+      keyTakeaways: [],
+      faqs: [
+        {
+          question: "Can I walk to Phuket Sunday Walking Street from Royal Phuket City Hotel?",
+          answer: "Yes. The Lard Yai Sunday market takes place on Thalang Road, within walking distance of the hotel on Phang-Nga Road. Allow extra time for crowds and check the route if you need step-free access.",
+        },
+        {
+          question: "Is Royal Phuket City Hotel on the beach?",
+          answer: "The hotel is in Phuket Town. Some rooms have views towards the Andaman Sea, but reaching the beach requires a separate journey. Choose a city stay for Old Town walks, restaurants and markets.",
+        },
+        {
+          question: "Does the hotel have parking and EV charging?",
+          answer: "Yes. Royal Phuket City Hotel has indoor and outdoor parking for up to 350 cars in total, plus EV charging stations. Ask reception about charger availability when you arrive.",
+        },
+        {
+          question: "Can a family stay in one suite?",
+          answer: "The Suite and Executive Suite each list a maximum of two guests. Before booking with children, give reservations their ages and ask about sharing existing beds, extra beds or connecting rooms. A separate living room does not guarantee extra sleeping space.",
+        },
+        {
+          question: "Does the pool have a children's area?",
+          answer: "Yes. The third-floor outdoor pool has separate areas for adults and children. Children need supervision, and an adult must accompany children under 12.",
+        },
+        {
+          question: "Is breakfast included in the room rate?",
+          answer: "It depends on the rate you select. Check the breakfast allowance for each guest, including children, before you pay. The hotel serves breakfast on the 19th floor.",
+        },
+      ],
     },
     "relatedPages": [
       "4-star-hotel-phuket",

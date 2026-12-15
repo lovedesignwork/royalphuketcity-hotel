@@ -1,4 +1,5 @@
 import { localizeMetadata } from "@/lib/i18n/metadata-copy";
+import Link from "@/components/i18n/LocaleLink";
 import ServerCopy from "@/components/i18n/ServerCopy";
 import { HeroSection } from "@/components";
 import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
@@ -80,8 +81,7 @@ const policies = [
   {
     title: "Pool & Fitness Center",
     items: [
-      "Pool hours: 6:00 AM - 8:00 PM daily",
-      "Fitness Center: 24 hours with room key access",
+      "The outdoor pool and fitness centre are on the third floor. Check the facilities page for opening hours.",
       "Proper swim attire required at the pool",
       "Children under 12 must be accompanied by an adult",
       "Glass containers are not permitted in the pool area",
@@ -142,11 +142,16 @@ export default function HotelPolicyPage() {
                       </li>
                     ))}
                   </ul>
+                  {policy.title === "Pool & Fitness Center" && (
+                    <Link href="/facilities" className="mt-4 inline-block underline underline-offset-4">
+                      View pool and fitness centre hours
+                    </Link>
+                  )}
                 </div>
               ))}
             </div>
 
-            <div className="mt-12 p-6 bg-[--color-surface] hairline-border">
+            <div className="mt-12 p-6 bg-[--color-surface] hairline-border [overflow-wrap:anywhere]">
               <p className="text-sm text-[--color-text-secondary]">
                 <strong>Note:</strong> These policies are subject to change. For
                 the most current information, please contact our front desk at{" "}

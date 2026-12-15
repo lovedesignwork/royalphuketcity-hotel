@@ -82,7 +82,12 @@ test('GA metrics retain their units, property mapping and complete-day range', a
   assert.equal(body.timeZone, 'Asia/Bangkok');
   assert.equal(body.warnings.length, 1);
   assert.deepEqual(h.calls.map(call => call.property), ['properties/101', 'properties/101']);
-  assert.deepEqual(h.calls.map(call => call.requestBody.requests.length), [5, 3]);
+  assert.deepEqual(h.calls.map(call => call.requestBody.requests.length), [5, 4]);
+  const chat = h.calls[1].requestBody.requests[3];
+  assert.equal(chat.dimensionFilter.filter.fieldName, 'sessionSource');
+  assert.deepEqual([...chat.dimensionFilter.filter.inListFilter.values], ['chatgpt.com', 'www.chatgpt.com', 'chat.openai.com']);
+  assert.equal(chat.metrics[0].name, 'sessions');
+  assert.equal(body.chatgptSessions, 90);
   assert.equal(h.calls[0].requestBody.requests[0].dateRanges[0].endDate, 'yesterday');
   assert.equal(h.auth[0].scopes[0], 'https://www.googleapis.com/auth/analytics.readonly');
 });
@@ -95,6 +100,7 @@ test('cache deduplicates concurrent requests and isolates brand, property and ra
   const twist = await h.lib.getBrandAnalytics('twist', '7d');
   assert.equal(twist.propertyId, '202');
   assert.equal(twist.downloads, null);
+  assert.equal(twist.chatgptSessions, null);
   await h.lib.getBrandAnalytics('hotel', '30d');
   h.env.GA4_HOTEL_PROPERTY_ID = '303';
   assert.equal((await h.lib.getBrandAnalytics('hotel', '7d')).propertyId, '303');

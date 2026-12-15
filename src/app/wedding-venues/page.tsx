@@ -478,7 +478,7 @@ export default async function WeddingVenuesPage() {
                       <svg className="w-5 h-5 text-[#8B7355]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>
                         <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                       </svg>
-                      <span>narin.r@royalphuketcity.com</span>
+                      <span className="min-w-0 [overflow-wrap:anywhere]">narin.r@royalphuketcity.com</span>
                     </a>
                     <a href="tel:+66815989985" className="flex items-center gap-3 text-[--color-text-secondary] hover:text-[#8B7355] transition-colors">
                       <svg className="w-5 h-5 text-[#8B7355]" fill="none" stroke="currentColor" viewBox="0 0 24 24" strokeWidth={1.5}>

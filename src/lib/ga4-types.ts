@@ -29,5 +29,6 @@ export interface BrandAnalyticsReport {
   channels: Ga4Breakdown[];
   events: Ga4Breakdown[];
   downloads: { views: number; users: number } | null;
+  chatgptSessions: number | null;
   warnings: string[];
 }

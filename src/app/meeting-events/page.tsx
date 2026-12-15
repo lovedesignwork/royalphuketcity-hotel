@@ -10,7 +10,7 @@ import MICEPhotoSlider from "@/components/MICEPhotoSlider";
 import EventInquiryForm from "@/components/EventInquiryForm";
 import VenuePlanningGuide from "@/components/VenuePlanningGuide";
 import { MEETING_PLANNING_GUIDE, THAI_MEETING_PLANNING_GUIDE } from "@/lib/venue-planning-data";
-import { SITE_CONFIG } from "@/lib/constants";
+import { HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
 import { MICE_EVENT_TYPE_SLUGS } from "@/lib/mice-event-types-data";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { localizeHref } from "@/lib/i18n/path";
@@ -303,30 +303,30 @@ export default async function MeetingEventsPage() {
               </div>
               
               {/* Stats Cards */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
-                <div className="relative p-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
+              <div className="grid grid-cols-2 2xl:grid-cols-4 gap-4 mt-10">
+                <div className="relative min-w-0 px-2 py-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
                   <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#8B7355]" />
                   <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#8B7355]" />
-                  <p className="font-heading text-4xl text-[--color-accent] mb-1">9</p>
-                  <p className="text-xs tracking-[0.15em] uppercase text-[--color-text-secondary]">{t.rooms}</p>
+                  <p className="font-heading text-3xl sm:text-4xl text-[--color-accent] mb-1">9</p>
+                  <p className="text-xs [overflow-wrap:anywhere] tracking-[0.1em] uppercase text-[--color-text-secondary]">{t.rooms}</p>
                 </div>
-                <div className="relative p-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
+                <div className="relative min-w-0 px-2 py-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
                   <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#8B7355]" />
                   <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#8B7355]" />
-                  <p className="font-heading text-4xl text-[--color-accent] mb-1">1,637</p>
-                  <p className="text-xs tracking-[0.15em] uppercase text-[--color-text-secondary]">{t.ballroom}</p>
+                  <p className="font-heading text-3xl sm:text-4xl text-[--color-accent] mb-1">1,637</p>
+                  <p className="text-xs [overflow-wrap:anywhere] tracking-[0.1em] uppercase text-[--color-text-secondary]">{t.ballroom}</p>
                 </div>
-                <div className="relative p-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
+                <div className="relative min-w-0 px-2 py-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
                   <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#8B7355]" />
                   <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#8B7355]" />
-                  <p className="font-heading text-4xl text-[--color-accent] mb-1">2,300</p>
-                  <p className="text-xs tracking-[0.15em] uppercase text-[--color-text-secondary]">{t.capacity}</p>
+                  <p className="font-heading text-3xl sm:text-4xl text-[--color-accent] mb-1">2,300</p>
+                  <p className="text-xs [overflow-wrap:anywhere] tracking-[0.1em] uppercase text-[--color-text-secondary]">{t.capacity}</p>
                 </div>
-                <div className="relative p-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
+                <div className="relative min-w-0 px-2 py-6 bg-[--color-surface] border border-[#8B7355]/20 text-center group hover:border-[#8B7355]/40 transition-colors">
                   <div className="absolute top-0 left-0 w-8 h-8 border-t-2 border-l-2 border-[#8B7355]" />
                   <div className="absolute bottom-0 right-0 w-8 h-8 border-b-2 border-r-2 border-[#8B7355]" />
-                  <p className="font-heading text-4xl text-[--color-accent] mb-1">350+</p>
-                  <p className="text-xs tracking-[0.15em] uppercase text-[--color-text-secondary]">{t.parking}</p>
+                  <p className="font-heading text-3xl sm:text-4xl text-[--color-accent] mb-1">{HOTEL_INFO.parkingSpaces}</p>
+                  <p className="text-xs [overflow-wrap:anywhere] tracking-[0.1em] uppercase text-[--color-text-secondary]">{t.parking}</p>
                 </div>
               </div>
             </div>

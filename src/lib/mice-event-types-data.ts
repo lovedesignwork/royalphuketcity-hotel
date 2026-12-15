@@ -51,7 +51,7 @@ export const MICE_EVENT_TYPES: Record<string, MiceEventTypeDetail> = {
       "Dedicated conference coordinators and AV technicians",
       "Flexible room configurations for 10 to 2,300 attendees",
       "On-site accommodation with 251 rooms",
-      "Over 350 parking spaces for delegates",
+      "350 indoor and outdoor parking spaces",
       "Strategic location near Phuket International Airport",
     ],
     idealFor: [
@@ -435,7 +435,7 @@ export const MICE_EVENT_TYPES: Record<string, MiceEventTypeDetail> = {
       "Flexible booth and layout configurations",
       "Professional exhibition infrastructure",
       "Adjacent meeting and networking rooms",
-      "On-site parking for 350+ vehicles",
+      "On-site parking for up to 350 cars",
       "Accommodation for exhibitors and visitors",
     ],
     idealFor: [

@@ -103,6 +103,7 @@ export function HotelJsonLd() {
       { "@type": "LocationFeatureSpecification", name: "Bar" },
       { "@type": "LocationFeatureSpecification", name: "Room Service" },
       { "@type": "LocationFeatureSpecification", name: "Meeting Rooms" },
+      { "@type": "LocationFeatureSpecification", name: "On-site indoor and outdoor parking" },
       { "@type": "LocationFeatureSpecification", name: "EV Charging" },
     ].map((amenity) => ({ ...amenity, value: true })),
     numberOfRooms: HOTEL_INFO.totalRooms,

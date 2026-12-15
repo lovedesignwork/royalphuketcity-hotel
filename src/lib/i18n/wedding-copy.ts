@@ -141,7 +141,7 @@ export const weddingPage = {
       },
       {
         title: "Ample Parking Spaces",
-        desc: "With over 350 indoor parking spaces, we can comfortably accommodate private cars and coaches. Guests have direct access to the hotel without worrying about the weather or finding parking.",
+        desc: "The hotel has 350 parking spaces across its indoor and outdoor areas. Ask the events team about coach drop-off and parking arrangements for your guests.",
       },
       {
         title: "Certified Excellence",
@@ -348,7 +348,7 @@ export const weddingPage = {
       },
       {
         title: "ที่จอดรถเพียงพอ",
-        desc: "ที่จอดในร่มกว่า 350 คัน รองรับทั้งรถส่วนตัวและรถบัส แขกเข้าโรงแรมได้ตรง ไม่ต้องลุ้นหาที่จอดหรือโดนฝน",
+        desc: "โรงแรมมีที่จอดรถในร่มและกลางแจ้งรวม 350 คัน หากแขกเดินทางด้วยรถบัส โปรดติดต่อทีมจัดงานเพื่อวางแผนจุดรับส่งและที่จอดรถ",
       },
       {
         title: "มาตรฐานที่ตรวจสอบได้",

@@ -114,30 +114,30 @@ const en = {
     heroTitle: "EFFORTLESS COMFORT,\nEXCEPTIONAL LOCATION",
     heroSubtitle: "Heritage Hospitality at Its Finest",
     welcomeLabel: "Welcome",
-    welcomeTitle: "Experience Luxury in the Heart of Phuket",
+    welcomeTitle: "Stay in Phuket Town near the Old Town streets",
     welcomeP1:
-      "The Best Hotel Location in Phuket Old Town is on us! The Royal Phuket City Hotel is your perfect choice for a Phuket Old Town Hotel, offering guests a complete and unforgettable stay in the heart of this vibrant destination.",
+      "Royal Phuket City Hotel is a four-star hotel at 154 Phang-Nga Road in Phuket Town. Walk to the shophouses on Thalang Road and the cafés of Soi Romanee. On Sunday evenings, Thalang Road hosts the Lard Yai walking street market.",
     welcomeP2:
-      "As a leading 4-star Phuket Old Town Hotel, we provide comfortable, sophisticated, and luxurious accommodation - ideal for friends exploring the city, couples on a romantic getaway, or business travelers seeking convenience and style.",
+      "Choose from 251 rooms and suites. After a morning in town, take a swim in the outdoor pool on the third floor or head up to TWIST for dinner overlooking the city.",
     welcomeP3:
-      "With 9 versatile meeting rooms, the Royal Phuket City Hotel stands out as a top venue in Phuket Old Town for business meetings, conferences, and private events. Whether you're here for leisure or business, experience all the charm and excitement of Phuket Old Town from our perfectly located hotel.",
+      "For a conference or wedding, guests can stay in the same building as the event. The hotel has nine meeting rooms and indoor and outdoor parking for up to 350 cars.",
     statRooms: "Rooms",
     statRestaurants: "Restaurants",
     statMeeting: "Meeting Rooms",
     statParking: "Parking",
-    uspEyebrow: "The Best of 4-Stars Hotel in",
+    uspEyebrow: "Around the hotel",
     uspTitle: "Phuket Old Town",
     uspLead:
-      "The Royal Phuket City Hotel, a leading Phuket Old Town Hotel, boasts an enviable location in a peaceful area, just 5 minutes from the city centre where you'll be able to enjoy a host of very different options from stylish boutiques to local markets.",
-    uspLocationTitle: "Best Location",
-    uspLocationBody: "Our hotel location is of the best in Phuket Old Town.",
-    uspFacilitiesTitle: "Best Facilities on the Hotel",
+      "Start with a walk along Phang-Nga Road, then turn towards Thalang Road for local food and historic shopfronts. If you plan to spend a day at the beach, allow time for the drive from Phuket Town.",
+    uspLocationTitle: "Getting here",
+    uspLocationBody: "For directions, use 154 Phang-Nga Road, Talad Yai, Phuket Town.",
+    uspFacilitiesTitle: "Pool and wellness",
     uspFacilitiesBody: "Massage & Spa, Gym, Swimming Pool & Atrium Lounge.",
     uspBreakfastTitle: "International Breakfast",
-    uspBreakfastBody: "Best of breakfast selection with local Thai and international dishes.",
+    uspBreakfastBody: "Thai and international dishes are served on the 19th floor. Check whether breakfast is included in your rate.",
     uspVenuesTitle: "The Venues",
     uspVenuesBody:
-      "Meet & Celebrate your events at our hotel. We offer variety size of private function space for any size of events.",
+      "Choose a meeting room or the Grand Ballroom to suit your guest count and seating plan.",
     roomsLabel: "Accommodations",
     roomsTitle: "Rooms & Suites",
     roomsLead:
@@ -162,7 +162,7 @@ const en = {
       "Decor for any color palette and floor plan",
       "Dance floor customized to your needs",
       "Spacious private Bridal Suite with en-suite",
-      "Over 350 parking spaces for guests",
+      "350 indoor and outdoor parking spaces",
     ],
     venueBallroom: "Grand Ballroom",
     venueTwist: "TWIST Rooftop Bar & Restaurant",
@@ -176,7 +176,7 @@ const en = {
       "From authentic Cantonese cuisine to rooftop cocktails with panoramic views, discover our distinctive venues.",
     ctaTitle: "Comfort, Elegance, and Ocean Views",
     ctaBody:
-      "The Royal Phuket City Hotel boasts an enviable location in a peaceful area, just 5 minutes from the city centre where you will be able enjoy the host of very different options from stylish boutiques to local markets.",
+      "Select your dates to see available rooms, breakfast options and rates at Royal Phuket City Hotel.",
     facilitiesLabel: "Hotel Amenities",
     facilitiesTitle: "Facilities & Services",
     facilitiesLead:
@@ -196,7 +196,7 @@ const en = {
     facLobby: "Lobby & Lounge",
     facLobbyDesc: "Elegant welcome",
     facPark: "Parking",
-    facParkDesc: "350+ indoor spaces",
+    facParkDesc: "350 spaces indoors and outdoors",
   },
   roomsPage: {
     heroTitle: "Rooms & Suites",
@@ -371,7 +371,7 @@ const en = {
     },
     gym: {
       name: "Fitness Center",
-      description: "State-of-the-art equipment available 24 hours.",
+      description: "Hotel guests can use the third-floor fitness centre free of charge.",
     },
     spa: {
       name: "Spa & Massage",
@@ -399,6 +399,33 @@ type DictionaryShape<T> = T extends string
     : T extends object
       ? { [K in keyof T]: DictionaryShape<T[K]> }
       : T;
+
+export const thaiStayQuestions = [
+  {
+    question: "จากโรงแรมเดินไปเที่ยวเมืองเก่าภูเก็ตได้ไหม",
+    answer: "เดินจากโรงแรมรอยัล ภูเก็ต ซิตี้ บนถนนพังงาไปยังถนนถลางและซอยรมณีย์ได้ หากมาวันอาทิตย์ ช่วงเย็นมีถนนคนเดินหลาดใหญ่บนถนนถลาง",
+  },
+  {
+    question: "โรงแรมอยู่ติดทะเลไหม",
+    answer: "โรงแรมตั้งอยู่ในตัวเมืองภูเก็ต ห้องพักบางประเภทมองเห็นทะเลอันดามัน หากต้องการไปชายหาดต้องเดินทางต่อด้วยรถ",
+  },
+  {
+    question: "มีที่จอดรถและจุดชาร์จรถไฟฟ้าไหม",
+    answer: "โรงแรมมีที่จอดรถในร่มและกลางแจ้งรวม 350 คัน พร้อมจุดชาร์จรถยนต์ไฟฟ้า กรุณาสอบถามแผนกต้อนรับว่าจุดชาร์จว่างหรือไม่เมื่อมาถึง",
+  },
+  {
+    question: "ครอบครัวที่มีเด็กควรเลือกห้องพักแบบไหน",
+    answer: "ห้องพรีเมียร์ซูพีเรียวิวเมืองมีเตียงคู่แยก ส่วนห้องพรีเมียร์ดีลักซ์มีทั้งแบบเตียงใหญ่และเตียงคู่แยก หากต้องการเตียงเสริม เตียงเด็ก หรือห้องเชื่อมถึงกัน โปรดแจ้งจำนวนผู้ใหญ่และอายุเด็กกับฝ่ายสำรองห้องพักก่อนจอง",
+  },
+  {
+    question: "สระว่ายน้ำมีโซนสำหรับเด็กไหม",
+    answer: "สระว่ายน้ำกลางแจ้งชั้น 3 แบ่งโซนเด็กและผู้ใหญ่ ผู้ปกครองต้องดูแลเด็กตลอดเวลา และเด็กอายุต่ำกว่า 12 ปีต้องมีผู้ใหญ่อยู่ด้วย",
+  },
+  {
+    question: "เช็กอินและเช็กเอาต์กี่โมง ราคาห้องพักรวมอาหารเช้าหรือไม่",
+    answer: "เช็กอินได้ตั้งแต่ 14.00 น. และเช็กเอาต์ภายใน 12.00 น. อาหารเช้าให้บริการที่ชั้น 19 กรุณาตรวจสอบว่าราคาที่เลือกครอบคลุมอาหารเช้าสำหรับผู้เข้าพักกี่คน",
+  },
+];
 
 export const thaiHomeMetadata = {
   title: "โรงแรมในตัวเมืองภูเก็ต ใกล้เมืองเก่า | รอยัล ภูเก็ต ซิตี้",
@@ -565,7 +592,7 @@ const th: DictionaryShape<typeof en> = {
       "ตกแต่งตามโทนสีและผังงานที่คู่บ่าวสาวต้องการ",
       "ลานเต้นรำจัดขนาดตามงาน",
       "ห้องเจ้าสาวส่วนตัว พร้อมห้องน้ำในตัว",
-      "ที่จอดรถมากกว่า 350 คัน สำหรับแขกงาน",
+      "ที่จอดรถในร่มและกลางแจ้งรวม 350 คัน",
     ],
     venueBallroom: "แกรนด์บอลรูม",
     venueTwist: "ทวิสต์ รูฟท็อป บาร์แอนด์เรสเตอรองต์",
@@ -599,7 +626,7 @@ const th: DictionaryShape<typeof en> = {
     facLobby: "ล็อบบี้และเลานจ์",
     facLobbyDesc: "พื้นที่ต้อนรับกว้าง เงียบ ใช้รอได้สบาย",
     facPark: "ที่จอดรถ",
-    facParkDesc: "ในร่มมากกว่า 350 คัน",
+    facParkDesc: "ในร่มและกลางแจ้งรวม 350 คัน",
   },
   roomsPage: {
     heroTitle: "ห้องพักและสวีท",
@@ -774,7 +801,7 @@ const th: DictionaryShape<typeof en> = {
     },
     gym: {
       name: "ฟิตเนส",
-      description: "เครื่องออกกำลังกายครบ เปิด 24 ชั่วโมง",
+      description: "ผู้เข้าพักใช้บริการฟิตเนสที่ชั้น 3 ได้ฟรี",
     },
     spa: {
       name: "สปาและนวด",

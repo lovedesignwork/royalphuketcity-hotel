@@ -8,7 +8,8 @@ import Link from "@/components/i18n/LocaleLink";
 import { SEO_PAGES, SEO_PAGE_SLUGS, SeoPageData } from "@/lib/seo-pages-data";
 import HeroSection from "@/components/HeroSection";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { FAQJsonLd, JsonLd } from "@/components/JsonLd";
+import GuestQuestions from "@/components/GuestQuestions";
+import { JsonLd } from "@/components/JsonLd";
 import { generatePageMetadata } from "@/lib/seo-utils";
 import BlogArticle, { generateBlogMetadata } from "@/components/BlogArticle";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -82,11 +83,6 @@ export default async function SeoPage({ params }: PageProps) {
         image={pageData.heroImage}
         height="medium"
       />
-
-      {/* These answers are also rendered in the FAQ section below. */}
-      {pageData.geo?.faqs && (
-        <FAQJsonLd faqs={pageData.geo.faqs} />
-      )}
 
       {/* Category Badge */}
       <div className="bg-white border-b border-gray-100">
@@ -352,7 +348,7 @@ export default async function SeoPage({ params }: PageProps) {
       </section>
 
       {/* Key Takeaways - GEO Optimized */}
-      {pageData.geo?.keyTakeaways && (
+      {pageData.geo?.keyTakeaways && pageData.geo.keyTakeaways.length > 0 && (
         <section className="py-16 md:py-20 bg-white">
           <div className="container mx-auto px-6">
             <div className="max-w-4xl mx-auto">
@@ -385,52 +381,7 @@ export default async function SeoPage({ params }: PageProps) {
       )}
 
       {/* FAQ Section - GEO Optimized */}
-      {pageData.geo?.faqs && pageData.geo.faqs.length > 0 && (
-        <section className="py-16 md:py-20 bg-[--color-surface]">
-          <div className="container mx-auto px-6">
-            <div className="max-w-4xl mx-auto">
-              <div className="text-center mb-12">
-                <p className="text-[--color-accent] uppercase tracking-widest text-sm mb-4">
-                  Common Questions
-                </p>
-                <h2 className="font-heading text-3xl md:text-4xl text-[--color-text-primary]">
-                  Frequently Asked Questions
-                </h2>
-              </div>
-              <div className="space-y-4">
-                {pageData.geo.faqs.map((faq, index) => (
-                  <details
-                    key={index}
-                    className="group bg-white border border-gray-200 hover:border-[#8B7355] transition-colors"
-                  >
-                    <summary className="flex items-center justify-between p-6 cursor-pointer list-none">
-                      <h3 className="font-heading text-lg text-[--color-text-primary] pr-4">
-                        {faq.question}
-                      </h3>
-                      <span className="flex-shrink-0 w-8 h-8 border border-[#8B7355] flex items-center justify-center group-open:bg-[#8B7355] transition-colors">
-                        <svg
-                          className="w-4 h-4 text-[#8B7355] group-open:text-white transition-transform group-open:rotate-180"
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                          strokeWidth={2}
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-                        </svg>
-                      </span>
-                    </summary>
-                    <div className="px-6 pb-6 pt-0">
-                      <p className="text-[--color-text-secondary] leading-relaxed">
-                        {faq.answer}
-                      </p>
-                    </div>
-                  </details>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {pageData.geo?.faqs && <GuestQuestions faqs={pageData.geo.faqs} />}
 
       {/* Related Pages */}
       {relatedPages.length > 0 && (
