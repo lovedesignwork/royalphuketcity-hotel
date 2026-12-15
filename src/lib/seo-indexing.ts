@@ -24,12 +24,13 @@ export const THAI_VENUE_PATHS = [
   "/meeting-events/team-building",
 ] as const;
 
-const thaiVenuePaths = new Set<string>(THAI_VENUE_PATHS);
+export const THAI_INDEXABLE_PATHS = ["/", ...THAI_VENUE_PATHS] as const;
+const thaiPaths = new Set<string>(THAI_INDEXABLE_PATHS);
 
-export function isThaiVenuePath(pathname: string): boolean {
-  return thaiVenuePaths.has(pathname.replace(/\/$/, ""));
+export function isThaiIndexablePath(pathname: string): boolean {
+  return thaiPaths.has(pathname === "/" ? pathname : pathname.replace(/\/$/, ""));
 }
 
 export function isIndexableLocale(locale: Locale, pathname: string): boolean {
-  return locale === "en" || (locale === "th" && isThaiVenuePath(pathname));
+  return locale === "en" || (locale === "th" && isThaiIndexablePath(pathname));
 }

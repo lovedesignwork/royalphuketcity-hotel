@@ -58,6 +58,22 @@ test("Thai previews remain noindex without prematurely advertising translations"
   assert.equal(page.alternates.languages, undefined);
 });
 
+test("the Thai homepage and English homepage reference each other and canonicalize to themselves", () => {
+  const env = harness();
+  const { getPageAlternates } = env.load("src/lib/seo-utils.ts");
+  const { isIndexableLocale } = env.load("src/lib/seo-indexing.ts");
+  const en = "https://royalphuketcity.com/";
+  const th = "https://royalphuketcity.com/th";
+  for (const locale of ["en", "th"]) {
+    const page = getPageAlternates("/th/?utm_source=test", locale);
+    assert.equal(page.canonical, locale === "th" ? th : en);
+    assert.deepEqual({ ...page.languages }, { en, th, "x-default": en });
+    assert.equal(isIndexableLocale(locale, "/"), true);
+  }
+  assert.equal(isIndexableLocale("ja", "/"), false);
+  assert.equal(getPageAlternates("/", "ja").languages, undefined);
+});
+
 test("published Thai venue URLs have reciprocal hreflang and a self canonical", () => {
   const env = harness();
   const { generatePageMetadata, getPageAlternates } = env.load("src/lib/seo-utils.ts");
@@ -105,6 +121,8 @@ test("sitemap covers every real page type without duplicates or preview/admin/gu
   const sitemap = await env.load("src/app/sitemap.ts").default();
   const urls = new Set(sitemap.map(({ url }) => url));
   assert.equal(urls.size, sitemap.length);
+  assert(urls.has("https://royalphuketcity.com/th"));
+  assert(!urls.has("https://royalphuketcity.com/th/"));
   for (const slug of env.load("src/lib/seo-pages-data.ts").SEO_PAGE_SLUGS) assert(urls.has(`https://royalphuketcity.com/${slug}`));
   for (const slug of Object.keys(env.load("src/lib/room-data.ts").ROOM_DETAILS)) assert(urls.has(`https://royalphuketcity.com/rooms-suites/${slug}`));
   for (const slug of env.load("src/lib/wedding-types-data.ts").WEDDING_TYPE_SLUGS) assert(urls.has(`https://royalphuketcity.com/wedding-venues/${slug}`));

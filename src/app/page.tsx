@@ -12,12 +12,21 @@ import {
 } from "@/components";
 import LatestBlogs from "@/components/LatestBlogs";
 import PhotoSlider from "@/components/PhotoSlider";
-import { HOTEL_INFO } from "@/lib/constants";
+import { EXTERNAL_LINKS, HOTEL_INFO, SITE_CONFIG } from "@/lib/constants";
+import { JsonLd } from "@/components/JsonLd";
 import { getLocale } from "@/lib/i18n/get-locale";
-import { getDictionary } from "@/lib/i18n/messages";
+import { getDictionary, thaiHomeMetadata } from "@/lib/i18n/messages";
 import { getLocalizedRestaurants, getLocalizedRooms } from "@/lib/i18n/localized-data";
 import { localizeHref } from "@/lib/i18n/path";
 import LocaleHomeLink from "@/components/FooterLink";
+
+export async function generateMetadata() {
+  if ((await getLocale()) !== "th") return {};
+  return {
+    title: { absolute: thaiHomeMetadata.title },
+    description: thaiHomeMetadata.description,
+  };
+}
 
 export default async function HomePage() {
   const locale = await getLocale();
@@ -26,10 +35,23 @@ export default async function HomePage() {
   const restaurants = getLocalizedRestaurants(locale);
   return (
     <ServerCopy><>
+      {locale === "th" && (
+        <JsonLd data={{
+          "@context": "https://schema.org",
+          "@type": "WebPage",
+          url: new URL(localizeHref("/", locale), SITE_CONFIG.url).href,
+          name: thaiHomeMetadata.title,
+          description: thaiHomeMetadata.description,
+          inLanguage: "th-TH",
+          isPartOf: { "@id": `${SITE_CONFIG.url}/#website` },
+          mainEntity: { "@id": `${SITE_CONFIG.url}/#hotel` },
+        }} />
+      )}
       {/* Hero Section */}
       <HeroSection
         title={t.home.heroTitle}
         subtitle={t.home.heroSubtitle}
+        imageAlt={locale === "th" ? "โรงแรมรอยัล ภูเก็ต ซิตี้ บนถนนพังงา" : undefined}
         image="/images/HOTEL WEBSITE/RPC-Main-Image.jpg"
         portraitImage="/images/hero/rpc-main-portrait.png"
         imageSizes="(max-width: 768px) 205vh, 100vw"
@@ -56,6 +78,16 @@ export default async function HomePage() {
                 <p>{t.home.welcomeP1}</p>
                 <p>{t.home.welcomeP2}</p>
                 <p>{t.home.welcomeP3}</p>
+                {locale === "th" && (
+                  <div className="flex flex-wrap gap-x-6 gap-y-2">
+                    <LocaleHomeLink href="/rooms-suites" className="underline underline-offset-4 hover:text-[--color-accent]">
+                      ดูห้องพักและห้องสวีท
+                    </LocaleHomeLink>
+                    <a href={EXTERNAL_LINKS.googleMaps} className="underline underline-offset-4 hover:text-[--color-accent]">
+                      ดูแผนที่และเส้นทางมาโรงแรม
+                    </a>
+                  </div>
+                )}
               </div>
 
               {/* Stats */}
@@ -307,7 +339,7 @@ export default async function HomePage() {
       <section className="py-24 md:py-32 bg-white">
         <div className="container mx-auto px-6">
           {/* 10px white space + 1px gold border frame */}
-          <div className="outline outline-[10px] outline-white border border-[#8B7355] p-10 lg:p-14">
+          <div className="outline outline-[10px] outline-white border border-[#8B7355] p-5 sm:p-10 lg:p-14">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
 
               {/* Left — Image */}
@@ -341,15 +373,15 @@ export default async function HomePage() {
                 </p>
 
                 {/* Key stats */}
-                <div className="grid grid-cols-3 gap-6 pb-10 mb-10 border-b border-[--color-border]">
+                <div className="grid grid-cols-3 gap-3 sm:gap-6 pb-10 mb-10 border-b border-[--color-border]">
                   {[
                     { value: "9", label: t.home.miceRooms },
                     { value: "2,300", label: t.home.miceCapacity },
                     { value: "1,637", label: t.home.miceBallroom },
                   ].map((stat) => (
                     <div key={stat.label}>
-                      <p className="font-heading text-3xl text-[#806849]">{stat.value}</p>
-                      <p className="label-accent text-[10px] sm:text-xs mt-1">{stat.label}</p>
+                      <p className="font-heading text-xl sm:text-3xl text-[#806849]">{stat.value}</p>
+                      <p className="label-accent text-[10px] sm:text-xs mt-1 [overflow-wrap:anywhere]">{stat.label}</p>
                     </div>
                   ))}
                 </div>

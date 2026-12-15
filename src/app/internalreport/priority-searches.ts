@@ -29,7 +29,7 @@ export const prioritySearches: readonly SearchGroup[] = [
       ["Family hotel in Phuket Town", "/family-hotel-phuket"],
       ["Where to stay in Phuket Old Town"],
       ["Hotel in Phuket City Center", "/phuket-city-center-hotel"],
-      ["โรงแรมในตัวเมืองภูเก็ต"],
+      ["โรงแรมในตัวเมืองภูเก็ต", "/th"],
     ],
   },
   {

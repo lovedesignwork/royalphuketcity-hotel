@@ -29,7 +29,7 @@ export function WebSiteJsonLd() {
     publisher: {
       "@id": HOTEL_ID,
     },
-    inLanguage: "en-US",
+    inLanguage: ["en-US", "th-TH"],
   };
 
   return <JsonLd data={schema} />;
@@ -70,6 +70,7 @@ export function HotelJsonLd() {
     "@type": "Hotel",
     "@id": HOTEL_ID,
     name: HOTEL_INFO.name,
+    alternateName: "โรงแรมรอยัล ภูเก็ต ซิตี้",
     description: SITE_CONFIG.description,
     url: SITE_CONFIG.url,
     image: `${SITE_CONFIG.url}/images/og-image.jpg`,

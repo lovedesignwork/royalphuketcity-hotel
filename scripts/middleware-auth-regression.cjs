@@ -171,22 +171,24 @@ test("localized pages keep their query and use the chosen language on unprefixed
   assert.equal(env.sessionChecks, 0);
 });
 
-test("only published Thai venue paths escape the locale noindex header", async () => {
+test("only the Thai homepage and published venues escape the locale noindex header", async () => {
   const env = harness();
   const host = "royalphuketcity.com";
-  for (const path of ["/th/wedding-venues", "/th/meeting-events/team-building"]) {
+  for (const path of ["/th", "/th/wedding-venues", "/th/meeting-events/team-building"]) {
     const thai = await env.run(path, "GET", host, { "sec-fetch-dest": "document" });
     assert.equal(thai.headers.get("x-robots-tag"), null);
     assert.equal(thai.headers.get("x-middleware-request-x-locale"), "th");
     assert.equal(thai.cookies.get("rpc_locale").value, "th");
-    const english = await env.run(path.slice(3), "GET", host, { cookie: "rpc_locale=th" });
+    const english = await env.run(path.slice(3) || "/", "GET", host, { cookie: "rpc_locale=th" });
     assert.equal(english.headers.get("location"), null);
     assert.equal(english.headers.get("x-middleware-request-x-locale"), "en");
   }
-  for (const path of ["/th/meeting-events/unknown", "/en/wedding-venues", "/ja/wedding-venues"]) {
+  for (const path of ["/en", "/ja", "/th/rooms-suites", "/th/meeting-events/unknown", "/en/wedding-venues", "/ja/wedding-venues"]) {
     const page = await env.run(path, "GET", host);
     assert.equal(page.headers.get("x-robots-tag"), "noindex, follow");
   }
   const mobile = await env.run("/th/wedding-venues", "GET", "m.royalphuketcity.com");
   assert.equal(mobile.headers.get("x-robots-tag"), "noindex, follow");
+  const mobileHome = await env.run("/th", "GET", "m.royalphuketcity.com");
+  assert.equal(mobileHome.headers.get("x-robots-tag"), "noindex, follow");
 });

@@ -105,7 +105,7 @@ export default function HeroSection({
               </p>
             )}
 
-            <h1 className={titleClass} style={{ textShadow: "0 2px 10px rgba(0,0,0,0.7), 0 4px 20px rgba(0,0,0,0.5)" }}>
+            <h1 className={`${titleClass} ${height === "full" ? "max-[350px]:[&:lang(th)]:text-[8vw]" : ""}`} style={{ textShadow: "0 2px 10px rgba(0,0,0,0.7), 0 4px 20px rgba(0,0,0,0.5)" }}>
               {title}
             </h1>
 

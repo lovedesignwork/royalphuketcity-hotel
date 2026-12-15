@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE_CONFIG } from "./constants";
 import { openGraphLocales, type Locale } from "./i18n/config";
 import { localizeHref, stripLocalePrefix } from "./i18n/path";
-import { isIndexableLocale, isThaiVenuePath } from "./seo-indexing";
+import { isIndexableLocale, isThaiIndexablePath } from "./seo-indexing";
 
 interface PageSEOOptions {
   title: string;
@@ -22,7 +22,7 @@ function normalizePagePath(path: string): string {
 export function getPageAlternates(path: string, locale: Locale = "en"): Metadata["alternates"] {
   const pathname = normalizePagePath(path);
   const canonical = new URL(localizeHref(pathname, locale), SITE_CONFIG.url).toString();
-  if ((locale !== "en" && locale !== "th") || !isThaiVenuePath(pathname)) {
+  if ((locale !== "en" && locale !== "th") || !isThaiIndexablePath(pathname)) {
     return { canonical };
   }
   const english = new URL(pathname, SITE_CONFIG.url).toString();

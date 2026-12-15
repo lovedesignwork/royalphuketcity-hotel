@@ -162,8 +162,8 @@ vercel
 - Semantic HTML throughout
 
 Public metadata is included in the initial HTML head. The sitemap lists English
-content routes, published articles, and the Thai wedding, meeting and event venue
-pages listed in `src/lib/seo-indexing.ts`. These venue pages link to their Thai and
+content routes, published articles, the Thai homepage (`/th`) and the Thai venue
+pages listed in `src/lib/seo-indexing.ts`. These pages link to their Thai and
 English counterparts with reciprocal hreflang tags. Other localized routes retain
 their noindex headers while the copy is reviewed.
 
