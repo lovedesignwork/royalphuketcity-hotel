@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 
 function harness(options = {}) {
   const calls = [], auth = [], modules = {};
-  const env = options.env ?? { GA4_HOTEL_PROPERTY_ID: '101', GA4_TWIST_PROPERTY_ID: '202', GA4_SERVICE_ACCOUNT_EMAIL: 'reader@example.test', GA4_PRIVATE_KEY: 'test-key' };
+  const env = options.env ?? { GA4_HOTEL_PROPERTY_ID: '101', GA4_TWIST_PROPERTY_ID: '202', GA4_YANLONG_PROPERTY_ID: '404', GA4_SERVICE_ACCOUNT_EMAIL: 'reader@example.test', GA4_PRIVATE_KEY: 'test-key' };
   const google = {
     auth: { JWT: class { constructor(value) { auth.push(value); } }, GoogleAuth: class { constructor(value) { auth.push(value); } } },
     analyticsdata: () => ({ properties: { batchRunReports: async (request) => {
@@ -104,8 +104,8 @@ test('cache deduplicates concurrent requests and isolates brand, property and ra
   assert.equal(twist.downloads, null);
   assert.equal(twist.chatgptSessions, 15);
   assert.equal(twist.chatgptEngagedSessions, 8);
-  assert.equal(twist.twistTraffic.keyEvents, 4);
-  assert.equal(twist.twistTraffic.daily.length, 7);
+  assert.equal(twist.diningTraffic.keyEvents, 4);
+  assert.equal(twist.diningTraffic.daily.length, 7);
   const queries = h.calls.slice(2).flatMap(c => c.requestBody.requests);
   assert.equal(queries[9].dimensions[0].name, 'landingPage');
   assert.equal(queries[11].dimensionFilter.andGroup.expressions[0].filter.fieldName, 'sessionSource');
@@ -138,4 +138,19 @@ test('report dates respect property midnight and leap days', () => {
   assert.deepEqual(Array.from(reportDates(2, 'Asia/Bangkok', new Date('2026-10-28T18:00:00Z'))), ['2026-10-27', '2026-10-28']);
   assert.deepEqual(Array.from(reportDates(2, 'UTC', new Date('2026-10-28T18:00:00Z'))), ['2026-10-26', '2026-10-27']);
   assert.deepEqual(Array.from(reportDates(2, 'UTC', new Date('2024-03-01T00:00:00Z'))), ['2024-02-28', '2024-02-29']);
+});
+
+test('Yan Long uses only its own GA4 property and table requests', async () => {
+  for(const days of [7,30,90]) {
+    const h = harness();
+    const report = await h.lib.getBrandAnalytics('yanlong', days+'d');
+    assert.equal(report.diningTraffic.daily.length, days);
+    assert.equal(report.chatgptSessions, 15);
+    assert.equal(report.chatgptEngagedSessions, 8);
+    assert.ok(h.calls.every(c => c.property === 'properties/404'));
+    const q = h.calls.flatMap(c => c.requestBody.requests);
+    assert.deepEqual([...q[7].dimensionFilter.filter.inListFilter.values], ['chatgpt.com','www.chatgpt.com','chat.openai.com']);
+    assert.ok(!JSON.stringify(q).includes('festive_booking_confirmed'));
+    assert.equal(q[9].dimensions[0].name, 'landingPage');
+  }
 });

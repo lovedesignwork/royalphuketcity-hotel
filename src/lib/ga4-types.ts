@@ -31,6 +31,6 @@ export interface BrandAnalyticsReport {
   downloads: { views: number; users: number } | null;
   chatgptSessions: number | null;
   chatgptEngagedSessions: number | null;
-  twistTraffic?: { keyEvents: number; daily: Ga4Breakdown[]; landing: Ga4Breakdown[]; other: Ga4Breakdown[]; actions: Ga4Breakdown[]; allActions: Ga4Breakdown[] };
+  diningTraffic?: { keyEvents: number; daily: Ga4Breakdown[]; landing: Ga4Breakdown[]; other: Ga4Breakdown[]; actions: Ga4Breakdown[]; allActions: Ga4Breakdown[] };
   warnings: string[];
 }

@@ -9,10 +9,10 @@ const date = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("e
 export function ChatGPTTraffic({ report }: { report: BrandAnalyticsReport }) {
   const { chatgptSessions: sessions, chatgptEngagedSessions: engaged } = report;
   if (sessions == null || engaged == null) return null;
-  const detail = report.twistTraffic;
+  const detail = report.diningTraffic;
   const conversions = [
     ["reservation_click", "Reserve clicks"], ["reservation_request", "Table requests"],
-    ["festive_booking_confirmed", "Paid event bookings"], ["phone_click", "Calls clicked"],
+    ...(report.brand === "twist" ? [["festive_booking_confirmed", "Paid event bookings"]] : []), ["phone_click", "Calls clicked"],
     ["line_click", "LINE clicks"], ["contact_inquiry", "Enquiries"],
   ];
   const peak = Math.max(1, ...(detail?.daily.map(row => row.value) ?? []));
@@ -43,7 +43,7 @@ export function ChatGPTTraffic({ report }: { report: BrandAnalyticsReport }) {
             <table><thead><tr><th>Action</th><th>ChatGPT</th><th>All sources</th></tr></thead>
             <tbody>{conversions.map(([name,label]) => <tr key={name}><th scope="row">{label}</th>
               {[detail.actions,detail.allActions].map((rows,i) => <td key={i}>{rows.find(row => row.name === name)?.value ?? 0}</td>)}</tr>)}</tbody></table>
-            <p>Requests await staff confirmation. Paid event bookings require a successful payment return. Tracking began in December 2026. Earlier activity is unavailable.</p>
+            <p>Requests await staff confirmation. {report.brand === "yanlong" ? "Confirmed bookings are not measured. Action tracking began on 16 December 2026." : "Paid event bookings require a successful payment return. Tracking began in December 2026."} Earlier activity is unavailable.</p>
           </div>
         </div>
       </div>}

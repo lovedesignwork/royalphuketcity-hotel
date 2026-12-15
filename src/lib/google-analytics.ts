@@ -75,11 +75,12 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
     } } },
   });
   const offset = reports.length;
-  if (brand === "twist") {
+  const isDining = brand === "twist" || brand === "yanlong";
+  if (isDining) {
     const sources = (values: string[]) => ({ filter: { fieldName: "sessionSource", inListFilter: { values, caseSensitive: false } } });
     const chat = sources(["chatgpt.com", "www.chatgpt.com", "chat.openai.com"]);
     const actions = { filter: { fieldName: "eventName", inListFilter: { values: [
-      "reservation_click", "reservation_request", "phone_click", "line_click", "contact_inquiry", "festive_booking_confirmed",
+      "reservation_click", "reservation_request", "phone_click", "line_click", "contact_inquiry", ...(brand === "twist" ? ["festive_booking_confirmed"] : []),
     ] } } };
     reports.push(
       { ...request([], ["sessions", "engagedSessions", "keyEvents"]), dimensionFilter: chat },
@@ -101,7 +102,7 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
   const [totals, daily, pages, countries, channels, devices, events] = result;
   const downloads = brand === "hotel" ? result[7] : undefined;
   const chatgpt = brand === "hotel" ? result[8] : result[offset];
-  const trend = new Map(brand === "twist" ? breakdown(result[offset + 1]).map(row => [row.name, row.value]) : []);
+  const trend = new Map(isDining ? breakdown(result[offset + 1]).map(row => [row.name, row.value]) : []);
   const timeZone = totals.metadata?.timeZone || "UTC";
   const now = new Date();
   const dates = reportDates(days, timeZone, now);
@@ -120,7 +121,7 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
     downloads: downloads ? { views: metric(downloads, 0), users: metric(downloads, 1) } : null,
     chatgptSessions: chatgpt ? metric(chatgpt, 0) : null,
     chatgptEngagedSessions: chatgpt ? metric(chatgpt, 1) : null,
-    twistTraffic: brand === "twist" ? {
+    diningTraffic: isDining ? {
       keyEvents: metric(chatgpt, 2),
       daily: dates.map(name => ({ name, value: trend.get(name.replaceAll("-", "")) ?? 0 })),
       landing: breakdown(result[offset + 2]), other: breakdown(result[offset + 3]),
