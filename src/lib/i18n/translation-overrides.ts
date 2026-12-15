@@ -2,6 +2,20 @@ import type { Locale } from "./config";
 
 // Keep hotel terminology consistent in menus, room cards and detail pages.
 export const translationOverrides: Partial<Record<Locale, Record<string, string>>> = {
+  th: {
+    "Hay": "ห้องเฮ (Hay)",
+    "Hay - Nakha": "ห้องเฮ–นาคา",
+    "Hay-Nakha": "ห้องเฮ–นาคา",
+    "Nakha": "ห้องนาคา",
+    "Si-Rea": "ห้องสิเหร่ (Si-Rea)",
+    "Si-Rea Room": "ห้องสิเหร่ (Si-Rea)",
+    "Raya": "ห้องรายา",
+    "Raya Room": "ห้องรายา",
+    "Maithon": "ห้องไม้ท่อน",
+    "Bon": "ห้องบอน",
+    "Bon - Maithong": "ห้องบอน–ไม้ท่อน",
+    "Bon-Maithon": "ห้องบอน–ไม้ท่อน",
+  },
   ru: {
     "Home": "Главная",
     "Promotions": "Спецпредложения",

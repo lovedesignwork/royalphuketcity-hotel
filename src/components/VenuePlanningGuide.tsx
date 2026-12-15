@@ -4,7 +4,7 @@ import type { VenuePlanningGuideData } from "@/lib/venue-planning-data";
 
 export default function VenuePlanningGuide({ guide }: { guide: VenuePlanningGuideData }) {
   return (
-    <ServerCopy><section id={guide.id} aria-labelledby={`${guide.id}-title`} className="py-16 md:py-20 bg-[--color-surface] scroll-mt-24">
+    <ServerCopy><section id={guide.id} aria-labelledby={`${guide.id}-title`} className="[overflow-wrap:anywhere] py-16 md:py-20 bg-[--color-surface] scroll-mt-24">
       <div className="container mx-auto px-6">
         <div className="max-w-3xl mb-10">
           <p className="label-accent text-[--color-accent] mb-3">{guide.label}</p>
@@ -16,9 +16,14 @@ export default function VenuePlanningGuide({ guide }: { guide: VenuePlanningGuid
 
         <div className="grid gap-6 md:grid-cols-3 mb-10">
           {guide.options.map((option) => (
-            <div key={option.title} className="bg-white border border-[#8B7355]/20 p-6">
+            <div key={option.title} className="min-w-0 flex flex-col bg-white border border-[#8B7355]/20 p-6">
               <h3 className="font-heading text-xl text-[--color-text-primary] mb-3">{option.title}</h3>
               <p className="text-[--color-text-secondary] leading-relaxed">{option.description}</p>
+              {option.link && (
+                <Link href={option.link.href} className="mt-auto pt-4 underline underline-offset-4 decoration-[#8B7355] hover:text-[#806849] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8B7355]">
+                  {option.link.label}
+                </Link>
+              )}
             </div>
           ))}
         </div>

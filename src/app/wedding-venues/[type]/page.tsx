@@ -5,6 +5,7 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/components/i18n/LocaleLink";
 import { notFound } from "next/navigation";
+import ThaiVenueJsonLd from "@/components/ThaiVenueJsonLd";
 import HeroSection from "@/components/HeroSection";
 import SectionHeading from "@/components/SectionHeading";
 import { WEDDING_TYPE_SLUGS } from "@/lib/wedding-types-data";
@@ -42,6 +43,14 @@ export async function generateMetadata({
     title,
     description: weddingType.metaDescription,
     alternates: getPageAlternates(path, locale),
+    ...(locale === "th" && {
+      twitter: {
+        card: "summary_large_image" as const,
+        title: `${title} | Royal Phuket City Hotel`,
+        description: weddingType.metaDescription,
+        images: ["/images/og-image.jpg"],
+      },
+    }),
     openGraph: {
       title: `${title} | Royal Phuket City Hotel`,
       description: weddingType.metaDescription,
@@ -49,8 +58,8 @@ export async function generateMetadata({
       siteName: SITE_CONFIG.name,
       images: [
         {
-          url: weddingType.heroImage,
-          alt: weddingType.title,
+          url: locale === "th" ? "/images/og-image.jpg" : weddingType.heroImage,
+          alt: locale === "th" ? SITE_CONFIG.name : weddingType.title,
         },
       ],
       locale: locale === "th" ? "th_TH" : "en_US",
@@ -77,6 +86,14 @@ export default async function WeddingTypePage({
 
   return (
     <ServerCopy><div>
+      {locale === "th" && (
+        <ThaiVenueJsonLd
+          section="/wedding-venues"
+          sectionTitle={t.heroTitle}
+          description={weddingType.metaDescription}
+          detail={{ slug: weddingType.slug, title: weddingType.pageTitle ?? weddingType.title }}
+        />
+      )}
       {/* Hero Section */}
       <HeroSection
         title={weddingType.pageTitle ?? weddingType.title}
@@ -103,6 +120,12 @@ export default async function WeddingTypePage({
                 </p>
               ))}
             </div>
+            {locale === "th" && (
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[#735b3b] underline underline-offset-4 [overflow-wrap:anywhere]">
+                <Link href="/meeting-events#room-capacities">เปรียบเทียบความจุห้องจัดเลี้ยง</Link>
+                <Link href="#wedding-inquiry">สอบถามแพ็กเกจแต่งงาน</Link>
+              </div>
+            )}
           </div>
         </div>
       </section>

@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "@/components/i18n/LocaleLink";
 import { MICE_EVENT_TYPE_SLUGS } from "@/lib/mice-event-types-data";
+import ThaiVenueJsonLd from "@/components/ThaiVenueJsonLd";
 import HeroSection from "@/components/HeroSection";
 import EventInquiryForm from "@/components/EventInquiryForm";
 import { SITE_CONFIG } from "@/lib/constants";
@@ -39,10 +40,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description: eventData.metaDescription,
     alternates: getPageAlternates(path, locale),
+    ...(locale === "th" && {
+      twitter: {
+        card: "summary_large_image" as const,
+        title: `${title} | Royal Phuket City Hotel`,
+        description: eventData.metaDescription,
+        images: ["/images/og-image.jpg"],
+      },
+    }),
     openGraph: {
       title: `${title} | Royal Phuket City Hotel`,
       description: eventData.metaDescription,
-      images: [eventData.heroImage],
+      images: [locale === "th" ? "/images/og-image.jpg" : eventData.heroImage],
       url: `${SITE_CONFIG.url}${path}`,
       locale: locale === "th" ? "th_TH" : "en_US",
     },
@@ -66,6 +75,14 @@ export default async function MiceEventTypePage({ params }: PageProps) {
 
   return (
     <ServerCopy><div>
+      {locale === "th" && (
+        <ThaiVenueJsonLd
+          section="/meeting-events"
+          sectionTitle={t.heroTitle}
+          description={eventData.metaDescription}
+          detail={{ slug: eventData.slug, title: eventData.pageTitle ?? eventData.title }}
+        />
+      )}
       {/* Hero Section */}
       <HeroSection
         title={eventData.pageTitle ?? eventData.title}
@@ -95,6 +112,12 @@ export default async function MiceEventTypePage({ params }: PageProps) {
                 </p>
               ))}
             </div>
+            {locale === "th" && (
+              <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-[#735b3b] underline underline-offset-4 [overflow-wrap:anywhere]">
+                <Link href="/meeting-events#room-capacities">เปรียบเทียบห้องประชุมและผังที่นั่ง</Link>
+                <Link href="#event-inquiry">ขอใบเสนอราคาจัดงาน</Link>
+              </div>
+            )}
           </div>
         </div>
       </section>

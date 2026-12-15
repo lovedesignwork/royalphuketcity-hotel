@@ -389,7 +389,7 @@ export default async function HomePage() {
 
                 <LocaleHomeLink href={localizeHref("/meeting-events", locale)} className="inline-flex items-center gap-3 group">
                   <span className="text-[#806849] text-[11px] tracking-[0.2em] uppercase font-medium relative">
-                    {t.common.exploreVenues}
+                    {locale === "th" ? "ดูห้องประชุมและผังที่นั่ง" : t.common.exploreVenues}
                     <span className="absolute left-0 -bottom-0.5 w-full h-px bg-[#8B7355]/30 group-hover:bg-[#8B7355] transition-colors duration-300" />
                   </span>
                   <svg className="w-4 h-4 text-[#806849] transition-transform duration-300 group-hover:translate-x-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -481,7 +481,7 @@ export default async function HomePage() {
 
               <div className="mt-10 pt-8 border-t border-[--color-border] flex flex-wrap gap-4">
                 <LocaleHomeLink href={localizeHref("/wedding-venues", locale)} className="btn-primary">
-                  {t.common.exploreVenues}
+                  {locale === "th" ? "ดูสถานที่จัดงานแต่งงาน" : t.common.exploreVenues}
                 </LocaleHomeLink>
                 <LocaleHomeLink href={localizeHref("/contact", locale)} className="btn-outline">
                   {t.common.requestProposal}

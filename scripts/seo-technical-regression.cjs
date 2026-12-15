@@ -96,6 +96,35 @@ test("published Thai venue URLs have reciprocal hreflang and a self canonical", 
   assert.equal(getPageAlternates("/meeting-events/unknown", "th").languages, undefined);
 });
 
+test("Thai planning guides link to published local venues and describe different search needs", () => {
+  const { load } = harness();
+  const { THAI_WEDDING_PLANNING_GUIDE: weddings, THAI_MEETING_PLANNING_GUIDE: meetings } = load("src/lib/venue-planning-data.ts");
+  const { THAI_VENUE_PATHS } = load("src/lib/seo-indexing.ts");
+  const { localizeHref } = load("src/lib/i18n/path.ts");
+  const { getLocalizedMiceType, getMeetingPageCopy } = load("src/lib/i18n/meeting-copy.ts");
+  const { getLocalizedWeddingType, getWeddingPageCopy } = load("src/lib/i18n/wedding-copy.ts");
+  assert.match(getWeddingPageCopy("th").metaTitle, /สถานที่จัดงานแต่งงานในภูเก็ต/);
+  assert.match(getMeetingPageCopy("th").metaTitle, /ห้องประชุมและห้องสัมมนาในภูเก็ต/);
+  const titles = new Set();
+  for (const route of THAI_VENUE_PATHS) {
+    const [, section, slug] = route.split("/");
+    if (!slug) continue;
+    const item = section === "meeting-events" ? getLocalizedMiceType(slug, "th") : getLocalizedWeddingType(slug, "th");
+    assert.match(item.pageTitle, /ภูเก็ต/);
+    assert.match(item.metaDescription, /[ก-ฮ]/);
+    assert(!titles.has(item.pageTitle));
+    titles.add(item.pageTitle);
+  }
+  for (const guide of [weddings, meetings]) {
+    const links = [...guide.options.map(option => option.link), ...guide.links];
+    for (const { href } of links) {
+      if (href.startsWith("#") || href === "/rooms-suites") continue;
+      assert(THAI_VENUE_PATHS.includes(href.split("#")[0]), href);
+      assert.equal(localizeHref(href, "th"), "/th" + href);
+    }
+  }
+});
+
 test("preview languages with no indexable routes have a blanket noindex header", async () => {
   const env = harness();
   const headers = await env.load("next.config.ts").default.headers();

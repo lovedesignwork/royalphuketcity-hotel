@@ -4,6 +4,7 @@ import { getPageAlternates } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/components/i18n/LocaleLink";
+import ThaiVenueJsonLd from "@/components/ThaiVenueJsonLd";
 import HeroSection from "@/components/HeroSection";
 import SectionHeading from "@/components/SectionHeading";
 import MICEPhotoSlider from "@/components/MICEPhotoSlider";
@@ -274,6 +275,13 @@ export default async function MeetingEventsPage() {
   const t = getMeetingPageCopy(locale);
   return (
     <ServerCopy><>
+      {locale === "th" && (
+        <ThaiVenueJsonLd
+          section="/meeting-events"
+          sectionTitle={t.heroTitle}
+          description={t.metaDesc}
+        />
+      )}
       {/* Hero Section */}
       <HeroSection
         title={t.heroTitle}
