@@ -58,11 +58,18 @@ export async function GET() {
       .select("*", { count: "exact", head: true })
       .gte("created_at", weekAgo);
 
-    // Monthly page views
-    const { count: monthlyPageViews } = await supabase
+    // Count only public page views with an exact ChatGPT origin. Keep paths
+    // and individual referrers out of the aggregate returned to the browser.
+    const monthlyViews = () => supabase
       .from("page_views")
       .select("*", { count: "exact", head: true })
       .gte("created_at", monthAgo);
+    const [{ count: monthlyPageViews }, chatgpt] = await Promise.all([
+      monthlyViews(),
+      monthlyViews()
+        .not("path", "like", "/admin%")
+        .or("referrer.ilike.https://chatgpt.com/*,referrer.ilike.https://www.chatgpt.com/*,referrer.ilike.https://chat.openai.com/*"),
+    ]);
 
     // Top pages
     const { data: pageViewsData } = await supabase
@@ -132,6 +139,7 @@ export async function GET() {
       todayUniqueVisitors,
       weeklyPageViews: weeklyPageViews || 0,
       monthlyPageViews: monthlyPageViews || 0,
+      chatgptPageViews: chatgpt.error ? null : chatgpt.count,
       topPages,
       recentVisitors,
       dailyStats: dailyStatsArray,

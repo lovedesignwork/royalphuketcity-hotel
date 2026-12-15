@@ -10,6 +10,7 @@ interface VisitorStats {
   todayUniqueVisitors: number;
   weeklyPageViews: number;
   monthlyPageViews: number;
+  chatgptPageViews?: number | null;
   topPages: { path: string; views: number }[];
   recentVisitors: { id: string; path: string; timestamp: string; country?: string; device?: string }[];
   dailyStats: { date: string; views: number; visitors: number }[];
@@ -82,6 +83,13 @@ export default function AdminDashboard() {
               { label: "Page views", value: stats?.monthlyPageViews, period: "Last 30 days" },
             ].map((metric, i) => <div className="admin-metric" key={i}><span>{metric.label}</span><strong>{format(metric.value)}</strong><small>{metric.period}</small></div>)}
           </div>
+          {stats && (
+            <p className="my-3 text-sm text-neutral-600">
+              {stats.chatgptPageViews == null
+                ? "ChatGPT referral data is unavailable."
+                : <>ChatGPT was the referrer for <strong>{format(stats.chatgptPageViews)} {stats.chatgptPageViews === 1 ? "page view" : "page views"}</strong> in the last 30 days.</>}
+            </p>
+          )}
           <div className="admin-chart-panel"><div className="admin-chart-heading"><h3>Daily page views</h3><span>Last 14 days · UTC</span></div>{stats ? stats.dailyStats.length ? <TrafficChart data={stats.dailyStats} /> : <p className="admin-empty">No traffic recorded in this period.</p> : <div className="admin-chart-placeholder">{refreshing ? "Loading website activity…" : "Website activity is unavailable."}</div>}</div>
         </section>
         <section className="admin-visitors" aria-labelledby="visitors-heading">
