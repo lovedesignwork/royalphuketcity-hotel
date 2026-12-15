@@ -278,3 +278,13 @@
 @media (prefers-reduced-motion: reduce) {
   .admin-shell *, .admin-shell *::before, .admin-shell *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.ga-twist { width:100%; min-width:0; }
+.ga-twist h4 { margin:16px 0 6px; font-size:14px; }
+.ga-bars { height:72px; display:flex; align-items:end; gap:2px; border-bottom:1px solid var(--admin-rule); }
+.ga-bars span { flex:1; background:#886634; border-radius:3px 3px 0 0; }
+.ga-twist summary { padding-block:10px; cursor:pointer; font-size:13px; }
+.ga-twist-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:18px; }
+.ga-twist table { width:100%; text-align:right; font-size:12px; }
+.ga-twist th:first-child { text-align:left; font-weight:500; }
+.ga-twist :is(td,th) { padding:6px 0; border-bottom:1px solid var(--admin-rule); }

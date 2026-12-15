@@ -102,12 +102,18 @@ test('cache deduplicates concurrent requests and isolates brand, property and ra
   const twist = await h.lib.getBrandAnalytics('twist', '7d');
   assert.equal(twist.propertyId, '202');
   assert.equal(twist.downloads, null);
-  assert.equal(twist.chatgptSessions, null);
-  assert.equal(twist.chatgptEngagedSessions, null);
+  assert.equal(twist.chatgptSessions, 15);
+  assert.equal(twist.chatgptEngagedSessions, 8);
+  assert.equal(twist.twistTraffic.keyEvents, 4);
+  assert.equal(twist.twistTraffic.daily.length, 7);
+  const queries = h.calls.slice(2).flatMap(c => c.requestBody.requests);
+  assert.equal(queries[9].dimensions[0].name, 'landingPage');
+  assert.equal(queries[11].dimensionFilter.andGroup.expressions[0].filter.fieldName, 'sessionSource');
+  assert.ok(!queries[10].dimensionFilter.filter.inListFilter.values.includes('chatgpt.com'));
   await h.lib.getBrandAnalytics('hotel', '30d');
   h.env.GA4_HOTEL_PROPERTY_ID = '303';
   assert.equal((await h.lib.getBrandAnalytics('hotel', '7d')).propertyId, '303');
-  assert.equal(h.calls.length, 8);
+  assert.equal(h.calls.length, 9);
 });
 test('Google failures never leak provider messages or become zero reports', async () => {
   for (const [status, expected] of [[403, 503], [429, 429], [500, 502]]) {

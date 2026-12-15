@@ -74,13 +74,34 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
       values: ["chatgpt.com", "www.chatgpt.com", "chat.openai.com"], caseSensitive: false,
     } } },
   });
+  const offset = reports.length;
+  if (brand === "twist") {
+    const sources = (values: string[]) => ({ filter: { fieldName: "sessionSource", inListFilter: { values, caseSensitive: false } } });
+    const chat = sources(["chatgpt.com", "www.chatgpt.com", "chat.openai.com"]);
+    const actions = { filter: { fieldName: "eventName", inListFilter: { values: [
+      "reservation_click", "reservation_request", "phone_click", "line_click", "contact_inquiry", "festive_booking_confirmed",
+    ] } } };
+    reports.push(
+      { ...request([], ["sessions", "engagedSessions", "keyEvents"]), dimensionFilter: chat },
+      { ...request(["date"], ["sessions"], days), dimensionFilter: chat },
+      { ...request(["landingPage"], ["sessions"]), dimensionFilter: chat },
+      { ...request(["sessionSource"], ["sessions"], 20), dimensionFilter: sources([
+        "perplexity.ai", "www.perplexity.ai", "claude.ai", "gemini.google.com", "copilot.microsoft.com", "grok.com", "chat.deepseek.com",
+      ]) },
+      { ...request(["eventName"], ["eventCount"]), dimensionFilter: { andGroup: { expressions: [chat, actions] } } },
+      { ...request(["eventName"], ["eventCount"]), dimensionFilter: actions },
+    );
+  }
   // Google accepts at most five reports in one batch.
-  const batches = await Promise.all([reports.slice(0, 5), reports.slice(5)].map((requests) =>
+  const batches = await Promise.all(Array.from({ length: Math.ceil(reports.length / 5) }, (_, i) => reports.slice(i * 5, i * 5 + 5)).map((requests) =>
     client.properties.batchRunReports({ property, requestBody: { requests } }, { timeout: 20000, retry: false })
   ));
   const result = batches.flatMap((batch) => batch.data.reports || []);
   if (result.length !== reports.length) throw new AnalyticsError("invalid_response", "Google Analytics returned an incomplete report. Please try again.", 502);
-  const [totals, daily, pages, countries, channels, devices, events, downloads, chatgpt] = result;
+  const [totals, daily, pages, countries, channels, devices, events] = result;
+  const downloads = brand === "hotel" ? result[7] : undefined;
+  const chatgpt = brand === "hotel" ? result[8] : result[offset];
+  const trend = new Map(brand === "twist" ? breakdown(result[offset + 1]).map(row => [row.name, row.value]) : []);
   const timeZone = totals.metadata?.timeZone || "UTC";
   const now = new Date();
   const dates = reportDates(days, timeZone, now);
@@ -99,6 +120,12 @@ async function loadReport(brand: AnalyticsBrand, range: AnalyticsRange, property
     downloads: downloads ? { views: metric(downloads, 0), users: metric(downloads, 1) } : null,
     chatgptSessions: chatgpt ? metric(chatgpt, 0) : null,
     chatgptEngagedSessions: chatgpt ? metric(chatgpt, 1) : null,
+    twistTraffic: brand === "twist" ? {
+      keyEvents: metric(chatgpt, 2),
+      daily: dates.map(name => ({ name, value: trend.get(name.replaceAll("-", "")) ?? 0 })),
+      landing: breakdown(result[offset + 2]), other: breakdown(result[offset + 3]),
+      actions: breakdown(result[offset + 4]), allActions: breakdown(result[offset + 5]),
+    } : undefined,
     warnings,
   };
 }
