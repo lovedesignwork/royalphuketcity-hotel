@@ -1,9 +1,8 @@
 import { localizeMetadata } from "@/lib/i18n/metadata-copy";
 import ServerCopy from "@/components/i18n/ServerCopy";
-import { getPageAlternates } from "@/lib/seo-utils";
+import { generatePageMetadata } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import { HeroSection, SectionHeading, RestaurantCard } from "@/components";
-import { SITE_CONFIG } from "@/lib/constants";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary } from "@/lib/i18n/messages";
 import { getLocalizedRestaurants } from "@/lib/i18n/localized-data";
@@ -13,32 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getDictionary(locale);
   const path = localizeHref("/dining", locale);
-  return localizeMetadata({
-  title: t.diningPage.metaTitle,
-  description: t.diningPage.metaDesc,
-  alternates: getPageAlternates(path, locale),
-  openGraph: {
-    title: "Dining | Royal Phuket City Hotel",
-    description:
-      "Distinctive dining venues from authentic Cantonese cuisine to rooftop cocktails with panoramic views.",
-    url: `${SITE_CONFIG.url}/dining`,
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        alt: "Dining at Royal Phuket City Hotel",
-      },
-    ],
-    locale: locale === "th" ? "th_TH" : "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
+  return localizeMetadata(generatePageMetadata({
     title: t.diningPage.metaTitle,
     description: t.diningPage.metaDesc,
-    images: ["/images/og-image.jpg"],
-  },
-  });
+    path,
+    locale,
+  }));
 }
 
 export default async function DiningPage() {

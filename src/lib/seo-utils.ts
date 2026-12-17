@@ -46,9 +46,10 @@ export function generatePageMetadata({
 }: PageSEOOptions): Metadata {
   const alternates = getPageAlternates(path, locale);
   const url = alternates?.canonical as string;
-  const brandedTitle = title.includes(SITE_CONFIG.name)
+  const brand = locale === "th" ? "โรงแรมรอยัล ภูเก็ต ซิตี้" : SITE_CONFIG.name;
+  const brandedTitle = title.includes(brand) || title.includes(SITE_CONFIG.name)
     ? title
-    : `${title} | ${SITE_CONFIG.name}`;
+    : `${title} | ${brand}`;
   const imageUrl = new URL(ogImage, SITE_CONFIG.url).toString();
 
   const metadata: Metadata = {
@@ -61,7 +62,7 @@ export function generatePageMetadata({
       description,
       url,
       siteName: SITE_CONFIG.name,
-      images: [{ url: imageUrl, alt: `${title} - ${SITE_CONFIG.name}` }],
+      images: [{ url: imageUrl, alt: brand }],
       locale: openGraphLocales[locale],
       type: "website",
     },

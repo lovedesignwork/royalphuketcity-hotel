@@ -1,8 +1,7 @@
 import { localizeMetadata } from "@/lib/i18n/metadata-copy";
-import { getPageAlternates } from "@/lib/seo-utils";
+import { generatePageMetadata } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import RestaurantPageTemplate from "@/components/RestaurantPageTemplate";
-import { SITE_CONFIG } from "@/lib/constants";
 import { getLocale } from "@/lib/i18n/get-locale";
 import {
   getLocalizedRestaurantDetail,
@@ -16,31 +15,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const meta = getRestaurantMeta(slug, locale);
   const path = localizeHref(`/${slug}`, locale);
-  return localizeMetadata({
+  return localizeMetadata(generatePageMetadata({
     title: meta.name,
     description: meta.metaDesc,
-    alternates: getPageAlternates(path, locale),
-    openGraph: {
-      title: `${meta.name} | ${locale === "th" ? "โรงแรมรอยัล ภูเก็ต ซิตี้" : "Royal Phuket City Hotel"}`,
-      description: meta.ogDesc,
-      url: `${SITE_CONFIG.url}${path}`,
-      siteName: SITE_CONFIG.name,
-      images: [
-        {
-          url: meta.image,
-          alt: meta.name,
-        },
-      ],
-      locale: locale === "th" ? "th_TH" : "en_US",
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${meta.name} | ${locale === "th" ? "โรงแรมรอยัล ภูเก็ต ซิตี้" : "Royal Phuket City Hotel"}`,
-      description: meta.ogDesc,
-      images: [meta.image],
-    },
-  });
+    path,
+    locale,
+  }));
 }
 
 export default async function YanLongPage() {

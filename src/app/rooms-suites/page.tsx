@@ -1,9 +1,8 @@
 import { localizeMetadata } from "@/lib/i18n/metadata-copy";
 import ServerCopy from "@/components/i18n/ServerCopy";
-import { getPageAlternates } from "@/lib/seo-utils";
+import { generatePageMetadata } from "@/lib/seo-utils";
 import { Metadata } from "next";
 import { HeroSection, SectionHeading, RoomCard } from "@/components";
-import { SITE_CONFIG } from "@/lib/constants";
 import { getLocale } from "@/lib/i18n/get-locale";
 import { getDictionary } from "@/lib/i18n/messages";
 import { getLocalizedRooms } from "@/lib/i18n/localized-data";
@@ -14,33 +13,12 @@ export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = getDictionary(locale);
   const path = localizeHref("/rooms-suites", locale);
-  return localizeMetadata({
-  title: t.roomsPage.metaTitle,
-  description: t.roomsPage.metaDesc,
-  alternates: getPageAlternates(path, locale),
-  openGraph: {
-    title: "Rooms & Suites | Royal Phuket City Hotel",
-    description:
-      "Discover 251 elegant rooms and suites with stunning views of Phuket Old Town and the Andaman Sea.",
-    url: `${SITE_CONFIG.url}/rooms-suites`,
-    siteName: SITE_CONFIG.name,
-    images: [
-      {
-        url: "/images/og-image.jpg",
-        alt: "Rooms & Suites at Royal Phuket City Hotel",
-      },
-    ],
-    locale: locale === "th" ? "th_TH" : "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Rooms & Suites | Royal Phuket City Hotel",
-    description:
-      "Discover 251 elegant rooms and suites with stunning views of Phuket Old Town and the Andaman Sea.",
-    images: ["/images/og-image.jpg"],
-  },
-  });
+  return localizeMetadata(generatePageMetadata({
+    title: t.roomsPage.metaTitle,
+    description: t.roomsPage.metaDesc,
+    path,
+    locale,
+  }));
 }
 
 export default async function RoomsSuitesPage() {
@@ -73,6 +51,29 @@ export default async function RoomsSuitesPage() {
               <RoomCard key={room.slug} {...room} />
             ))}
           </div>
+          {locale === "th" && (
+            <section aria-labelledby="town-stay" className="mt-12 border-t border-[--color-border] pt-10 [overflow-wrap:anywhere]">
+              <h2 id="town-stay" className="font-heading text-3xl md:text-4xl mb-6">พักในภูเก็ตทาวน์ เดินทางอย่างไร</h2>
+              <div className="grid gap-8 md:grid-cols-3 text-[--color-text-secondary] leading-relaxed">
+                <div>
+                  <h3 className="font-heading text-xl mb-2">ที่พักใกล้ถนนคนเดินภูเก็ต</h3>
+                  <p>หากพักคืนวันอาทิตย์ เดินจากโรงแรมบนถนนพังงาไปถนนถลางเพื่อเที่ยวหลาดใหญ่ได้ วันอื่น ๆ แวะชมตึกชิโนโปรตุกีสและร้านกาแฟแถวซอยรมณีย์</p>
+                </div>
+                <div>
+                  <h3 className="font-heading text-xl mb-2">โรงแรมใกล้ บขส. ภูเก็ต แห่งที่ 1</h3>
+                  <p>โรงแรมอยู่ใกล้สถานีขนส่งผู้โดยสารภูเก็ตแห่งที่ 1 บนถนนพังงา ก่อนเดินทางให้ตรวจสอบหมายเลขสถานีบนตั๋ว เพราะ บขส. แห่งที่ 2 อยู่คนละจุด</p>
+                </div>
+                <div>
+                  <h3 className="font-heading text-xl mb-2">ขับรถมาเอง จอดรถที่ไหน</h3>
+                  <p>โรงแรมมีที่จอดรถในร่มและกลางแจ้งรวม 350 คัน พร้อมจุดชาร์จรถไฟฟ้า หากต้องการชาร์จรถ กรุณาสอบถามจุดที่ว่างกับแผนกต้อนรับเมื่อมาถึง</p>
+                </div>
+              </div>
+              <nav aria-label="วางแผนเข้าพัก" className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[#765f41] underline underline-offset-4">
+                <Link href="/facilities">ดูสระว่ายน้ำ ฟิตเนส และสปา</Link>
+                <Link href="/dining">ดูห้องอาหารของโรงแรม</Link>
+              </nav>
+            </section>
+          )}
           {locale === "en" && (
             <nav aria-label="Plan your stay" className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-3 text-[#765f41]">
               <Link className="underline underline-offset-4 hover:text-black" href="/phuket-old-town-hotel">Staying near Phuket Old Town</Link>

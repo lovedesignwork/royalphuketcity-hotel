@@ -24,7 +24,15 @@ export const THAI_VENUE_PATHS = [
   "/meeting-events/team-building",
 ] as const;
 
-export const THAI_INDEXABLE_PATHS = ["/", ...THAI_VENUE_PATHS] as const;
+export const THAI_GUEST_PATHS = [
+  "/rooms-suites",
+  "/dining",
+  "/twist-rooftop-restaurant-bar",
+  "/yan-long-chinese-restaurant",
+  "/facilities",
+] as const;
+
+export const THAI_INDEXABLE_PATHS = ["/", ...THAI_GUEST_PATHS, ...THAI_VENUE_PATHS] as const;
 const thaiPaths = new Set<string>(THAI_INDEXABLE_PATHS);
 
 export function isThaiIndexablePath(pathname: string): boolean {

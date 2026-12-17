@@ -540,6 +540,11 @@ export default async function HomePage() {
             <p className="text-[--color-text-secondary] max-w-xl mx-auto text-base leading-relaxed">
               {t.home.diningLead}
             </p>
+            {locale === "th" && (
+              <LocaleHomeLink href="/dining" className="inline-block mt-4 text-[#765f41] underline underline-offset-4 hover:text-black">
+                ดูห้องอาหารและเวลาเปิดแต่ละมื้อ
+              </LocaleHomeLink>
+            )}
           </div>
 
           {/* Cards */}

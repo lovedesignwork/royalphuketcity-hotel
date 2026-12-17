@@ -19,6 +19,8 @@ export default function RestaurantPageTemplate({
   locale = "en",
 }: RestaurantPageTemplateProps) {
   const t = getDiningVenueCopy(locale);
+  const isTwist = restaurant.slug === "twist-rooftop-restaurant-bar";
+  const venueSite = isTwist ? "https://twistphuket.com" : "https://yanlongphuket.com";
   const phoneHref = restaurant.phone
     ? `tel:${restaurant.phone.replace(/\s*(?:ext\.?|extension|x)\s*(\d+)$/i, ";ext=$1").replace(/[\s()-]/g, "")}`
     : undefined;
@@ -48,7 +50,7 @@ export default function RestaurantPageTemplate({
         />
         <div className="absolute inset-0 bg-black/30" />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="text-center text-white">
+          <div className="container mx-auto px-6 min-w-0 text-center text-white [overflow-wrap:anywhere]">
             <span
               className="label-accent block mb-4"
               style={{ color: "#ffffff", textShadow: "0 2px 8px rgba(0,0,0,0.6), 0 4px 16px rgba(0,0,0,0.4)" }}
@@ -57,7 +59,7 @@ export default function RestaurantPageTemplate({
                 ? `${restaurant.cuisine} ${t.cuisineSuffix}`
                 : restaurant.cuisine}
             </span>
-            <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl max-w-4xl">
+            <h1 className="font-heading text-3xl sm:text-4xl md:text-5xl lg:text-6xl max-w-4xl mx-auto">
               {restaurant.name}
             </h1>
           </div>
@@ -67,7 +69,7 @@ export default function RestaurantPageTemplate({
       {/* Info Bar */}
       <section className="py-6 bg-[--color-surface] hairline-border-b">
         <div className="container mx-auto px-6">
-          <div className="flex flex-wrap justify-center gap-8 md:gap-16">
+          <div className="flex flex-wrap justify-center gap-8 md:gap-16 [overflow-wrap:anywhere]">
             <div className="text-center">
               <p className="label-accent text-[--color-text-secondary] mb-1">
                 {t.location}
@@ -102,11 +104,24 @@ export default function RestaurantPageTemplate({
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20">
             <div>
-              <h2 className="font-heading text-3xl mb-6">{t.experience}</h2>
+              <h2 className="font-heading text-3xl mb-6">
+                {locale === "th" ? (isTwist ? "บาร์ดาดฟ้าชมพระอาทิตย์ตกในเมืองภูเก็ต" : "ติ่มซำและห้องอาหารจีนส่วนตัวในภูเก็ต") : t.experience}
+              </h2>
               <div className="space-y-4 text-[--color-text-secondary]">
                 {restaurant.description.map((paragraph, index) => (
                   <p key={index}>{paragraph}</p>
                 ))}
+                {locale === "th" && (
+                  <nav aria-label="ข้อมูลเพิ่มเติมของห้องอาหาร" className="flex flex-wrap gap-x-6 gap-y-3 text-[#765f41] underline underline-offset-4">
+                    <a href={`${venueSite}/th/menu`}>ดูเมนูและราคา</a>
+                    {isTwist ? (
+                      <a href={`${venueSite}/th/sunset`}>เลือกเวลาชมพระอาทิตย์ตก</a>
+                    ) : (
+                      <a href={`${venueSite}/th/rooms`}>ดูห้อง VIP และโต๊ะจีน</a>
+                    )}
+                    <LocaleLink href="/dining">ห้องอาหารในโรงแรม</LocaleLink>
+                  </nav>
+                )}
               </div>
             </div>
             <div>
@@ -166,12 +181,12 @@ export default function RestaurantPageTemplate({
               </a>
             )}
             <a
-              href="https://www.royalphuketcity.com"
+              href={locale === "th" ? `${venueSite}/th/reserve` : venueSite}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center font-medium tracking-[0.15em] uppercase transition-all duration-300 px-6 py-3 text-xs bg-[#1a1a1a] text-white hover:bg-black"
             >
-              {t.visitWebsite}
+              {locale === "th" ? "จองโต๊ะกับทางร้าน" : t.visitWebsite}
             </a>
           </div>
         </div>

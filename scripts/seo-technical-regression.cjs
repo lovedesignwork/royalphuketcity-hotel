@@ -74,11 +74,11 @@ test("the Thai homepage and English homepage reference each other and canonicali
   assert.equal(getPageAlternates("/", "ja").languages, undefined);
 });
 
-test("published Thai venue URLs have reciprocal hreflang and a self canonical", () => {
+test("published Thai venue and guest URLs have reciprocal hreflang and a self canonical", () => {
   const env = harness();
   const { generatePageMetadata, getPageAlternates } = env.load("src/lib/seo-utils.ts");
-  const { THAI_VENUE_PATHS } = env.load("src/lib/seo-indexing.ts");
-  for (const path of THAI_VENUE_PATHS) {
+  const { THAI_VENUE_PATHS, THAI_GUEST_PATHS } = env.load("src/lib/seo-indexing.ts");
+  for (const path of [...THAI_VENUE_PATHS, ...THAI_GUEST_PATHS]) {
     const en = `https://royalphuketcity.com${path}`;
     const th = `https://royalphuketcity.com/th${path}`;
     const english = getPageAlternates(path);
@@ -86,6 +86,9 @@ test("published Thai venue URLs have reciprocal hreflang and a self canonical", 
     assert.equal(english.canonical, en);
     assert.equal(thai.alternates.canonical, th);
     assert.equal(thai.robots?.index, undefined);
+    assert.equal(thai.openGraph.url, th);
+    assert.equal(thai.openGraph.locale, "th_TH");
+    assert.match(thai.title.absolute, /โรงแรมรอยัล ภูเก็ต ซิตี้$/);
     for (const alternates of [english, thai.alternates]) {
       assert.equal(alternates.languages.en, en);
       assert.equal(alternates.languages.th, th);
@@ -158,7 +161,9 @@ test("sitemap covers every real page type without duplicates or preview/admin/gu
   for (const slug of env.load("src/lib/mice-event-types-data.ts").MICE_EVENT_TYPE_SLUGS) assert(urls.has(`https://royalphuketcity.com/meeting-events/${slug}`));
   const venues = [...urls].filter((url) => /\/(?:wedding-venues|meeting-events)(?:\/|$)/.test(new URL(url).pathname) && !new URL(url).pathname.startsWith("/th/"));
   const thai = [...urls].filter((url) => new URL(url).pathname.startsWith("/th/"));
-  assert.deepEqual(thai.sort(), venues.map((url) => new URL(`/th${new URL(url).pathname}`, url).href).sort());
+  const guestPages = ["/rooms-suites","/dining","/twist-rooftop-restaurant-bar","/yan-long-chinese-restaurant","/facilities"];
+  for (const path of guestPages) assert(urls.has(`https://royalphuketcity.com${path}`));
+  assert.deepEqual(thai.sort(), [...venues, ...guestPages.map(path => `https://royalphuketcity.com${path}`)].map((url) => new URL(`/th${new URL(url).pathname}`, url).href).sort());
   for (const entry of sitemap) {
     assert(!/^\/(?:ru|ar|hi|ja|ko|zh|admin|api|m)(?:\/|$)/.test(new URL(entry.url).pathname));
     assert.equal(entry.lastModified, undefined);
