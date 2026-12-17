@@ -1,0 +1,47 @@
+# Hotel live chat operations
+
+## Entry points
+
+The four sites use the official Chatwoot website SDK. The Lisa bot receives signed Chatwoot events and calls the OpenAI Responses API from the hotel server. Set NEXT_PUBLIC_GUEST_CHAT_ENABLED=true for production and redeploy. Set it to false and redeploy to turn off the launcher and API. Local development enables the widget by default.
+
+- Guests open **Chat with us** at the bottom right of the hotel website or guest app. There is no registration form. The first message starts a conversation.
+- Staff dashboard at /admin/guest-chat. The existing hotel administrator session is required.
+- Staff should monitor the conversations list for follow-up requests. Reply outside chat using the guest’s preferred method. The guest dashboard cannot send chat replies. A public staff reply in Chatwoot pauses Lisa on that conversation.
+
+## Installation and data
+
+Apply the royal_guest_chat migration to the hotel’s linked Supabase project. The migration adds restricted tables, a request budget, an idle-session schedule and a completion trigger. The production LINE path depends on the existing brand_line_outbox and deployed delivery worker.
+
+Use the existing Supabase environment settings and a server-only OPENAI_API_KEY. OPENAI_CHAT_MODEL defaults to gpt-5.4 for writing replies. A separate gpt-5.4-mini call checks each draft before display. Both calls are billed for accepted generated replies. RPC_CHAT_HOURLY_LIMIT defaults to 300 model-eligible turns across the hotel. Individual sessions and network origins have separate burst limits. The bot needs its two server credentials, the hotel OpenAI key and service access to each site’s own menu endpoint. The former custom chat API is disabled when the Chatwoot bot credential exists.
+
+Import website information with Node 24 or later:
+
+```powershell
+node scripts/import-guest-information.mjs
+node --env-file=.env.local scripts/import-guest-information.mjs --apply
+```
+
+The first command checks the crawl. The second imports current pages, refreshes website-owned entries and preserves staff-edited records. Review and retire removed or outdated pages from the staff dashboard. Guest transcripts are separate from published knowledge and are never automatically promoted to public facts.
+
+## Chatwoot website channels
+
+| Site | Website inbox | Knowledge |
+| --- | --- | --- |
+| Hotel | 167128 | Hotel essentials and published guest information |
+| TWIST | 167360 | Dinner menu, hours, offers and festive checkout rules |
+| Yan Long | 167361 | Published dishes, dim sum service and private rooms |
+| Royal Wellness Spa | 167362 | Treatment durations, base prices, add-ons and hotel discount |
+
+Only website events in Chatwoot account 203140 are allowed. The webhook at /api/chatwoot/lisa verifies the signature and timestamp. Keep LISA_CHATWOOT_BOT and LISA_CHATWOOT_SIGNING in sensitive Vercel production settings. The site identifiers embedded in the official SDK are public. Each non-hotel site serves its own /api/lisa-menu to the hotel server with a separate service key. Menu requests contain no guest information. Keep the deployment sources for all four projects together when planning subsequent releases.
+
+Leave channel greeting, automatic contact collection, email continuity and automatic human assignment off. In Chatwoot select Pending and All to see bot conversations. A human can take over by opening or assigning the conversation before responding. Lisa does not transfer chats. Typing activity alone does not reliably indicate staff takeover. The guest dashboard is a secondary record of Lisa’s exchanges and follow-ups. Chatwoot is the authoritative conversation.
+
+## LINE
+
+This release sets line_enabled to false on every new conversation. Neither opening chat nor closing it triggers a notification. The standalone localhost LINE preview is separate. Never activate delivery without a separately approved destination, payload and send scope.
+
+## Verification before public launch
+
+Check the site at narrow mobile, tablet and desktop widths with cookie consent outstanding. Start a conversation, minimize, reload and resume. Check the staff transcript and follow-up status. Try a question with a published answer, an off-topic question, a private booking question and a request for tonight’s availability. Confirm the model key works in the target environment. Verify the intended LINE destination without sending, and obtain approval before any actual test notification.
+
+The widget resumes on the same browser. Hotel staff can read contact details in the protected dashboard. Retention of transcripts follows the hotel’s database operation and deletion process. Production should adopt its own retention period before collecting guest data at scale.

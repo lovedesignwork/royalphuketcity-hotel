@@ -27,12 +27,18 @@ function renderInquiryCards() {
  }).join('');
 }
 
+const guestChat=process.argv.includes('--guest-chat');
+const chatSample=inquiryLineMessage({brand:'hotel',source_table:'rpc_guest_chats',request_id:'test0001',row_snapshot:{
+ name:'Maya Bennett',email:'maya.bennett@example.test',phone:'+12025550146',inquiry_type_label:'TEST · Live chat summary',
+ subject:'Kitchen follow-up requested',
+ message:'Maya asked whether Yan Long can serve duck tonight, 27 November, at 19:30 Phuket time. Availability is unconfirmed. Please check with the kitchen and email Maya with the answer.',
+ created_at:'2026-11-27T09:15:00Z'}},assetBase);
 const festive = process.argv.includes('--festive');
-const title = festive ? 'TWIST booking alerts' : 'New guest requests in LINE';
-const description = festive
+const title = guestChat ? 'Royal Phuket City live chat summary' : festive ? 'TWIST booking alerts' : 'New guest requests in LINE';
+const description = guestChat ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>TEST preview with fictional guest details. LINE may display slightly different fonts, spacing and chat backgrounds.</p>' : festive
  ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>Sample bookings for Christmas and New Year’s Eve. LINE may display slightly different fonts, spacing, and chat backgrounds.</p>'
  : '<p class="destination">Verified LINE group <strong>RPC Notification</strong></p><p>Fictional inquiries for four brands. LINE may display slightly different fonts, spacing and chat backgrounds.</p>';
-const cards = festive
+const cards = guestChat ? '<section class="chat" aria-label="Sample hotel chat summary">'+renderMessage(chatSample)+'</section>' : festive
  ? festiveLineSamples.map((message) => `<section class="chat" aria-label="Sample LINE chat">${renderMessage(message)}</section>`).join('')
  : renderInquiryCards();
 const html = `<!doctype html>
@@ -55,11 +61,12 @@ article>div:first-child{border-radius:14px 14px 0 0}
 .chat article{max-width:300px}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.cards,.festive .cards{grid-template-columns:minmax(0,1fr)}.chat{max-width:360px;width:100%;justify-self:center;padding-inline:clamp(8px,4vw,18px)}}
-</style></head><body><main${festive ? ' class="festive"' : ''}><h1>${title}</h1>${description}
+.guest-chat{max-width:360px}.guest-chat .cards{grid-template-columns:minmax(0,1fr)}.guest-chat article{max-width:none}
+</style></head><body><main${guestChat ? ' class="guest-chat"' : festive ? ' class="festive"' : ''}><h1>${title}</h1>${description}
 <div class="cards">${cards}</div></main></body></html>`
  .replaceAll(assetBase,'/images/line')
  .replaceAll('https://royalphuketcity.com/images/line','/images/line');
 await mkdir('.secrets',{recursive:true});
-const output = festive ? '.secrets/festive-line-preview.html' : '.secrets/line-preview.html';
+const output = guestChat ? '.secrets/chat-line-preview.html' : festive ? '.secrets/festive-line-preview.html' : '.secrets/line-preview.html';
 await writeFile(path.resolve(output),html);
 console.log('Preview generated in ' + output);

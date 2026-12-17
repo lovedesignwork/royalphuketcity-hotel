@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+body:has(dialog[data-guest-chat-panel][open]) [data-cookie-consent-panel] {
+  visibility: hidden;
+}
+
 @theme {
   /* Color Palette - Luxury Hotel Theme */
   --color-background: #ffffff;

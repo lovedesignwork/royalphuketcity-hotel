@@ -40,6 +40,7 @@ export default function CookieConsent({ aboveTabBar = false }: { aboveTabBar?: b
     <ClientCopy><>
       {/* Mobile: Fixed bottom bar */}
       <div
+        data-cookie-consent-panel
         role="dialog"
         aria-live="polite"
         aria-label={t.cookie.aria}
@@ -101,6 +102,7 @@ export default function CookieConsent({ aboveTabBar = false }: { aboveTabBar?: b
 
       {/* Desktop: Floating card */}
       <div
+        data-cookie-consent-panel
         role="dialog"
         aria-live="polite"
         aria-label={t.cookie.aria}

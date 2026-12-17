@@ -16,6 +16,15 @@ test('phone flags resolve international and shared codes without guessing local 
     assert.ok(JSON.stringify(message).includes(phone || 'Phone not provided'));
   }
 });
+test('the LINE header identifies live chat by its source', async () => {
+  const { inquiryLineMessage } = await load('line-message.mjs');
+  for (const [source, heading] of [['rpc_guest_chats', 'LIVE CHAT'], ['contact_submissions', 'NEW REQUEST']]) {
+    const card = inquiryLineMessage(job('hotel', source, {subject: 'Live chat'}), base);
+    const labels = [];
+    walk(card.contents.header, node => { if (node.type === 'text') labels.push(node.text); });
+    assert.equal(labels[0], heading);
+  }
+});
 test('all six sources have branded, button-free cards and no internal/payment identifiers', async () => {
   const { inquiryLineMessage } = await load('line-message.mjs');
   const senderNames = { hotel: 'Royal Phuket City', yanlong: 'Yan Long', twist: 'TWIST Rooftop', spa: 'Royal Wellness Spa' };

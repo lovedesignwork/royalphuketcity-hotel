@@ -1,0 +1,94 @@
+.page {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page h1 {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 600;
+}
+.page h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  margin: 1rem 0;
+}
+.page h3,
+.page summary {
+  font-weight: 600;
+}
+.page button,
+.page summary {
+  cursor: pointer;
+}
+.bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 14px 0;
+}
+.page button,
+.page input:not([type="checkbox"]),
+.page textarea,
+.page summary {
+  min-height: 44px;
+  border: 1px solid #cbd9d2;
+  background: white;
+  border-radius: 8px;
+  padding: 9px 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+.bar button[aria-pressed="true"],
+.page button[type="submit"] {
+  background: #173c3b;
+  color: white;
+}
+.page button:disabled {
+  opacity: 0.5;
+}
+.page .row {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  margin: 5px 0;
+  gap: 3px;
+}
+.row small,
+.page small {
+  color: #496258;
+}
+.page form {
+  display: grid;
+  gap: 12px;
+}
+.page label {
+  display: grid;
+  gap: 4px;
+}
+.page label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page form textarea,
+.page form input:not([type="checkbox"]) {
+  width: 100%;
+}
+.page article p {
+  margin: 12px 0;
+  white-space: pre-wrap;
+}
+.page details {
+  margin: 8px 0;
+}
+.page a {
+  text-decoration: underline;
+}
+.testLog {
+  border-block: 1px solid #cbd9d2;
+  padding-block: 14px;
+  margin-bottom: 18px;
+}
+.testLog article + article { border-top: 1px solid #dce4df; }
+.testLog small { display: block; }
+.bar a { align-self: center; }

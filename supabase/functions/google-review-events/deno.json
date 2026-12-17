@@ -1,0 +1,4 @@
+{
+  "imports": { "libphonenumber-js": "npm:libphonenumber-js@1.12.40" },
+  "compilerOptions": { "allowJs": true, "checkJs": false }
+}

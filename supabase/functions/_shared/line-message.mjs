@@ -142,7 +142,8 @@ export function inquiryLineMessage(job, assetBase) {
   const d = inquiryDetails(job);
   const brandKey = inquiryBrand(job);
   const messageChunks = chunks(d.message);
-  const header = messageHeader(brandKey, assetBase, 'NEW REQUEST', d.reference);
+  const heading = job.source_table === 'rpc_guest_chats' ? 'LIVE CHAT' : 'NEW REQUEST';
+  const header = messageHeader(brandKey, assetBase, heading, d.reference);
   const body = box([
     box([text(d.name, { size: 'lg', weight: 'bold' }), text(d.email || 'Email not provided', { size: 'xs', color: '#637083' }), phoneLine(d.phone)], { spacing: 'xs' }),
     box(d.details.map(([name, value]) => box([text(name, { size: 'xs', color: '#737B87', flex: 2 }), text(value, { size: 'sm', flex: 4 })], { layout: 'horizontal', spacing: 'md' })), { spacing: 'md', paddingAll: '18px', backgroundColor: d.brand.tint, cornerRadius: '6px' }),

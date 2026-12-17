@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
         <div className="container mx-auto px-6">
           <div className="max-w-4xl mx-auto prose prose-lg">
             <p className="text-[--color-text-secondary] mb-8">
-              Last updated: January 1, 2025
+              Last updated: December 18, 2026
             </p>
 
             <div className="space-y-8">
@@ -54,6 +54,9 @@ export default function PrivacyPolicyPage() {
                 <h2 className="font-heading text-2xl mb-4">
                   2. Information We Collect
                 </h2>
+                <p className="text-[--color-text-secondary] mb-4">
+                  We use Chatwoot for website chat. It stores your messages, browser identifiers and any contact details you choose to share so that you can return and our team can follow up. Our assistant processes relevant messages through OpenAI. Hotel staff can read the transcript in the dashboard and use the email or international phone number you choose to share for follow-up. Please keep payment details, passwords and identity documents out of chat.
+                </p>
                 <p className="text-[--color-text-secondary] mb-4">
                   We may collect the following types of information:
                 </p>

@@ -31,6 +31,9 @@ export async function GET(request: Request) {
     // Filter by date in JavaScript (simpler than complex Supabase queries)
     const now = new Date();
     const validAnnouncements = data.filter((announcement) => {
+      if (process.env.NODE_ENV === "development" && announcement.id === process.env.PREVIEW_HIDDEN_ANNOUNCEMENT_ID) {
+        return false;
+      }
       const startDate = announcement.start_date ? new Date(announcement.start_date) : null;
       const endDate = announcement.end_date ? new Date(announcement.end_date) : null;
 

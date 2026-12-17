@@ -13,6 +13,7 @@ import "./admin.css";
 const groups = [
   { label: "Workspace", links: [
     { href: "/admin", label: "Overview", icon: House },
+    { href: "/admin/guest-chat", label: "Live chat", icon: ChatCircleText },
     { href: "/admin/analytics", label: "Analytics", icon: ChartBar },
     { href: "/admin/inquiries", label: "Hotel inquiries", icon: EnvelopeSimple },
   ] },

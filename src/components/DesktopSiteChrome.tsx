@@ -1,5 +1,8 @@
 "use client";
 
+import WebsiteChat from "@/components/WebsiteChat";
+import { useLocale } from "@/components/i18n/LocaleProvider";
+import { guestChatEnabled } from "@/lib/guest-chat/enabled";
 import { usePathname } from "next/navigation";
 import { isMobileAppAlias, isMobileAppPath, isMobileHost } from "@/lib/mobile";
 import { stripLocalePrefix } from "@/lib/i18n/path";
@@ -27,6 +30,7 @@ export default function DesktopSiteChrome({
   cookie: React.ReactNode | null;
 }) {
   const pathname = usePathname();
+  const { locale } = useLocale();
 
   if (hideDesktopChrome(stripLocalePrefix(pathname))) {
     return <>{children}</>;
@@ -38,6 +42,7 @@ export default function DesktopSiteChrome({
       <main>{children}</main>
       {footer}
       {cookie}
+      {guestChatEnabled && <WebsiteChat thai={locale === "th"} />}
     </>
   );
 }
