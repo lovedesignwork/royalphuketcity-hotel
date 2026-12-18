@@ -321,6 +321,7 @@ test("only actionable production Lisa requests queue LINE, once per guest turn a
       .find((f) => f.endsWith("_royal_guest_chat.sql"));
     await pg.exec(fs.readFileSync("supabase/migrations/" + migration, "utf8"));
     await pg.exec(fs.readFileSync("supabase/migrations/20261218022100_lisa_follow_up_alerts.sql", "utf8"));
+    await pg.exec(fs.readFileSync("supabase/migrations/20261218042400_lisa_chat_summaries.sql", "utf8"));
     for (const [enabled, messages] of [
       [true, [{ role: "guest", text: "Breakfast?" }]],
       [false, [{ role: "guest", text: "Preview" }]],
@@ -360,6 +361,29 @@ test("only actionable production Lisa requests queue LINE, once per guest turn a
     await pg.exec(`update public.rpc_guest_chats set follow_up=true,phone='+66810000001' where website_brand='hotel';
       update public.rpc_guest_chats set ended_at=now();`);
     assert.equal((await queued()).length, 5);
+    // New sessions include a Chatwoot conversation ID. Closing one queues
+    // the same single summary whether or not a callback was requested.
+    for (const [i, brand] of ["hotel","twist","yanlong","spa"].entries()) {
+      await pg.query(`insert into public.rpc_guest_chats(session_hash,name,email,phone,messages,website_brand,chatwoot_conversation_id,line_enabled)
+        values (gen_random_uuid()::text,'Private Name','private@example.test','+66810000000',
+        '[{"role":"guest","turn":"cw-21","text":"Private inquiry"}]',$1,$2,true)`, [brand, i+10]);
+    }
+    await pg.exec(`update public.rpc_guest_chats set follow_up=true, follow_up_method='email',follow_up_request='Please check'
+        where chatwoot_conversation_id=10;
+      insert into public.rpc_guest_chats(session_hash,name,email,messages,website_brand,chatwoot_conversation_id,line_enabled)
+        values ('preview','Test','','[{"role":"guest","turn":"cw-22","text":"Test"}]','spa',30,false),
+               ('empty','Test','','[]','hotel',31,true),
+               ('assistant','Test','','[{"role":"assistant","turn":"cw-23","text":"Hello"}]','hotel',32,true);`);
+    assert.equal((await queued()).length, 6);
+    await pg.exec(`update public.rpc_guest_chats set staff_replied=true,ended_at=now() where chatwoot_conversation_id=11;
+      update public.rpc_guest_chats set ended_at=now();
+      update public.rpc_guest_chats set ended_at=now();`);
+    const summaries = (await queued()).filter(r=>r.row_snapshot.chat_summary);
+    assert.deepEqual(summaries.map(r=>r.brand).sort(), ["hotel","spa","twist","yanlong"]);
+    for (const r of summaries) {
+      assert.match(r.request_id, /:summary$/);
+      assert.deepEqual(Object.keys(r.row_snapshot).sort(), ["chat_summary","conversation_id","created_at"]);
+    }
     assert.equal(
       (
         await pg.query(

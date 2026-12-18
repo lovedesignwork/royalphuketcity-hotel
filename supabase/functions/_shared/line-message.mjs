@@ -135,6 +135,27 @@ function festiveLineMessage(booking, assetBase) {
   };
 }
 
+function lisaChatSummary(job, assetBase) {
+  const { brand, reference, received } = inquiryDetails(job);
+  const { conversation_id, enquiry, response, status } = job.row_snapshot;
+  if (!enquiry || !response || !status || !conversation_id) throw new Error('line-summary-unavailable');
+  const accent = brand.headerText || brand.color;
+  const body = box([
+    box([label(`Website chat · Chatwoot #${conversation_id}`),
+      text(brand.name, { size: 'lg', weight: 'bold', color: accent })], { spacing: 'sm' }),
+    box([label('Guest enquiry'), text(enquiry)], { spacing: 'sm' }),
+    box([label('Lisa’s reply'), text(response)], { spacing: 'sm' }),
+    box([text(status, { weight: 'bold', color: accent })],
+      { paddingAll: '14px', backgroundColor: brand.tint, cornerRadius: '6px' }),
+    text([reference, received && received + ' Phuket'].filter(Boolean).join(' · '), { size: 'xxs', color: '#667085' }),
+  ], { spacing: 'lg', paddingAll: '22px' });
+  return {
+    type: 'flex', sender: messageSender(job.brand, assetBase),
+    altText: `${brand.name} · Lisa AI chat #${conversation_id} · ${status} · ${enquiry}`.slice(0, 380),
+    contents: { type: 'bubble', size: 'giga', header: messageHeader(job.brand, assetBase, 'CHAT SUMMARY', 'Lisa AI'), body },
+  };
+}
+
 function lisaFollowUp(job, assetBase) {
   const d = inquiryDetails(job);
   const method = job.row_snapshot.follow_up_method;
@@ -162,6 +183,7 @@ function lisaFollowUp(job, assetBase) {
 export function inquiryLineMessage(job, assetBase) {
   if (!/^https:\/\//.test(assetBase)) throw new Error('invalid-logo-url');
   assetBase = assetBase.replace(/\/$/, '');
+  if (job.source_table === 'rpc_guest_chats' && job.row_snapshot.chat_summary) return lisaChatSummary(job, assetBase);
   if (job.source_table === 'rpc_guest_chats' && job.row_snapshot.follow_up_method) return lisaFollowUp(job, assetBase);
   if (job.brand === 'twist' && job.source_table === 'twist_festive_bookings') return festiveLineMessage(job.row_snapshot, assetBase);
   const d = inquiryDetails(job);

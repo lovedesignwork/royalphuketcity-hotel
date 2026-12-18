@@ -42,6 +42,19 @@ export async function pushLine(job, token, fetcher = fetch) {
   return receipt;
 }
 
+async function summarize(job, fetcher) {
+  const response = await fetcher('https://royalphuketcity.com/api/chatwoot/summary', {
+    method: 'POST', headers: { 'x-line-job': job.id, authorization: `Bearer ${job.lease}` },
+    redirect: 'error', signal: AbortSignal.timeout(23000),
+  });
+  if (!response.ok) throw new Error('line-summary-unavailable');
+  const { enquiry, response: answer, status } = await response.json();
+  if (![enquiry, answer, status].every(v => typeof v === 'string' && v.trim() && v.length <= 1000)) {
+    throw new Error('line-summary-unavailable');
+  }
+  return { ...job, row_snapshot: { ...job.row_snapshot, enquiry, response: answer, status } };
+}
+
 export async function deliverLine(db, env, fetcher = fetch) {
   const configured = Object.keys(brands).filter((brand) => brandConnection(env, brand));
   if (!configured.length) return { configured: false, sent: 0, failed: 0 };
@@ -53,11 +66,12 @@ export async function deliverLine(db, env, fetcher = fetch) {
     let job = data?.[0];
     if (!job) break;
     try {
-      const lisa = job.source_table === 'rpc_guest_chats' && job.row_snapshot?.follow_up_method;
+      const lisa = job.source_table === 'rpc_guest_chats';
       if (lisa && !(await lisaDestination(env, fetcher)).ok) throw new Error('line-destination-unverified');
       const connection = lisa ? { token: env.LINE_CHANNEL_ACCESS_TOKEN, recipient: env.LINE_RECIPIENT_ID } : brandConnection(env, job.brand);
       if (!connection) throw new Error('line-not-configured');
       if (!job.payload) {
+        if (lisa && job.row_snapshot?.chat_summary) job = await summarize(job, fetcher);
         const { data: prepared, error: prepareError } = await db.rpc('prepare_brand_line', {
           p_id: job.id, p_lease: job.lease,
           p_payload: [inquiryLineMessage(job, env.LINE_ASSET_BASE_URL || `${env.SUPABASE_URL}/storage/v1/object/public/line-brand-assets`)],
@@ -74,7 +88,7 @@ export async function deliverLine(db, env, fetcher = fetch) {
       sent++;
     } catch (error) {
       failed++;
-      const code = /^(line-\d{3}|line-destination-unverified|line-not-configured|line-prepare-failed|line-receipt-save-failed|line-recipient-changed|message-too-large)$/.test(error.message) ? error.message : 'delivery-uncertain';
+      const code = /^(line-\d{3}|line-summary-unavailable|line-destination-unverified|line-not-configured|line-prepare-failed|line-receipt-save-failed|line-recipient-changed|message-too-large)$/.test(error.message) ? error.message : 'delivery-uncertain';
       const { error: finishError } = await db.rpc('finish_brand_line', { p_id: job.id, p_lease: job.lease, p_provider_id: null, p_error: code });
       // No guest details, tokens, or provider response bodies in logs.
       console.error('LINE notification deferred', { id: job.id, code, receiptSaved: !finishError });

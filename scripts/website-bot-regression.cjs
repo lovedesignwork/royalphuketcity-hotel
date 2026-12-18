@@ -100,6 +100,14 @@ const base = {
   content: "Hi",
   conversation: pending,
 };
+test("only signed-inbox resolution events can end a Lisa session", () => {
+  const event = {event:"conversation_status_changed",account_id:203140,inbox_id:167128,id:88,status:"resolved"};
+  assert.equal(bot.classify(event), "resolved");
+  assert.equal(bot.classify({...event,event:"conversation_resolved"}), "resolved");
+  for (const change of [{status:"open"},{account_id:123},{inbox_id:111},{id:null}]) {
+    assert.equal(bot.classify({...event,...change}), null);
+  }
+});
 test("only the four website inboxes can trigger guest replies", () => {
   for (const id of ids)
     assert.equal(

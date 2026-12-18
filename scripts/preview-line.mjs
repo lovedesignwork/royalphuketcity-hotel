@@ -28,16 +28,21 @@ function renderInquiryCards() {
 }
 
 const guestChat=process.argv.includes('--guest-chat');
+const recapSample=inquiryLineMessage({brand:'hotel',source_table:'rpc_guest_chats',request_id:'test0002:summary',row_snapshot:{
+ chat_summary:true,conversation_id:203,created_at:'2026-12-18T03:15:00Z',
+ enquiry:'The guest asked about parking and whether the gym is open in the evening.',
+ response:'Lisa explained that parking is available and the fitness centre stays open until 21:00.',
+ status:'No follow-up recorded'}},assetBase);
 const chatSample=inquiryLineMessage({brand:'hotel',source_table:'rpc_guest_chats',request_id:'test0001',row_snapshot:{
  name:'Maya Bennett',email:'maya.bennett@example.test',follow_up_method:'email',
  message:'Please check whether breakfast is included in the guest’s room rate for 4–6 February.',
  created_at:'2026-11-27T09:15:00Z'}},assetBase);
 const festive = process.argv.includes('--festive');
-const title = guestChat ? 'Royal Phuket City guest follow-up' : festive ? 'TWIST booking alerts' : 'New guest requests in LINE';
+const title = guestChat ? 'Lisa’s LINE notifications' : festive ? 'TWIST booking alerts' : 'New guest requests in LINE';
 const description = guestChat ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>TEST preview with fictional guest details. LINE may display slightly different fonts, spacing and chat backgrounds.</p>' : festive
  ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>Sample bookings for Christmas and New Year’s Eve. LINE may display slightly different fonts, spacing, and chat backgrounds.</p>'
  : '<p class="destination">Verified LINE group <strong>RPC Notification</strong></p><p>Fictional inquiries for four brands. LINE may display slightly different fonts, spacing and chat backgrounds.</p>';
-const cards = guestChat ? '<section class="chat" aria-label="Sample hotel chat summary">'+renderMessage(chatSample)+'</section>' : festive
+const cards = guestChat ? '<section class="chat" aria-label="Sample hotel chat summary">'+renderMessage(recapSample)+'</section><section class="chat" aria-label="Sample follow-up">'+renderMessage(chatSample)+'</section>' : festive
  ? festiveLineSamples.map((message) => `<section class="chat" aria-label="Sample LINE chat">${renderMessage(message)}</section>`).join('')
  : renderInquiryCards();
 const html = `<!doctype html>

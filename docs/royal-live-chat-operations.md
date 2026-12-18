@@ -44,7 +44,11 @@ Leave channel greeting, automatic contact collection, email continuity and autom
 
 ## LINE
 
-Apply the lisa_follow_up_alerts migration after deploying the LINE worker. The four production Chatwoot website inboxes queue an alert for RPC Notification once Lisa records a specific request and a validated reply contact. The guest keeps chatting with Lisa. Staff reply separately and mark the follow-up handled in Live chat. Opening, closing, Test Lisa and preview deployments send no alerts.
+Apply the lisa_follow_up_alerts and lisa_chat_summaries migrations and deploy the shared LINE worker before activating the website bot changes. The four production website inboxes queue a callback alert for RPC Notification once Lisa records a specific request and a validated reply contact. The guest keeps chatting with Lisa. Staff reply separately and mark the follow-up handled in Live chat.
+
+Each new Lisa session with a guest message also queues one chat summary at closure. A verified resolved event or a public staff reply closes the session. Otherwise the idle schedule closes it after 30 minutes. Returning after closure starts a new discussion. Empty sessions, past chats, Test Lisa and preview deployments are excluded. A summary is informational and does not create another callback.
+
+The summary worker uses its current job ID and temporary lease to call the production /api/chatwoot/summary route. That route reads only the matching closed chat and summarizes the guest's questions and Lisa's replies in English. After repeated model failures staff receive a notice to check the conversation in Chatwoot. The queue freezes the Flex payload before sending and retries with the same LINE retry key. For a fictional local preview run node scripts/preview-line.mjs --guest-chat and node scripts/serve-line-preview.cjs 3049, then open http://127.0.0.1:3049/chat.
 
 The worker checks the DirectLine bot and RPC Notification group against LINE_LISA_DESTINATION_SHA256 (SHA-256 of the bot user ID, a colon and the group ID) before each push. Use the authenticated GET /verify-follow-ups on brand-line-notifications to verify without sending. The shared worker polls every minute. Check brand_line_outbox by source_table rpc_guest_chats and request_id beginning with the chat UUID. A provider receipt means LINE accepted the alert. It does not mark the guest request handled. Keep test sends separate and obtain approval for the exact localhost preview first.
 

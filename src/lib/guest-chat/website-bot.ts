@@ -21,6 +21,9 @@ export function assignedToStaff(meta?: Assignment) {
 }
 type Event = {
   event: string;
+  account_id?: number;
+  inbox_id?: number;
+  status?: string;
   account?: { id: number };
   inbox?: { id: number };
   id: number;
@@ -54,6 +57,17 @@ export function verified(
   return timingSafeEqual(expected, Buffer.from(signature.slice(7), "hex"));
 }
 export function classify(e: Event) {
+  if (
+    (e.event === "conversation_status_changed" ||
+      e.event === "conversation_updated" ||
+      e.event === "conversation_resolved") &&
+    e.status === "resolved" &&
+    (e.account_id ?? e.account?.id) === account &&
+    Number.isSafeInteger(e.id) &&
+    e.inbox_id &&
+    Object.hasOwn(inboxes, e.inbox_id)
+  )
+    return "resolved";
   const c = e.conversation;
   if (
     !c ||
@@ -131,8 +145,23 @@ export function stillPending(check: Conversation, inbox: number, id: number) {
   );
 }
 export async function handleEvent(e: Event) {
-  const kind = classify(e),
-    c = e.conversation;
+  const kind = classify(e);
+  if (kind === "resolved" && e.inbox_id) {
+    // Ignore delayed closure events if a guest has already reopened the chat.
+    const check = (await chatwoot(e.id)) as Conversation;
+    if (check.status !== "resolved" || check.inbox_id !== e.inbox_id) return;
+    const result = await createServiceRoleClient()
+      .from("rpc_guest_chats")
+      .update({ ended_at: new Date().toISOString() })
+      .eq(
+        "session_hash",
+        hash("chatwoot:" + account + ":" + e.inbox_id + ":" + e.id),
+      )
+      .is("ended_at", null);
+    if (result.error) throw Error("close_chat");
+    return;
+  }
+  const c = e.conversation;
   if (!kind || !c) return;
   const venue = inboxes[c.inbox_id as keyof typeof inboxes];
   const db = createServiceRoleClient();
@@ -151,7 +180,7 @@ export async function handleEvent(e: Event) {
   if (kind === "staff") {
     const paused = await db
       .from("rpc_guest_chats")
-      .update({ ended_at: new Date().toISOString(), line_enabled: false })
+      .update({ ended_at: new Date().toISOString(), staff_replied: true })
       .eq("session_hash", session)
       .is("ended_at", null);
     if (paused.error) throw Error("pause");
@@ -197,7 +226,9 @@ export async function handleEvent(e: Event) {
         email: "",
         phone: "",
         session_hash: session,
-        line_enabled: false,
+        line_enabled: process.env.VERCEL_ENV === "production",
+        website_brand: venue.brand,
+        chatwoot_conversation_id: c.id,
       })
       .select(cols)
       .single();
@@ -218,6 +249,9 @@ export async function handleEvent(e: Event) {
       .from("rpc_guest_chats")
       .update({
         messages,
+        website_brand: venue.brand,
+        chatwoot_conversation_id: c.id,
+        line_enabled: process.env.VERCEL_ENV === "production",
         revision: row.revision + 1,
         updated_at: new Date().toISOString(),
       })
