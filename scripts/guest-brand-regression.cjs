@@ -25,6 +25,69 @@ const guest = (name, ...args) =>
 const brands = guest("brands", { "./types": guest("types", {}) });
 const contact = guest("contact", {});
 
+test("a rejected venue draft still asks for missing contact or acknowledges a verified reply method", async () => {
+  const draft = {
+    reply: "Confirmed!",
+    topic: "Check availability for two",
+    needsContact: true,
+    contactIndex: -1,
+  };
+  const review = { safe: false, contactIndex: -1 };
+  const venues = guest(
+    "venues",
+    {
+      "./answer": {
+        structured: async (_, name) =>
+          name === "venue_review" ? review : draft,
+      },
+    },
+    { LISA_TWIST_SERVICE: "fixture" },
+    async () => Response.json({}),
+  );
+  const ask = (q, history = [], requested = false) =>
+    venues.venueAnswer(
+      venues.inboxes[167275],
+      contact.prepareConversation(history, q),
+      requested,
+    );
+  const q = "Could you check a table for two tomorrow at 7?";
+  const offer = await ask(q);
+  assert.equal(offer.offer, true);
+  assert.match(offer.text, /email address or WhatsApp/);
+  assert.match(
+    (await ask("ช่วยเช็กโต๊ะสำหรับสองคนพรุ่งนี้หนึ่งทุ่มค่ะ")).text,
+    /อีเมล.*WhatsApp/,
+  );
+  const history = [
+    { role: "guest", text: q },
+    { role: "assistant", text: offer.text },
+  ];
+  review.contactIndex = 0;
+  const email = "Please reply by email to test@example.test";
+  const answer = await ask(email, history);
+  assert.equal(answer.contactIndex, 0);
+  assert.equal(answer.offer, false);
+  assert.match(answer.text, /email you/);
+  assert.doesNotMatch(answer.text, /Confirmed|example.test/);
+  assert.match(
+    (await ask("ตอบทางอีเมล test@example.test ค่ะ", history)).text,
+    /ทางอีเมล/,
+  );
+  assert.equal((await ask(email, history, true)).contactIndex, -1);
+  assert.equal(
+    (await ask("[email contact index 0]", [{ role: "guest", text: email }]))
+      .contactIndex,
+    -1,
+  );
+  assert.equal((await ask("No thanks")).contactIndex, -1);
+  draft.contactIndex = 0;
+  review.contactIndex = -1;
+  assert.equal(
+    (await ask("Do not contact me at test@example.test")).contactIndex,
+    -1,
+  );
+});
+
 test("venue storage rejects unscoped entries, hotel records and unrelated categories", async () => {
   const db = await PGlite.create();
   try {
