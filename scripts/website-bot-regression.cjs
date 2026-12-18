@@ -179,6 +179,40 @@ test("only verified Chatwoot inboxes can trigger guest replies", () => {
   ])
     assert.equal(bot.classify({ ...base, ...change }), null);
 });
+test("only known senderless greetings on their matching Messenger page allow the original answer", () => {
+  for (const [inbox_id, content] of [
+    [
+      167167,
+      "Hi Sample, thanks for contacting us! We're currently away but usually respond within 3 hours. In the meantime, you can contact us at +66 000 000 000, or visit https://twistphuket.com/.",
+    ],
+    [
+      167170,
+      "สวัสดีค่ะ คุณ Sample ขอขอบคุณที่ติดต่อเรา เราได้รับข้อความของคุณแล้วและรู้สึกยินดีที่คุณติดต่อมา เราจะตอบกลับในไม่ช้าค่ะ Hello Sample Thank you for contacting with Yan Long Restaurant.",
+    ],
+    [
+      167169,
+      "Royal Wellness Spa สวัสดีครับ ขอขอบคุณที่ติดต่อเรา เราได้รับข้อความของคุณแล้วและรู้สึกยินดีที่คุณติดต่อเข้ามา ทางเราจะรีบตอบกลับโดยเร็วที่สุดครับ",
+    ],
+    [
+      167171,
+      "สวัสดีค่ะ คุณ Sample ขอขอบคุณที่ติดต่อ Royal Phuket City เราได้รับข้อความของคุณแล้วและรู้สึกยินดีที่คุณติดต่อมา เราจะตอบกลับในไม่ช้าค่ะ Hello Sir/Madam. Thank you for contacting with Royal Phuket City Hotel.",
+    ],
+  ]) {
+    const greeting = { id: 101, message_type: 1, content };
+    const apply = (messages, id = inbox_id) =>
+      bot.stillPending({ ...pending, inbox_id: id, messages }, id, 100);
+    assert.equal(apply([greeting]), true);
+    assert.equal(apply([greeting], 167259), false);
+    for (const change of [
+      { sender_id: 45 },
+      { sender_type: "User" },
+      { content: "I can check that for you." },
+      { message_type: 0 },
+    ]) {
+      assert.equal(apply([greeting, { ...greeting, ...change }]), false);
+    }
+  }
+});
 test("staff reply, assignment, closure or a later message invalidates an in-flight draft", () => {
   assert.equal(
     bot.classify({

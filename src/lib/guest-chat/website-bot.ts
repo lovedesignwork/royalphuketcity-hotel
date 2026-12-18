@@ -129,8 +129,40 @@ type Conversation = {
     message_type: number;
     private?: boolean;
     sender_type?: string;
+    sender_id?: number | null;
+    content?: string;
   }[];
 };
+// Messenger can echo the Page's own welcome message while a reply is being
+// prepared. Only exempt the observed page-specific text with no agent sender.
+function pageGreeting(
+  inbox: number,
+  m: NonNullable<Conversation["messages"]>[number],
+) {
+  if (m.message_type !== 1 || m.sender_type || m.sender_id != null)
+    return false;
+  const body = m.content?.replace(/\s+/g, " ").trim() || "";
+  switch (inbox) {
+    case 167167:
+      return /^Hi .{1,100}, thanks for contacting us! We're currently away but usually respond within 3 hours\. In the meantime, you can contact us at .{1,32}, or visit https:\/\/twistphuket\.com\/\.$/i.test(
+        body,
+      );
+    case 167170:
+      return /^สวัสดีค่ะ คุณ .{1,100} ขอขอบคุณที่ติดต่อเรา เราได้รับข้อความของคุณแล้วและรู้สึกยินดีที่คุณติดต่อมา เราจะตอบกลับในไม่ช้าค่ะ Hello .{1,100} Thank you for contacting with Yan Long Restaurant\./i.test(
+        body,
+      );
+    case 167169:
+      return /^Royal Wellness Spa สวัสดีครับ ขอขอบคุณที่ติดต่อเรา เราได้รับข้อความของคุณแล้วและรู้สึกยินดีที่คุณติดต่อเข้ามา ทางเราจะรีบตอบกลับโดยเร็วที่สุดครับ(?:\s*\p{Extended_Pictographic}\p{Emoji_Modifier}?)?$/iu.test(
+        body,
+      );
+    case 167171:
+      return /^สวัสดีค่ะ คุณ .{1,100} ขอขอบคุณที่ติดต่อ Royal Phuket City เราได้รับข้อความของคุณแล้วและรู้สึกยินดีที่คุณติดต่อมา เราจะตอบกลับในไม่ช้าค่ะ Hello Sir\/Madam\. Thank you for contacting with Royal Phuket City Hotel\./i.test(
+        body,
+      );
+    default:
+      return false;
+  }
+}
 export function stillPending(check: Conversation, inbox: number, id: number) {
   return (
     check.status === "pending" &&
@@ -140,7 +172,9 @@ export function stillPending(check: Conversation, inbox: number, id: number) {
       (m) =>
         !m.private &&
         ((m.sender_type === "User" && m.message_type === 1) ||
-          (m.id > id && [0, 1].includes(m.message_type))),
+          (m.id > id &&
+            [0, 1].includes(m.message_type) &&
+            !pageGreeting(inbox, m))),
     )
   );
 }
