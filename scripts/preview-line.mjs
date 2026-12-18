@@ -29,12 +29,11 @@ function renderInquiryCards() {
 
 const guestChat=process.argv.includes('--guest-chat');
 const chatSample=inquiryLineMessage({brand:'hotel',source_table:'rpc_guest_chats',request_id:'test0001',row_snapshot:{
- name:'Maya Bennett',email:'maya.bennett@example.test',phone:'+12025550146',inquiry_type_label:'TEST · Live chat summary',
- subject:'Kitchen follow-up requested',
- message:'Maya asked whether Yan Long can serve duck tonight, 27 November, at 19:30 Phuket time. Availability is unconfirmed. Please check with the kitchen and email Maya with the answer.',
+ name:'Maya Bennett',email:'maya.bennett@example.test',follow_up_method:'email',
+ message:'Please check whether breakfast is included in the guest’s room rate for 4–6 February.',
  created_at:'2026-11-27T09:15:00Z'}},assetBase);
 const festive = process.argv.includes('--festive');
-const title = guestChat ? 'Royal Phuket City live chat summary' : festive ? 'TWIST booking alerts' : 'New guest requests in LINE';
+const title = guestChat ? 'Royal Phuket City guest follow-up' : festive ? 'TWIST booking alerts' : 'New guest requests in LINE';
 const description = guestChat ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>TEST preview with fictional guest details. LINE may display slightly different fonts, spacing and chat backgrounds.</p>' : festive
  ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>Sample bookings for Christmas and New Year’s Eve. LINE may display slightly different fonts, spacing, and chat backgrounds.</p>'
  : '<p class="destination">Verified LINE group <strong>RPC Notification</strong></p><p>Fictional inquiries for four brands. LINE may display slightly different fonts, spacing and chat backgrounds.</p>';

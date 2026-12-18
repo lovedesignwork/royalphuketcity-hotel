@@ -7,6 +7,31 @@ export function brandConnection(env, brand) {
   return token && /^[UCR][a-f0-9]{32}$/i.test(recipient || '') ? { token, recipient } : null;
 }
 
+// Lisa uses the hotel's verified group across all four websites. Never fall
+// back to a brand's unrelated booking destination for guest contact details.
+export async function lisaDestination(env, fetcher = fetch) {
+  const token = env.LINE_CHANNEL_ACCESS_TOKEN;
+  const recipient = env.LINE_RECIPIENT_ID;
+  if (!token || !/^C[a-f0-9]{32}$/i.test(recipient || '')) return { ok: false };
+  const get = async (path) => {
+    const response = await fetcher('https://api.line.me/v2/bot/' + path, {
+      headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(6000),
+    });
+    return response.ok ? response.json() : {};
+  };
+  const [bot, group] = await Promise.all([get('info'), get(`group/${recipient}/summary`)]);
+  // LINE_EXPECTED_BOT_ID belongs to the old incoming webhook. Pin the current
+  // DirectLine sender and recipient together, independently of that webhook.
+  const digest = async (value) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value))))
+    .map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  const pair = await digest(`${bot.userId}:${recipient}`);
+  const botVerified = !!bot.userId && bot.displayName === 'DirectLine' && pair === env.LINE_LISA_DESTINATION_SHA256;
+  const groupVerified = group.groupId === recipient && group.groupName === 'RPC Notification'
+    && group.groupName === env.LINE_EXPECTED_GROUP_NAME;
+  return { ok: botVerified && groupVerified, botVerified, groupVerified, bot: bot.displayName, group: group.groupName,
+    ...(!env.LINE_LISA_DESTINATION_SHA256 && bot.userId && groupVerified ? { pair, groupFingerprint: await digest(recipient) } : {}) };
+}
+
 export async function pushLine(job, token, fetcher = fetch) {
   const response = await fetcher('https://api.line.me/v2/bot/message/push', {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'X-Line-Retry-Key': job.id },
@@ -28,7 +53,9 @@ export async function deliverLine(db, env, fetcher = fetch) {
     let job = data?.[0];
     if (!job) break;
     try {
-      const connection = brandConnection(env, job.brand);
+      const lisa = job.source_table === 'rpc_guest_chats' && job.row_snapshot?.follow_up_method;
+      if (lisa && !(await lisaDestination(env, fetcher)).ok) throw new Error('line-destination-unverified');
+      const connection = lisa ? { token: env.LINE_CHANNEL_ACCESS_TOKEN, recipient: env.LINE_RECIPIENT_ID } : brandConnection(env, job.brand);
       if (!connection) throw new Error('line-not-configured');
       if (!job.payload) {
         const { data: prepared, error: prepareError } = await db.rpc('prepare_brand_line', {
@@ -47,7 +74,7 @@ export async function deliverLine(db, env, fetcher = fetch) {
       sent++;
     } catch (error) {
       failed++;
-      const code = /^(line-\d{3}|line-not-configured|line-prepare-failed|line-receipt-save-failed|line-recipient-changed|message-too-large)$/.test(error.message) ? error.message : 'delivery-uncertain';
+      const code = /^(line-\d{3}|line-destination-unverified|line-not-configured|line-prepare-failed|line-receipt-save-failed|line-recipient-changed|message-too-large)$/.test(error.message) ? error.message : 'delivery-uncertain';
       const { error: finishError } = await db.rpc('finish_brand_line', { p_id: job.id, p_lease: job.lease, p_provider_id: null, p_error: code });
       // No guest details, tokens, or provider response bodies in logs.
       console.error('LINE notification deferred', { id: job.id, code, receiptSaved: !finishError });

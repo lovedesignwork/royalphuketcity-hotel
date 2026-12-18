@@ -44,7 +44,9 @@ Leave channel greeting, automatic contact collection, email continuity and autom
 
 ## LINE
 
-This release sets line_enabled to false on every new conversation. Neither opening chat nor closing it triggers a notification. The standalone localhost LINE preview is separate. Never activate delivery without a separately approved destination, payload and send scope.
+Apply the lisa_follow_up_alerts migration after deploying the LINE worker. The four production Chatwoot website inboxes queue an alert for RPC Notification once Lisa records a specific request and a validated reply contact. The guest keeps chatting with Lisa. Staff reply separately and mark the follow-up handled in Live chat. Opening, closing, Test Lisa and preview deployments send no alerts.
+
+The worker checks the DirectLine bot and RPC Notification group against LINE_LISA_DESTINATION_SHA256 (SHA-256 of the bot user ID, a colon and the group ID) before each push. Use the authenticated GET /verify-follow-ups on brand-line-notifications to verify without sending. The shared worker polls every minute. Check brand_line_outbox by source_table rpc_guest_chats and request_id beginning with the chat UUID. A provider receipt means LINE accepted the alert. It does not mark the guest request handled. Keep test sends separate and obtain approval for the exact localhost preview first.
 
 ## Verification before public launch
 

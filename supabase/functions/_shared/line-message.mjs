@@ -135,9 +135,34 @@ function festiveLineMessage(booking, assetBase) {
   };
 }
 
+function lisaFollowUp(job, assetBase) {
+  const d = inquiryDetails(job);
+  const method = job.row_snapshot.follow_up_method;
+  const reply = { email: 'Reply by email', WhatsApp: 'Reply on WhatsApp', phone: 'Call the guest' }[method];
+  const contact = method === 'email' ? d.email : d.phone;
+  if (!reply || !contact || !job.row_snapshot.message) throw new Error('invalid-follow-up');
+  const body = box([
+    box([label('Website chat · Awaiting reply'), text(job.row_snapshot.subject || 'Guest follow-up', { size: 'lg', weight: 'bold' })], { spacing: 'sm' }),
+    box([label('Guest request'), text(d.message)], { spacing: 'sm' }),
+    ...detailRows(d.details.filter(([key]) => ['Date', 'Guests'].includes(key))),
+    box([
+      text(reply, { weight: 'bold', color: d.brand.headerText || d.brand.color }),
+      ...(d.name !== 'Guest' ? [text(d.name)] : []),
+      text(contact, { size: 'md', weight: 'bold' }),
+    ], { spacing: 'sm', paddingAll: '16px', backgroundColor: d.brand.tint, cornerRadius: '6px' }),
+    text([d.reference, d.received && d.received + ' Phuket'].filter(Boolean).join(' · '), { size: 'xxs', color: '#667085' }),
+  ], { spacing: 'lg', paddingAll: '22px' });
+  return {
+    type: 'flex', sender: messageSender(job.brand, assetBase),
+    altText: `${d.brand.name} · Lisa AI follow-up · ${reply} · ${d.reference}`,
+    contents: { type: 'bubble', size: 'giga', header: messageHeader(job.brand, assetBase, 'AUTOMATED ALERT', 'Handled by Lisa AI'), body },
+  };
+}
+
 export function inquiryLineMessage(job, assetBase) {
   if (!/^https:\/\//.test(assetBase)) throw new Error('invalid-logo-url');
   assetBase = assetBase.replace(/\/$/, '');
+  if (job.source_table === 'rpc_guest_chats' && job.row_snapshot.follow_up_method) return lisaFollowUp(job, assetBase);
   if (job.brand === 'twist' && job.source_table === 'twist_festive_bookings') return festiveLineMessage(job.row_snapshot, assetBase);
   const d = inquiryDetails(job);
   const brandKey = inquiryBrand(job);

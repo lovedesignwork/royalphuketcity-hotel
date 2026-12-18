@@ -4,6 +4,34 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const load = (file) => import(pathToFileURL(path.resolve(__dirname, '../supabase/functions/_shared', file)));
 const base = 'https://hotel.example/assets';
+test('Lisa verifies the pinned DirectLine group and includes only the chosen reply channel', async () => {
+  const { lisaDestination } = await load('line-delivery.mjs');
+  const { inquiryLineMessage } = await load('line-message.mjs');
+  const recipient = 'C' + 'a'.repeat(32);
+  const env = { LINE_CHANNEL_ACCESS_TOKEN: 'dummy', LINE_RECIPIENT_ID: recipient, LINE_EXPECTED_GROUP_NAME: 'RPC Notification',
+    LINE_LISA_DESTINATION_SHA256: require('node:crypto').createHash('sha256').update('sample:' + recipient).digest('hex') };
+  const group = { groupId: recipient, groupName: 'RPC Notification' };
+  const bot = { userId: 'sample', displayName: 'DirectLine' };
+  const mock = async (url) => Response.json(url.endsWith('/info') ? bot : group);
+  assert.equal((await lisaDestination(env, mock)).ok, true);
+  group.groupName = 'Other group';
+  assert.equal((await lisaDestination(env, mock)).ok, false);
+  group.groupName = 'RPC Notification';
+  bot.userId = 'changed';
+  assert.equal((await lisaDestination(env, mock)).ok, false);
+  for (const brand of ['hotel', 'yanlong', 'twist', 'spa']) {
+    for (const method of ['WhatsApp', 'email', 'phone']) {
+      const sample = job(brand, 'rpc_guest_chats', { follow_up_method: method });
+      const flex = inquiryLineMessage(sample, base);
+      const serialized = JSON.stringify(flex);
+      assert.match(serialized, /Handled by Lisa AI/);
+      assert.ok(serialized.includes(sample.row_snapshot.message));
+      assert.equal(serialized.includes(sample.row_snapshot.email), method === 'email');
+      assert.equal(serialized.includes(sample.row_snapshot.phone), method !== 'email');
+      assert.doesNotMatch(serialized, /"action"|"quickReply"|"button"/);
+    }
+  }
+});
 const job = (brand = 'hotel', source = 'contact_submissions', row = {}) => ({ id: 'cd0796ca-7c11-443c-9ce0-b853bf4bde9e', lease: 'lease', brand, source_table: source, request_id: '12345678-9abc', row_snapshot: { name: 'Example Guest', email: 'guest@example.test', phone: '+66 800000000', message: 'Please contact me.', created_at: '2026-10-29T03:00:00Z', ...row } });
 function walk(value, check) { if (value && typeof value === 'object') { check(value); Object.values(value).forEach((child) => walk(child, check)); } }
 test('phone flags resolve international and shared codes without guessing local numbers', async () => {

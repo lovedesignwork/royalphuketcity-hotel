@@ -285,6 +285,10 @@ export async function handleEvent(e: Event) {
             phone: contact.channel !== "email" ? contact.value : "",
             follow_up: true,
             handled: false,
+            website_brand: venue.brand,
+            follow_up_method: contact.channel,
+            follow_up_request: reply.topic,
+            line_enabled: process.env.VERCEL_ENV === "production",
           }
         : {}),
     })

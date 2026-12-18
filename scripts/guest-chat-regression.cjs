@@ -310,7 +310,7 @@ test("staff test chat requires hotel membership and only calls the published ans
   assert.equal((await result.json()).text, "Test reply");
   assert.equal(answered, 1);
 });
-test("closing a chat queues one real summary, while previews and empty sessions send nothing", async () => {
+test("only actionable production Lisa requests queue LINE, once per guest turn across all brands", async () => {
   const pg = await PGlite.create();
   try {
     await pg.exec(
@@ -320,6 +320,7 @@ test("closing a chat queues one real summary, while previews and empty sessions 
       .readdirSync("supabase/migrations")
       .find((f) => f.endsWith("_royal_guest_chat.sql"));
     await pg.exec(fs.readFileSync("supabase/migrations/" + migration, "utf8"));
+    await pg.exec(fs.readFileSync("supabase/migrations/20261218022100_lisa_follow_up_alerts.sql", "utf8"));
     for (const [enabled, messages] of [
       [true, [{ role: "guest", text: "Breakfast?" }]],
       [false, [{ role: "guest", text: "Preview" }]],
@@ -333,11 +334,32 @@ test("closing a chat queues one real summary, while previews and empty sessions 
     await pg.exec(
       "update public.rpc_guest_chats set ended_at=now();update public.rpc_guest_chats set ended_at=now();",
     );
-    const { rows } = await pg.query("select * from public.brand_line_outbox");
-    assert.equal(rows.length, 1);
-    assert.equal(rows[0].row_snapshot.message, "Asked about rooftop breakfast");
-    assert.equal(rows[0].row_snapshot.phone, "+66810000000");
-    assert.equal(rows[0].brand, "hotel");
+    const queued = async () => (await pg.query("select * from public.brand_line_outbox")).rows;
+    assert.equal((await queued()).length, 0);
+    for (const [brand, method] of Object.entries({hotel:"WhatsApp",twist:"email",yanlong:"phone",spa:"email"})) {
+      await pg.query(`insert into public.rpc_guest_chats(session_hash,name,email,phone,messages,website_brand,follow_up_method,follow_up_request)
+        values ($1,'Venue · Website guest','guest@example.test','+66810000000','[{"role":"guest","turn":"cw-10"}]',$1,$2,'Check availability for two at 19:00')`, [brand, method]);
+    }
+    await pg.exec("update public.rpc_guest_chats set follow_up=true where ended_at is null");
+    assert.equal((await queued()).length, 0);
+    await pg.exec(`update public.rpc_guest_chats set line_enabled=true,follow_up=false;
+      update public.rpc_guest_chats set follow_up=true;
+      update public.rpc_guest_chats set follow_up=true;
+      update public.rpc_guest_chats set messages='[{"role":"guest","turn":"cw-11"}]',follow_up=true;`);
+    const rows = await queued();
+    assert.deepEqual(rows.map(r=>r.brand).sort(), ["hotel","spa","twist","yanlong"]);
+    for (const {row_snapshot: r} of rows) {
+      assert.equal(r.message, "Check availability for two at 19:00");
+      assert.equal(r.name, undefined);
+      assert.equal(r.phone, r.follow_up_method === "email" ? undefined : "+66810000000");
+      assert.equal(r.email, r.follow_up_method === "email" ? "guest@example.test" : undefined);
+    }
+    await pg.exec(`update public.rpc_guest_chats set follow_up=true,phone='0541234567' where website_brand='hotel';
+      update public.rpc_guest_chats set follow_up=true,email='' where website_brand='spa';`);
+    assert.equal((await queued()).length, 4);
+    await pg.exec(`update public.rpc_guest_chats set follow_up=true,phone='+66810000001' where website_brand='hotel';
+      update public.rpc_guest_chats set ended_at=now();`);
+    assert.equal((await queued()).length, 5);
     assert.equal(
       (
         await pg.query(
