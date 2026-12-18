@@ -1,13 +1,25 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { greeting } from "@/lib/guest-chat/types";
+import {
+  brandOptions,
+  brands,
+  isBrand,
+  type Brand,
+} from "@/lib/guest-chat/brands";
+import { StyledSelect } from "@/components/ui/StyledSelect";
 import styles from "../page.module.css";
 
 type Turn = { question: string; text: string; source: string; offer: boolean };
 
 export default function TestLisaPage() {
+  const [brand, setBrand] = useState<Brand>("hotel");
+  useEffect(() => {
+    const b = new URLSearchParams(window.location.search).get("brand");
+    if (isBrand(b)) setBrand(b);
+  }, []);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState("");
@@ -31,7 +43,12 @@ export default function TestLisaPage() {
         credentials: "same-origin",
         cache: "no-store",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "test", question: message, history }),
+        body: JSON.stringify({
+          action: "test",
+          brand,
+          question: message,
+          history,
+        }),
       });
       if (res.status === 401 || res.status === 403)
         throw Error(
@@ -65,12 +82,36 @@ export default function TestLisaPage() {
   return (
     <section className={styles.page}>
       <h1>Test Lisa</h1>
+      <div className={styles.testBrand}>
+        <StyledSelect
+          label="Brand"
+          value={brand}
+          options={brandOptions}
+          disabled={!!pending}
+          onChange={(value) => {
+            if (!isBrand(value) || value === brand || lock.current) return;
+            setBrand(value);
+            setTurns([]);
+            setQuestion("");
+            setError("");
+            window.history.replaceState(
+              window.history.state,
+              "",
+              "?brand=" + value,
+            );
+          }}
+        />
+      </div>
       <p>
-        Ask as a guest. Each reply uses the latest published guest information.
-        Test conversations stay in this tab and send no staff notifications.
+        Testing {brands[brand]} with its live guest information. Switching
+        brands starts a new test. No staff notifications are sent.
       </p>
       <div className={styles.bar}>
-        <Link href="/admin/guest-chat#knowledge" target="_blank" rel="noopener">
+        <Link
+          href={"/admin/guest-chat?brand=" + brand + "#knowledge"}
+          target="_blank"
+          rel="noopener"
+        >
           Edit guest information (opens a new tab)
         </Link>
         {turns.length > 0 && (

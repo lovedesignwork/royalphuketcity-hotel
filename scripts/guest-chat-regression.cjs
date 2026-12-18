@@ -260,13 +260,17 @@ test("staff test chat requires hotel membership and only calls the published ans
         },
       }),
     },
-    "@/lib/guest-chat/types": {},
+    "@/lib/guest-chat/brands": { isBrand: (b) => b === "hotel" },
+    "@/lib/guest-chat/contact": {
+      prepareConversation: (history, question) => ({ history, question }),
+    },
     "@/lib/guest-chat/published-answer": {
-      publishedAnswer: async (_db, question, history, contact) => {
+      venueForBrand: (b) => b,
+      brandAnswer: async (_db, brand, { question, history }) => {
         answered++;
+        assert.equal(brand, "hotel");
         assert.equal(question, "What about the gym?");
         assert.equal(history[0].text, "I'm visiting tomorrow.");
-        assert.deepEqual(contact, { hasWhatsApp: false, requested: false });
         return { text: "Test reply", source: "", offer: false };
       },
     },
@@ -287,6 +291,7 @@ test("staff test chat requires hotel membership and only calls the published ans
     route.POST({
       json: async () => ({
         action: "test",
+        brand: "hotel",
         question: "What about the gym?",
         history,
       }),

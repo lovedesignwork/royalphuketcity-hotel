@@ -1,14 +1,17 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { StyledSelect } from "@/components/ui/StyledSelect";
+import { type Fact, type ChatMessage } from "@/lib/guest-chat/types";
 import {
-  categories,
-  type Fact,
-  type ChatMessage,
-} from "@/lib/guest-chat/types";
+  brandOptions,
+  brandCategories,
+  brands,
+  isBrand,
+  type Brand,
+} from "@/lib/guest-chat/brands";
 import styles from "./page.module.css";
-type Entry = Fact & { updated_at: string };
+type Entry = Fact & { updated_at: string; brand: Brand };
 type Thread = {
   id: string;
   name: string;
@@ -22,6 +25,7 @@ type Thread = {
   messages?: ChatMessage[];
 };
 const fresh = {
+  brand: "hotel",
   id: "",
   category: "",
   title: "",
@@ -32,7 +36,7 @@ const fresh = {
   staff_edited: false,
   updated_at: "",
 } satisfies Entry;
-const options = categories.map((value) => ({ value, label: value }));
+
 const time = (v: string) =>
   new Date(v).toLocaleString("en-GB", { timeZone: "Asia/Bangkok" });
 async function request(path: string, body?: unknown) {
@@ -51,6 +55,9 @@ async function request(path: string, body?: unknown) {
   return data;
 }
 export default function GuestChatAdmin() {
+  const [brand, setBrand] = useState<Brand>("hotel");
+  const latest = useRef(0);
+  const [loading, setLoading] = useState(true);
   const [tab, T] = useState("Conversations"),
     [entries, E] = useState<Entry[]>([]),
     [threads, H] = useState<Thread[]>([]),
@@ -62,21 +69,46 @@ export default function GuestChatAdmin() {
     [total, N] = useState(0),
     [busy, B] = useState(false);
   useEffect(() => {
+    const value = new URLSearchParams(window.location.search).get("brand");
+    if (isBrand(value)) setBrand(value);
     if (window.location.hash === "#knowledge") T("Guest information");
   }, []);
+  const current = edit?.brand ?? brand;
+  const categories = brandCategories[current];
+  const options = categories.map((value) => ({ value, label: value }));
+  function chooseBrand(value: string) {
+    if (!isBrand(value) || value === brand) return;
+    latest.current++;
+    setBrand(value);
+    Q("");
+    E([]);
+    A("");
+    setLoading(true);
+    window.history.replaceState(
+      window.history.state,
+      "",
+      "?brand=" + value + "#knowledge",
+    );
+  }
   const load = useCallback(async () => {
+    const id = ++latest.current;
     try {
       const data = await request(
-        tab === "Conversations" ? "?page=" + page : "?section=knowledge",
+        tab === "Conversations"
+          ? "?page=" + page
+          : "?section=knowledge&brand=" + brand,
       );
+      if (id !== latest.current) return;
       if (tab === "Conversations") {
         H(data.items);
         N(data.total);
       } else E(data.items);
     } catch (e) {
-      A(String(e));
+      if (id === latest.current) A(String(e));
+    } finally {
+      if (id === latest.current && tab !== "Conversations") setLoading(false);
     }
-  }, [tab, page]);
+  }, [tab, page, brand]);
   useEffect(() => {
     void load();
   }, [load]);
@@ -113,9 +145,15 @@ export default function GuestChatAdmin() {
         {["Conversations", "Guest information"].map((v) => (
           <button
             key={v}
+            disabled={busy}
             aria-pressed={tab === v}
             onClick={() => {
               T(v);
+              window.history.replaceState(
+                window.history.state,
+                "",
+                "?brand=" + brand + (v === "Conversations" ? "" : "#knowledge"),
+              );
               F(null);
               S(null);
               A("");
@@ -124,7 +162,7 @@ export default function GuestChatAdmin() {
             {v}
           </button>
         ))}
-        <Link href="/admin/guest-chat/test">Test Lisa</Link>
+        <Link href={"/admin/guest-chat/test?brand=" + current}>Test Lisa</Link>
       </div>
       {error && <p role="alert">{error}</p>}
       {tab === "Conversations" ? (
@@ -133,7 +171,8 @@ export default function GuestChatAdmin() {
             <button onClick={() => S(null)}>Back to conversations</button>
             <h2>{selected.name}</h2>
             <p>
-              {[selected.email, selected.phone].filter(Boolean).join(" · ") || "No contact details shared"}
+              {[selected.email, selected.phone].filter(Boolean).join(" · ") ||
+                "No contact details shared"}
             </p>
             <p>{selected.summary}</p>
             {selected.follow_up && !selected.handled && (
@@ -200,12 +239,26 @@ export default function GuestChatAdmin() {
           <h2>
             {edit.id ? "Edit guest information" : "Add guest information"}
           </h2>
-          <StyledSelect
-            label="Category"
-            value={edit.category}
-            options={options}
-            onChange={(category) => F({ ...edit, category })}
-          />
+          <div className={styles.fields}>
+            <StyledSelect
+              label="Brand"
+              value={current}
+              options={brandOptions}
+              disabled={!!edit.id || busy}
+              onChange={(value) => {
+                if (!edit.id && isBrand(value) && value !== current) {
+                  chooseBrand(value);
+                  F({ ...edit, brand: value, category: "", published: false });
+                }
+              }}
+            />
+            <StyledSelect
+              label="Category"
+              value={edit.category}
+              options={options}
+              onChange={(category) => F({ ...edit, category })}
+            />
+          </div>
           <label>
             Title
             <input
@@ -217,7 +270,8 @@ export default function GuestChatAdmin() {
           <label>
             Information for guests
             <textarea
-              rows={12}
+              rows={10}
+              maxLength={current === "hotel" ? 150000 : 6000}
               required
               value={edit.body}
               onChange={(e) => F({ ...edit, body: e.target.value })}
@@ -260,31 +314,70 @@ export default function GuestChatAdmin() {
               checked={edit.published}
               onChange={(e) => F({ ...edit, published: e.target.checked })}
             />{" "}
-            Published for guest answers
+            Published for guest answers at {brands[current]} only
           </label>
           <div className={styles.bar}>
-            <button type="submit" disabled={busy || !edit.category}>
+            <button
+              type="submit"
+              disabled={
+                busy ||
+                !edit.category ||
+                (current !== "hotel" && edit.body.length > 6000)
+              }
+            >
               Save information
             </button>
-            <button type="button" onClick={() => F(null)}>
+            <button type="button" disabled={busy} onClick={() => F(null)}>
               Cancel
             </button>
           </div>
         </form>
       ) : (
         <>
-          <div className={styles.bar}>
-            <input
-              aria-label="Search guest information"
-              placeholder="Search guest information"
-              value={query}
-              onChange={(e) => Q(e.target.value)}
+          <div className={styles.filters}>
+            <StyledSelect
+              label="Brand"
+              value={brand}
+              options={brandOptions}
+              onChange={chooseBrand}
             />
-            <button onClick={() => F({ ...fresh })}>Add information</button>
+            <label>
+              Search guest information
+              <input
+                aria-label="Search guest information"
+                placeholder="Search guest information"
+                value={query}
+                onChange={(e) => Q(e.target.value)}
+              />
+            </label>
+            <button
+              className={styles.add}
+              onClick={() => F({ ...fresh, brand })}
+            >
+              Add information
+            </button>
           </div>
+          <p className={styles.note} role="status">
+            {loading
+              ? "Loading information…"
+              : brand === "hotel"
+                ? "These entries are used by Royal Phuket City Hotel only."
+                : (entries.length ? "" : "No staff entries yet. ") +
+                  brands[brand] +
+                  " also uses its website " +
+                  (brand === "spa" ? "treatment list." : "menu.")}
+          </p>
+          {!loading &&
+            query &&
+            !entries.some((x) =>
+              (x.title + " " + x.body)
+                .toLowerCase()
+                .includes(query.toLowerCase()),
+            ) && <p>No matching information for {brands[brand]}.</p>}
           {categories.map((c) => {
             const rows = entries.filter(
               (x) =>
+                x.brand === brand &&
                 x.category === c &&
                 (x.title + " " + x.body)
                   .toLowerCase()

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient, createServiceRoleClient } from "@/lib/supabase/server";
-import { categories } from "@/lib/guest-chat/types";
+import { brandCategories, isBrand } from "@/lib/guest-chat/brands";
+import { prepareConversation } from "@/lib/guest-chat/contact";
 import type { ChatMessage } from "@/lib/guest-chat/types";
-import { publishedAnswer } from "@/lib/guest-chat/published-answer";
+import { brandAnswer, venueForBrand } from "@/lib/guest-chat/published-answer";
 import { createHash } from "node:crypto";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -29,14 +30,16 @@ export async function GET(req: NextRequest) {
   const db = createServiceRoleClient(),
     p = req.nextUrl.searchParams;
   if (p.get("section") === "knowledge") {
-    const result = await db
-      .from("rpc_guest_information")
-      .select("*")
-      .order("category")
-      .order("title");
+    const brand = p.get("brand");
+    if (!isBrand(brand)) return json({ error: "Select a brand." }, 422);
+    const query =
+      brand === "hotel"
+        ? db.from("rpc_guest_information").select("*")
+        : db.from("rpc_venue_information").select("*").eq("brand", brand);
+    const result = await query.order("category").order("title");
     return result.error
       ? json({ error: "Could not load guest information." }, 503)
-      : json({ items: result.data });
+      : json({ items: result.data.map((item) => ({ ...item, brand })) });
   }
   if (p.has("id")) {
     const result = await db
@@ -67,7 +70,10 @@ export async function POST(req: NextRequest) {
   if (!staffId) return json({ error: "Staff access required." }, 403);
   const db = createServiceRoleClient();
   const b = await req.json();
-  if (b.action === "test") {
+  const brand = b.brand;
+  if (b.action !== "handled" && !isBrand(brand))
+    return json({ error: "Select a brand." }, 422);
+  if (b.action === "test" && isBrand(brand)) {
     const question = typeof b.question === "string" ? b.question.trim() : "";
     if (
       !question ||
@@ -110,13 +116,14 @@ export async function POST(req: NextRequest) {
       turn: "",
     }));
     try {
-      const reply = await publishedAnswer(db, question, history, {
-        hasWhatsApp: false,
-        requested: false,
-      });
+      const reply = await brandAnswer(
+        db,
+        venueForBrand(brand),
+        prepareConversation(history, question),
+      );
       return json({
         text: reply.text,
-        source: reply.source,
+        source: "source" in reply ? reply.source : "",
         offer: reply.offer,
       });
     } catch {
@@ -139,13 +146,14 @@ export async function POST(req: NextRequest) {
       : json({ ok: true });
   }
   if (
+    !isBrand(brand) ||
     typeof b.title !== "string" ||
     !b.title.trim() ||
     b.title.length > 500 ||
-    !categories.includes(b.category) ||
+    !brandCategories[brand].includes(b.category) ||
     typeof b.body !== "string" ||
     !b.body.trim() ||
-    b.body.length > 150000 ||
+    b.body.length > (brand === "hotel" ? 150000 : 6000) ||
     typeof b.published !== "boolean"
   )
     return json(
@@ -157,18 +165,18 @@ export async function POST(req: NextRequest) {
     category: b.category,
     body: b.body.trim(),
     published: b.published,
-    staff_edited: true,
+    ...(brand === "hotel" ? { staff_edited: true } : { brand }),
     updated_at: new Date().toISOString(),
     expires_at: b.expires_at || null,
   };
-  const table = db.from("rpc_guest_information");
-  const { data, error } = await (
-    b.id
-      ? table.update(record).eq("id", b.id).eq("updated_at", b.updated_at)
-      : table.insert(record)
-  )
-    .select("id")
-    .maybeSingle();
+  const table = db.from(
+    brand === "hotel" ? "rpc_guest_information" : "rpc_venue_information",
+  );
+  const change = b.id
+    ? table.update(record).eq("id", b.id).eq("updated_at", b.updated_at)
+    : table.insert(record);
+  if (b.id && brand !== "hotel") change.eq("brand", brand);
+  const { data, error } = await change.select("id").maybeSingle();
   return error || !data
     ? json({ error: "Could not save. Reload to check for a newer edit." }, 409)
     : json({ ok: true });

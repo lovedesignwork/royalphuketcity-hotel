@@ -89,6 +89,57 @@
   padding-block: 14px;
   margin-bottom: 18px;
 }
-.testLog article + article { border-top: 1px solid #dce4df; }
-.testLog small { display: block; }
-.bar a { align-self: center; }
+.testLog article + article {
+  border-top: 1px solid #dce4df;
+}
+.testLog small {
+  display: block;
+}
+.bar a {
+  align-self: center;
+}
+
+.fields,
+.filters {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+}
+.filters {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) auto;
+  margin-top: 1.5rem;
+}
+.fields > *,
+.filters > *,
+.testBrand > * {
+  min-width: 0;
+}
+.testBrand {
+  max-width: 24rem;
+  margin: 1rem 0;
+}
+.note {
+  margin: 0.75rem 0 1.25rem;
+  color: #496258;
+  font-size: 0.9rem;
+}
+.page button.add {
+  background: #173c3b;
+  color: white;
+  border-color: #173c3b;
+}
+.page button.add:hover {
+  background: #26534d;
+}
+.page :is(button, input, textarea, summary):focus-visible {
+  outline: 2px solid #8b7355;
+  outline-offset: 2px;
+}
+@media (max-width: 860px) {
+  .filters,
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+}

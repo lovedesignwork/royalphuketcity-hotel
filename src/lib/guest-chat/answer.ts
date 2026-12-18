@@ -44,7 +44,7 @@ function tokens(value: string) {
     ),
   );
 }
-function candidates(question: string, facts: GuestFact[]) {
+export function candidates(question: string, facts: GuestFact[]) {
   const query = tokens(question);
   if (query.has("wedding") && (query.has("ballroom") || query.has("capacity")))
     query.add("banquet");

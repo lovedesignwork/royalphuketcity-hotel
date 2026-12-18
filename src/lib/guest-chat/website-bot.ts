@@ -1,8 +1,8 @@
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { inboxes, venueAnswer } from "./venues";
-import { publishedAnswer } from "./published-answer";
+import { inboxes } from "./venues";
+import { brandAnswer } from "./published-answer";
 import { prepareConversation } from "./contact";
 import type { ChatMessage } from "./types";
 
@@ -238,14 +238,7 @@ export async function handleEvent(e: Event) {
   if (history.at(-1)?.turn !== turn || (await humanActive())) return;
   const prepared = prepareConversation(history.slice(0, -1), question);
   const requested = row.follow_up && !row.handled;
-  const reply =
-    "site" in venue
-      ? await venueAnswer(venue, prepared, requested)
-      : await publishedAnswer(db, prepared.question, prepared.history, {
-          hasWhatsApp: !!row.phone,
-          requested,
-          contacts: prepared.contacts.map((c) => c.channel),
-        });
+  const reply = await brandAnswer(db, venue, prepared, requested, !!row.phone);
   const contact =
     "contactIndex" in reply && typeof reply.contactIndex === "number"
       ? prepared.contacts[reply.contactIndex]

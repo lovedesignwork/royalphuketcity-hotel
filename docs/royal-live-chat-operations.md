@@ -8,9 +8,15 @@ The four sites use the official Chatwoot website SDK. The Lisa bot receives sign
 - Staff dashboard at /admin/guest-chat. The existing hotel administrator session is required.
 - Staff should monitor the conversations list for follow-up requests. Reply outside chat using the guest’s preferred method. The guest dashboard cannot send chat replies. A public staff reply in Chatwoot pauses Lisa on that conversation.
 
+## Managing guest information
+
+Open **Live chat → Guest information** and select the brand before adding or editing an entry. The hotel retains its imported pages, including descriptions of hotel dining and spa services. Each other brand uses its website catalogue and its own published staff entries. An empty list means there are no staff entries for the brand yet. It can still answer from its catalogue. Updates to a venue do not update hotel pages or other venues.
+
+Select a category, enter the guest-facing information and choose availability. Check **Published for guest answers** and save to make the entry available to Lisa. Leave it unchecked for a draft. Existing entries stay with their original brand. When adding an entry, changing the brand resets its category and publication checkbox. Use **Test Lisa** to test the selected brand. Switching brands starts a fresh conversation.
+
 ## Installation and data
 
-Apply the royal_guest_chat migration to the hotel’s linked Supabase project. The migration adds restricted tables, a request budget, an idle-session schedule and a completion trigger. The production LINE path depends on the existing brand_line_outbox and deployed delivery worker.
+Apply the royal_guest_chat and venue_guest_information migrations to the hotel’s linked Supabase project. The migration adds restricted tables, a request budget, an idle-session schedule and a completion trigger. The production LINE path depends on the existing brand_line_outbox and deployed delivery worker.
 
 Use the existing Supabase environment settings and a server-only OPENAI_API_KEY. OPENAI_CHAT_MODEL defaults to gpt-5.4 for writing replies. A separate gpt-5.4-mini call checks each draft before display. Both calls are billed for accepted generated replies. RPC_CHAT_HOURLY_LIMIT defaults to 300 model-eligible turns across the hotel. Individual sessions and network origins have separate burst limits. The bot needs its two server credentials, the hotel OpenAI key and service access to each site’s own menu endpoint. The former custom chat API is disabled when the Chatwoot bot credential exists.
 
