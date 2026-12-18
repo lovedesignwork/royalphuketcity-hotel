@@ -252,14 +252,14 @@ export default function HotelChat() {
                       alt=""
                     />
                     <div>
-                      <b>Lisa</b>
+                      <b>Siriya (New)</b>
                       <small>
                         {th ? "ผู้ช่วย AI ของโรงแรม" : "Hotel AI assistant"}
                       </small>
                     </div>
                   </div>
                   <p className={s.bubble}>
-                    {th ? "สวัสดีค่ะ ลิซ่าค่ะ มีอะไรให้ช่วยไหมคะ" : greeting}
+                    {th ? "สวัสดีค่ะ Siriya (New) ค่ะ มีอะไรให้ช่วยไหมคะ" : greeting}
                   </p>
                   {activeChat?.messages.map((m, i) => (
                     <div
@@ -267,7 +267,7 @@ export default function HotelChat() {
                       className={m.role === "guest" ? s.mine : s.bubble}
                     >
                       <span className="sr-only">
-                        {m.role === "guest" ? "You" : "Lisa"}:{" "}
+                        {m.role === "guest" ? "You" : "Siriya (New)"}:{" "}
                       </span>
                       {m.text}
                     </div>
@@ -275,7 +275,7 @@ export default function HotelChat() {
                   {pending && <p className={s.mine}>{pending}</p>}
                   {busy === "message" && (
                     <div role="status" className={s.typing}>
-                      {th ? "ลิซ่ากำลังพิมพ์" : "Lisa is writing"} <i />
+                      {th ? "Siriya (New) กำลังพิมพ์" : "Siriya (New) is writing"} <i />
                       <i />
                       <i />
                     </div>

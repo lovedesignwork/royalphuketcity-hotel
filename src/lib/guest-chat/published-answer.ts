@@ -23,7 +23,9 @@ export async function publishedAnswer(
 }
 
 export function venueForBrand(brand: Brand) {
-  const venue = Object.values(inboxes).find((v) => v.brand === brand);
+  const venue = Object.values(inboxes).find(
+    (v) => v.brand === brand && !("channel" in v),
+  );
   if (!venue) throw Error("Unknown brand");
   return venue;
 }

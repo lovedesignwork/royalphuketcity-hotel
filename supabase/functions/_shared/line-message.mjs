@@ -141,18 +141,18 @@ function lisaChatSummary(job, assetBase) {
   if (!enquiry || !response || !status || !conversation_id) throw new Error('line-summary-unavailable');
   const accent = brand.headerText || brand.color;
   const body = box([
-    box([label(`Website chat · Chatwoot #${conversation_id}`),
+    box([label(`${job.row_snapshot.chat_channel || 'Website chat'} · Chatwoot #${conversation_id}`),
       text(brand.name, { size: 'lg', weight: 'bold', color: accent })], { spacing: 'sm' }),
     box([label('Guest enquiry'), text(enquiry)], { spacing: 'sm' }),
-    box([label('Lisa’s reply'), text(response)], { spacing: 'sm' }),
+    box([label('Assistant reply'), text(response)], { spacing: 'sm' }),
     box([text(status, { weight: 'bold', color: accent })],
       { paddingAll: '14px', backgroundColor: brand.tint, cornerRadius: '6px' }),
     text([reference, received && received + ' Phuket'].filter(Boolean).join(' · '), { size: 'xxs', color: '#667085' }),
   ], { spacing: 'lg', paddingAll: '22px' });
   return {
     type: 'flex', sender: messageSender(job.brand, assetBase),
-    altText: `${brand.name} · Lisa AI chat #${conversation_id} · ${status} · ${enquiry}`.slice(0, 380),
-    contents: { type: 'bubble', size: 'giga', header: messageHeader(job.brand, assetBase, 'CHAT SUMMARY', 'Lisa AI'), body },
+    altText: `${brand.name} · Siriya (New) AI chat #${conversation_id} · ${status} · ${enquiry}`.slice(0, 380),
+    contents: { type: 'bubble', size: 'giga', header: messageHeader(job.brand, assetBase, 'CHAT SUMMARY', 'Siriya (New) AI'), body },
   };
 }
 
@@ -163,7 +163,7 @@ function lisaFollowUp(job, assetBase) {
   const contact = method === 'email' ? d.email : d.phone;
   if (!reply || !contact || !job.row_snapshot.message) throw new Error('invalid-follow-up');
   const body = box([
-    box([label('Website chat · Awaiting reply'), text(job.row_snapshot.subject || 'Guest follow-up', { size: 'lg', weight: 'bold' })], { spacing: 'sm' }),
+    box([label((job.row_snapshot.chat_channel || 'Website chat') + ' · Awaiting reply'), text(job.row_snapshot.subject || 'Guest follow-up', { size: 'lg', weight: 'bold' })], { spacing: 'sm' }),
     box([label('Guest request'), text(d.message)], { spacing: 'sm' }),
     ...detailRows(d.details.filter(([key]) => ['Date', 'Guests'].includes(key))),
     box([
@@ -175,8 +175,8 @@ function lisaFollowUp(job, assetBase) {
   ], { spacing: 'lg', paddingAll: '22px' });
   return {
     type: 'flex', sender: messageSender(job.brand, assetBase),
-    altText: `${d.brand.name} · Lisa AI follow-up · ${reply} · ${d.reference}`,
-    contents: { type: 'bubble', size: 'giga', header: messageHeader(job.brand, assetBase, 'AUTOMATED ALERT', 'Handled by Lisa AI'), body },
+    altText: `${d.brand.name} · Siriya (New) AI follow-up · ${reply} · ${d.reference}`,
+    contents: { type: 'bubble', size: 'giga', header: messageHeader(job.brand, assetBase, 'AUTOMATED ALERT', 'Handled by Siriya (New) AI'), body },
   };
 }
 

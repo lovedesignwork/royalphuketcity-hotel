@@ -45,7 +45,7 @@ export async function GET(req: NextRequest) {
     const result = await db
       .from("rpc_guest_chats")
       .select(
-        "id,name,email,phone,created_at,ended_at,summary,follow_up,handled,messages",
+        "id,name,email,phone,created_at,ended_at,summary,follow_up,handled,messages,chat_channel,chatwoot_conversation_id",
       )
       .eq("id", p.get("id"))
       .maybeSingle();
@@ -56,9 +56,12 @@ export async function GET(req: NextRequest) {
   const page = Math.max(0, Math.floor(Number(p.get("page")) || 0));
   const result = await db
     .from("rpc_guest_chats")
-    .select("id,name,created_at,ended_at,summary,follow_up,handled", {
-      count: "exact",
-    })
+    .select(
+      "id,name,created_at,ended_at,summary,follow_up,handled,chat_channel,chatwoot_conversation_id",
+      {
+        count: "exact",
+      },
+    )
     .order("created_at", { ascending: false })
     .range(page * 30, page * 30 + 29);
   return result.error
@@ -128,7 +131,10 @@ export async function POST(req: NextRequest) {
       });
     } catch {
       return json(
-        { error: "Lisa could not load guest information. Please try again." },
+        {
+          error:
+            "Siriya (New) could not load guest information. Please try again.",
+        },
         503,
       );
     }

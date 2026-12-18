@@ -3,7 +3,42 @@ const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 const fs = require("node:fs");
 const ts = require("typescript");
-const ids = [167128, 167360, 167361, 167362];
+const ids = [
+  167128, 167360, 167361, 167362, 167171, 167166, 167259, 167227, 167228,
+  167167, 167275, 167170, 167221, 167169,
+];
+const registry = {};
+new Function(
+  "exports",
+  "require",
+  ts.transpileModule(fs.readFileSync("src/lib/guest-chat/venues.ts", "utf8"), {
+    compilerOptions: {
+      target: ts.ScriptTarget.ES2022,
+      module: ts.ModuleKind.CommonJS,
+    },
+  }).outputText,
+)(registry, () => ({}));
+test("verified social inboxes use the matching brand catalogue", () => {
+  for (const [id, brand, channel] of [
+    [167171, "hotel", "Facebook Messenger"],
+    [167228, "hotel", "LINE · Weddings"],
+    [167167, "twist", "Facebook Messenger"],
+    [167275, "twist", "LINE"],
+    [167170, "yanlong", "Facebook Messenger"],
+    [167221, "yanlong", "LINE"],
+    [167169, "spa", "Facebook Messenger"],
+  ]) {
+    const v = registry.inboxes[id];
+    assert.equal(v.brand, brand);
+    assert.equal(v.channel, channel);
+    assert.equal(
+      v.site,
+      Object.values(registry.inboxes).find(
+        (i) => !i.channel && i.brand === brand,
+      ).site,
+    );
+  }
+});
 test("baht signs do not switch an English conversation to Thai or hide a verified price", async () => {
   const source = ts.transpileModule(
     fs.readFileSync("src/lib/guest-chat/venues.ts", "utf8"),
@@ -60,11 +95,7 @@ const code = ts.transpileModule(
 ).outputText;
 const bot = {};
 new Function("exports", "require", code)(bot, (n) =>
-  n === "node:crypto"
-    ? crypto
-    : n === "./venues"
-      ? { inboxes: Object.fromEntries(ids.map((i) => [i, {}])) }
-      : {},
+  n === "node:crypto" ? crypto : n === "./venues" ? registry : {},
 );
 test("only a recent Chatwoot signature over the exact event is valid", () => {
   const body = "{}",
@@ -101,14 +132,28 @@ const base = {
   conversation: pending,
 };
 test("only signed-inbox resolution events can end a Lisa session", () => {
-  const event = {event:"conversation_status_changed",account_id:203140,inbox_id:167128,id:88,status:"resolved"};
+  const event = {
+    event: "conversation_status_changed",
+    account_id: 203140,
+    inbox_id: 167128,
+    id: 88,
+    status: "resolved",
+  };
   assert.equal(bot.classify(event), "resolved");
-  assert.equal(bot.classify({...event,event:"conversation_resolved"}), "resolved");
-  for (const change of [{status:"open"},{account_id:123},{inbox_id:111},{id:null}]) {
-    assert.equal(bot.classify({...event,...change}), null);
+  assert.equal(
+    bot.classify({ ...event, event: "conversation_resolved" }),
+    "resolved",
+  );
+  for (const change of [
+    { status: "open" },
+    { account_id: 123 },
+    { inbox_id: 111 },
+    { id: null },
+  ]) {
+    assert.equal(bot.classify({ ...event, ...change }), null);
   }
 });
-test("only the four website inboxes can trigger guest replies", () => {
+test("only verified Chatwoot inboxes can trigger guest replies", () => {
   for (const id of ids)
     assert.equal(
       bot.classify({
@@ -120,7 +165,8 @@ test("only the four website inboxes can trigger guest replies", () => {
     );
   for (const change of [
     { account: { id: 1 } },
-    { inbox: { id: 167171 }, conversation: { ...pending, inbox_id: 167171 } },
+    { inbox: { id: 167176 }, conversation: { ...pending, inbox_id: 167176 } },
+    { inbox: { id: 167292 }, conversation: { ...pending, inbox_id: 167292 } },
     { private: true },
     { message_type: "outgoing", sender: { type: "agent_bot" } },
     { conversation: { ...pending, status: "open" } },

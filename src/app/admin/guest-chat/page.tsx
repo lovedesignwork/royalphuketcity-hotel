@@ -19,6 +19,8 @@ type Thread = {
   ended_at: string | null;
   summary: string;
   follow_up: boolean;
+  chat_channel?: string;
+  chatwoot_conversation_id?: number;
   handled: boolean;
   email?: string;
   phone?: string;
@@ -162,7 +164,9 @@ export default function GuestChatAdmin() {
             {v}
           </button>
         ))}
-        <Link href={"/admin/guest-chat/test?brand=" + current}>Test Lisa</Link>
+        <Link href={"/admin/guest-chat/test?brand=" + current}>
+          Test Siriya (New)
+        </Link>
       </div>
       {error && <p role="alert">{error}</p>}
       {tab === "Conversations" ? (
@@ -170,6 +174,12 @@ export default function GuestChatAdmin() {
           <article>
             <button onClick={() => S(null)}>Back to conversations</button>
             <h2>{selected.name}</h2>
+            {selected.chat_channel && (
+              <p>
+                {selected.chat_channel} · Chatwoot #
+                {selected.chatwoot_conversation_id}
+              </p>
+            )}
             <p>
               {[selected.email, selected.phone].filter(Boolean).join(" · ") ||
                 "No contact details shared"}
@@ -186,7 +196,7 @@ export default function GuestChatAdmin() {
             <h3>Transcript</h3>
             {selected.messages?.map((m, i) => (
               <p key={i}>
-                <b>{m.role === "guest" ? selected.name : "Lisa"}</b>
+                <b>{m.role === "guest" ? selected.name : "Siriya (New)"}</b>
                 <br />
                 {m.text}
               </p>
@@ -204,6 +214,7 @@ export default function GuestChatAdmin() {
               >
                 <b>{t.name}</b>
                 <small>
+                  {t.chat_channel && t.chat_channel + " · "}
                   {time(t.created_at)} ·{" "}
                   {t.follow_up
                     ? t.handled

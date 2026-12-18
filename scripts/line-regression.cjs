@@ -4,7 +4,7 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const load = (file) => import(pathToFileURL(path.resolve(__dirname, '../supabase/functions/_shared', file)));
 const base = 'https://hotel.example/assets';
-test('Lisa verifies the pinned DirectLine group and includes only the chosen reply channel', async () => {
+test('Siriya (New) verifies the pinned DirectLine group and includes only the chosen reply channel', async () => {
   const { lisaDestination } = await load('line-delivery.mjs');
   const { inquiryLineMessage } = await load('line-message.mjs');
   const recipient = 'C' + 'a'.repeat(32);
@@ -24,7 +24,7 @@ test('Lisa verifies the pinned DirectLine group and includes only the chosen rep
       const sample = job(brand, 'rpc_guest_chats', { follow_up_method: method });
       const flex = inquiryLineMessage(sample, base);
       const serialized = JSON.stringify(flex);
-      assert.match(serialized, /Handled by Lisa AI/);
+      assert.match(serialized, /Handled by Siriya \(New\) AI/);
       assert.ok(serialized.includes(sample.row_snapshot.message));
       assert.equal(serialized.includes(sample.row_snapshot.email), method === 'email');
       assert.equal(serialized.includes(sample.row_snapshot.phone), method !== 'email');

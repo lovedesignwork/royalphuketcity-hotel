@@ -2,17 +2,17 @@
 
 ## Entry points
 
-The four sites use the official Chatwoot website SDK. The Lisa bot receives signed Chatwoot events and calls the OpenAI Responses API from the hotel server. Set NEXT_PUBLIC_GUEST_CHAT_ENABLED=true for production and redeploy. Set it to false and redeploy to turn off the launcher and API. Local development enables the widget by default.
+The four sites use the official Chatwoot website SDK. The Siriya (New) bot receives signed Chatwoot events and calls the OpenAI Responses API from the hotel server. Set NEXT_PUBLIC_GUEST_CHAT_ENABLED=true for production and redeploy. Set it to false and redeploy to turn off the launcher and API. Local development enables the widget by default.
 
 - Guests open **Chat with us** at the bottom right of the hotel website or guest app. There is no registration form. The first message starts a conversation.
 - Staff dashboard at /admin/guest-chat. The existing hotel administrator session is required.
-- Staff should monitor the conversations list for follow-up requests. Reply outside chat using the guest’s preferred method. The guest dashboard cannot send chat replies. A public staff reply in Chatwoot pauses Lisa on that conversation.
+- Staff should monitor the conversations list for follow-up requests. Reply outside chat using the guest’s preferred method. The guest dashboard cannot send chat replies. A public staff reply in Chatwoot pauses Siriya (New) on that conversation.
 
 ## Managing guest information
 
 Open **Live chat → Guest information** and select the brand before adding or editing an entry. The hotel retains its imported pages, including descriptions of hotel dining and spa services. Each other brand uses its website catalogue and its own published staff entries. An empty list means there are no staff entries for the brand yet. It can still answer from its catalogue. Updates to a venue do not update hotel pages or other venues.
 
-Select a category, enter the guest-facing information and choose availability. Check **Published for guest answers** and save to make the entry available to Lisa. Leave it unchecked for a draft. Existing entries stay with their original brand. When adding an entry, changing the brand resets its category and publication checkbox. Use **Test Lisa** to test the selected brand. Switching brands starts a fresh conversation.
+Select a category, enter the guest-facing information and choose availability. Check **Published for guest answers** and save to make the entry available to Siriya (New). Leave it unchecked for a draft. Existing entries stay with their original brand. When adding an entry, changing the brand resets its category and publication checkbox. Use **Test Siriya (New)** to test the selected brand. Switching brands starts a fresh conversation.
 
 ## Installation and data
 
@@ -29,7 +29,7 @@ node --env-file=.env.local scripts/import-guest-information.mjs --apply
 
 The first command checks the crawl. The second imports current pages, refreshes website-owned entries and preserves staff-edited records. Review and retire removed or outdated pages from the staff dashboard. Guest transcripts are separate from published knowledge and are never automatically promoted to public facts.
 
-## Chatwoot website channels
+## Chatwoot channels
 
 | Site | Website inbox | Knowledge |
 | --- | --- | --- |
@@ -38,17 +38,26 @@ The first command checks the crawl. The second imports current pages, refreshes 
 | Yan Long | 167361 | Published dishes, dim sum service and private rooms |
 | Royal Wellness Spa | 167362 | Treatment durations, base prices, add-ons and hotel discount |
 
-Only website events in Chatwoot account 203140 are allowed. The webhook at /api/chatwoot/lisa verifies the signature and timestamp. Keep LISA_CHATWOOT_BOT and LISA_CHATWOOT_SIGNING in sensitive Vercel production settings. The site identifiers embedded in the official SDK are public. Each non-hotel site serves its own /api/lisa-menu to the hotel server with a separate service key. Menu requests contain no guest information. Keep the deployment sources for all four projects together when planning subsequent releases.
+Siriya (New) uses the same knowledge on the following verified Chatwoot inboxes in account 203140.
 
-Leave channel greeting, automatic contact collection, email continuity and automatic human assignment off. In Chatwoot select Pending and All to see bot conversations. A human can take over by opening or assigning the conversation before responding. Lisa does not transfer chats. Typing activity alone does not reliably indicate staff takeover. The guest dashboard is a secondary record of Lisa’s exchanges and follow-ups. Chatwoot is the authoritative conversation.
+| Brand | Facebook Messenger | LINE |
+| --- | --- | --- |
+| Hotel | 167171, Weddings 167166 | 167259, Sales 167227, Weddings 167228 |
+| TWIST | 167167 | 167275 |
+| Yan Long | 167170 | 167221 |
+| Royal Wellness Spa | 167169 | No connected inbox |
+
+Keep new channels out of the allowlist until their business is verified. The chatwoot_channels migration records the originating channel on summaries and callback alerts. Private tests use the website catalogues. The original webhook path and credential variable names stay stable. The webhook at /api/chatwoot/lisa verifies the signature and timestamp. Keep LISA_CHATWOOT_BOT and LISA_CHATWOOT_SIGNING in sensitive Vercel production settings. The site identifiers embedded in the official SDK are public. Each non-hotel site serves its own /api/lisa-menu to the hotel server with a separate service key. Menu requests contain no guest information. Keep the deployment sources for all four projects together when planning subsequent releases.
+
+Leave channel greeting, automatic contact collection, email continuity and automatic human assignment off. In Chatwoot select Pending and All to see bot conversations. A human can take over by opening or assigning the conversation before responding. Siriya (New) does not transfer chats. Typing activity alone does not reliably indicate staff takeover. The guest dashboard is a secondary record of Siriya (New)’s exchanges and follow-ups. Chatwoot is the authoritative conversation.
 
 ## LINE
 
-Apply the lisa_follow_up_alerts and lisa_chat_summaries migrations and deploy the shared LINE worker before activating the website bot changes. The four production website inboxes queue a callback alert for RPC Notification once Lisa records a specific request and a validated reply contact. The guest keeps chatting with Lisa. Staff reply separately and mark the follow-up handled in Live chat.
+Apply the lisa_follow_up_alerts and lisa_chat_summaries migrations and deploy the shared LINE worker before activating the website bot changes. The connected production inboxes queue a callback alert for RPC Notification once Siriya (New) records a specific request and a validated reply contact. The guest keeps chatting with Siriya (New). Staff reply separately and mark the follow-up handled in Live chat.
 
-Each new Lisa session with a guest message also queues one chat summary at closure. A verified resolved event or a public staff reply closes the session. Otherwise the idle schedule closes it after 30 minutes. Returning after closure starts a new discussion. Empty sessions, past chats, Test Lisa and preview deployments are excluded. A summary is informational and does not create another callback.
+Each new Siriya (New) session with a guest message also queues one chat summary at closure. A verified resolved event or a public staff reply closes the session. Otherwise the idle schedule closes it after 30 minutes. Returning after closure starts a new discussion. Empty sessions, past chats, Test Siriya (New) and preview deployments are excluded. A summary is informational and does not create another callback.
 
-The summary worker uses its current job ID and temporary lease to call the production /api/chatwoot/summary route. That route reads only the matching closed chat and summarizes the guest's questions and Lisa's replies in English. After repeated model failures staff receive a notice to check the conversation in Chatwoot. The queue freezes the Flex payload before sending and retries with the same LINE retry key. For a fictional local preview run node scripts/preview-line.mjs --guest-chat and node scripts/serve-line-preview.cjs 3049, then open http://127.0.0.1:3049/chat.
+The summary worker uses its current job ID and temporary lease to call the production /api/chatwoot/summary route. That route reads only the matching closed chat and summarizes the guest's questions and Siriya (New)'s replies in English. After repeated model failures staff receive a notice to check the conversation in Chatwoot. The queue freezes the Flex payload before sending and retries with the same LINE retry key. For a fictional local preview run node scripts/preview-line.mjs --guest-chat and node scripts/serve-line-preview.cjs 3049, then open http://127.0.0.1:3049/chat.
 
 The worker checks the DirectLine bot and RPC Notification group against LINE_LISA_DESTINATION_SHA256 (SHA-256 of the bot user ID, a colon and the group ID) before each push. Use the authenticated GET /verify-follow-ups on brand-line-notifications to verify without sending. The shared worker polls every minute. Check brand_line_outbox by source_table rpc_guest_chats and request_id beginning with the chat UUID. A provider receipt means LINE accepted the alert. It does not mark the guest request handled. Keep test sends separate and obtain approval for the exact localhost preview first.
 

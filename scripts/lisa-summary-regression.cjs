@@ -121,7 +121,7 @@ test("a claimed discussion becomes one private, non-interactive summary without 
         assert.match(JSON.stringify(input), /เปิดกี่โมง/);
         return {
           enquiry: "Asked about opening hours. guest@example.test",
-          response: "Lisa said 10:00.",
+          response: "Siriya (New) said 10:00.",
         };
       },
     },
@@ -155,7 +155,7 @@ test("a claimed discussion becomes one private, non-interactive summary without 
     });
     assert.match(init.body, /Chatwoot #42/i);
     assert.match(init.body, /Asked about opening hours/);
-    assert.match(init.body, /Lisa said 10:00/);
+    assert.match(init.body, /Siriya \(New\) said 10:00/);
     assert.doesNotMatch(
       init.body,
       /guest@example|1202555|quickReply|"action"|"button"/,

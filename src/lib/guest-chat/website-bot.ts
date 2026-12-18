@@ -164,6 +164,7 @@ export async function handleEvent(e: Event) {
   const c = e.conversation;
   if (!kind || !c) return;
   const venue = inboxes[c.inbox_id as keyof typeof inboxes];
+  const channel = "channel" in venue ? venue.channel : "Website chat";
   const db = createServiceRoleClient();
   const key = "chatwoot:" + account + ":" + c.inbox_id + ":" + c.id;
   const session = hash(key);
@@ -222,12 +223,13 @@ export async function handleEvent(e: Event) {
     const r = await db
       .from("rpc_guest_chats")
       .insert({
-        name: prefix + "Website guest",
+        name: prefix + (channel === "Website chat" ? "Website guest" : "Guest"),
         email: "",
         phone: "",
         session_hash: session,
         line_enabled: process.env.VERCEL_ENV === "production",
         website_brand: venue.brand,
+        chat_channel: channel,
         chatwoot_conversation_id: c.id,
       })
       .select(cols)
@@ -250,6 +252,7 @@ export async function handleEvent(e: Event) {
       .update({
         messages,
         website_brand: venue.brand,
+        chat_channel: channel,
         chatwoot_conversation_id: c.id,
         line_enabled: process.env.VERCEL_ENV === "production",
         revision: row.revision + 1,

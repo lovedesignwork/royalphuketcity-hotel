@@ -14,7 +14,7 @@ import styles from "../page.module.css";
 
 type Turn = { question: string; text: string; source: string; offer: boolean };
 
-export default function TestLisaPage() {
+export default function TestSiriyaPage() {
   const [brand, setBrand] = useState<Brand>("hotel");
   useEffect(() => {
     const b = new URLSearchParams(window.location.search).get("brand");
@@ -71,7 +71,7 @@ export default function TestLisaPage() {
       setError(
         e instanceof Error
           ? e.message
-          : "Could not reach Lisa. Please try again.",
+          : "Could not reach Siriya (New). Please try again.",
       );
     } finally {
       lock.current = false;
@@ -81,7 +81,7 @@ export default function TestLisaPage() {
 
   return (
     <section className={styles.page}>
-      <h1>Test Lisa</h1>
+      <h1>Test Siriya (New)</h1>
       <div className={styles.testBrand}>
         <StyledSelect
           label="Brand"
@@ -135,7 +135,7 @@ export default function TestLisaPage() {
         aria-live="polite"
       >
         <p>
-          <strong>Lisa</strong>
+          <strong>Siriya (New)</strong>
           <br />
           {greeting}
         </p>
@@ -147,7 +147,7 @@ export default function TestLisaPage() {
               {t.question}
             </p>
             <p>
-              <strong>Lisa</strong>
+              <strong>Siriya (New)</strong>
               <br />
               {t.text}
             </p>
@@ -165,7 +165,7 @@ export default function TestLisaPage() {
             <br />
             {pending}
             <br />
-            Lisa is writing…
+            Siriya (New) is writing…
           </p>
         )}
       </div>
@@ -188,7 +188,7 @@ export default function TestLisaPage() {
         />
         <div className={styles.bar}>
           <button type="submit" disabled={!!pending || !question.trim()}>
-            Ask Lisa
+            Ask Siriya (New)
           </button>
           {turns.length > 0 && (
             <button

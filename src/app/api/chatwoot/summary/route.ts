@@ -61,8 +61,8 @@ export async function POST(req: Request) {
         response: chat.messages.some(
           (m: { role: string }) => m.role === "assistant",
         )
-          ? "Lisa replied in the chat."
-          : "No reply from Lisa was recorded.",
+          ? "Siriya (New) replied in the chat."
+          : "No reply from Siriya (New) was recorded.",
         status,
       },
       { headers },

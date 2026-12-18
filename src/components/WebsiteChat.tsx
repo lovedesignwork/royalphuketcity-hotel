@@ -40,8 +40,8 @@ export default function WebsiteChat({ thai }: { thai: boolean }) {
       showUnreadMessagesDialog: false,
       welcomeTitle: "Royal Phuket City Hotel",
       welcomeDescription: thai
-        ? "สอบถามลิซ่าเรื่องห้องพัก ห้องอาหาร หรือการเดินทางได้เลยค่ะ"
-        : "Ask Lisa about your stay, dining or getting here.",
+        ? "สอบถาม Siriya (New) เรื่องห้องพัก ห้องอาหาร หรือการเดินทางได้เลยค่ะ"
+        : "Ask Siriya (New) about your stay, dining or getting here.",
       darkMode: "light",
       hideMessageBubble: false,
       enableEndConversation: true,

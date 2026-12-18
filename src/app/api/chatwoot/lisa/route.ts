@@ -31,7 +31,7 @@ export async function POST(req: Request) {
         conversation: event,
         id: m.id,
         inbox: { id: event.inbox_id },
-        account: event.account,
+        account: event.account ?? { id: event.account_id ?? m.account_id },
         content: m.content,
         message_type: "incoming",
       };
