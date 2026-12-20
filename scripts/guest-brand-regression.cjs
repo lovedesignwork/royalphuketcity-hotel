@@ -62,6 +62,22 @@ test("a rejected venue draft still asks for missing contact or acknowledges a ve
     { role: "guest", text: q },
     { role: "assistant", text: offer.text },
   ];
+  const phoneReply = await ask(
+    "My name is Alex. Please call me at +1 202 555 0147 after checking.",
+    history,
+  );
+  assert.equal(phoneReply.contactIndex, 0);
+  assert.equal(phoneReply.offer, false);
+  assert.match(phoneReply.text, /call you/);
+  assert.equal(
+    (await ask("Please don’t call me at +1 202 555 0147", history))
+      .contactIndex,
+    -1,
+  );
+  assert.match(
+    (await ask("โทรกลับที่เบอร์ +1 202 555 0147 ค่ะ", history)).text,
+    /ทางโทรศัพท์/,
+  );
   review.contactIndex = 0;
   const email = "Please reply by email to test@example.test";
   const answer = await ask(email, history);

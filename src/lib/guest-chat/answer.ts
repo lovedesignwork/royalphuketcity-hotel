@@ -513,9 +513,15 @@ export async function answer(
     const answeringOffer =
       history.at(-1)?.offer &&
       !!contact.contacts?.[freshIndex] &&
-      !/don't|do not|never|no thanks|ไม่ต้อง|ไม่ให้|ยกเลิก/i.test(question) &&
+      !contact.requested &&
+      !history.some((m) => m.text.includes(supplied[0][0])) &&
+      !/don['’]?t|do not|never|no thanks|ไม่ต้อง|ไม่ให้|ยกเลิก/i.test(
+        question,
+      ) &&
       (draft.kind === "handoff" ||
-        /email|whats.?app|reach|reply|ติดต่อ|อีเมล|แจ้งกลับ/i.test(text));
+        /email|whats.?app|reach|reply|\bcall\b|ติดต่อ|อีเมล|แจ้งกลับ|โทร/i.test(
+          text,
+        ));
     const contactIndex =
       proposed >= 0 ? proposed : answeringOffer ? freshIndex : -1;
     if (draft.contactIndex >= 0 && contactIndex === -1) return basic;
@@ -556,7 +562,14 @@ export async function answer(
     );
     if (review.verdict === "private") return loss ? lostOffer : restricted;
     if (review.verdict === "outside") return outside;
-    if (followUp && review.verdict !== "accept") return followUp;
+    if (
+      followUp &&
+      (review.verdict !== "accept" ||
+        /(?:please (?:send|share|provide)|could (?:i have|you share)|ขอ(?:ทราบ|เบอร์|อีเมล)).{0,60}(?:phone|number|email|WhatsApp|อีเมล|เบอร์)/i.test(
+          text,
+        ))
+    )
+      return followUp;
     if (
       loss &&
       !followUp &&
