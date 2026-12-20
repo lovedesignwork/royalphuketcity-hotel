@@ -22,11 +22,14 @@ export function phoneCountry(value) {
   const parsed = parsePhoneNumberFromString(number, { extract: false });
   return parsed?.isPossible() ? parsed.country || null : null;
 }
+function countryFlag(country) {
+  return { type: 'image', url: `https://flagcdn.com/w40/${country.toLowerCase()}.png`, size: '18px', aspectRatio: '3:2', aspectMode: 'fit', flex: 0 };
+}
 function phoneLine(value) {
   const country = phoneCountry(value);
   const number = text(value || 'Phone not provided', { size: 'xs', color: '#637083', flex: 1 });
   return country ? box([
-    { type: 'image', url: `https://flagcdn.com/w40/${country.toLowerCase()}.png`, size: '18px', aspectRatio: '3:2', aspectMode: 'fit', flex: 0 },
+    countryFlag(country),
     number,
   ], { layout: 'horizontal', spacing: 'sm', alignItems: 'center' }) : number;
 }
@@ -88,6 +91,19 @@ function festiveHeader(eventName, assetBase) {
   ], { layout: 'horizontal', spacing: 'md', alignItems: 'center', backgroundColor: '#60063F', paddingAll: '16px' });
 }
 
+const regionNames = new Intl.DisplayNames('en', { type: 'region', fallback: 'none' });
+function whatsAppValue(value) {
+  const country = phoneCountry(value);
+  if (!country) return text(value, { flex: 4 });
+  const name = regionNames.of(country);
+  return box([
+    text(value),
+    box([
+      countryFlag(country),
+      text(name ? `${name} (${country})` : country, { size: 'xs', color: '#526171', flex: 1 }),
+    ], { layout: 'horizontal', spacing: 'sm', alignItems: 'center' }),
+  ], { spacing: 'xs', flex: 4 });
+}
 function detailRows(rows) {
   return rows.map(([name, value]) => box([
     text(name, { size: 'xs', color: '#616B7A', flex: 2 }),
@@ -146,7 +162,10 @@ function guestRows(data, method) {
   if (!rows.length) return [text('No guest information provided', { color: '#57606B' })];
   return [
     ...(method && guest[method] && replyLabel[method] ? [text(replyLabel[method], { weight: 'bold' })] : []),
-    ...detailRows(rows),
+    ...rows.map(([title, value]) => box([
+      box([text(title, { size: 'xs', color: '#616B7A' })], { width: '62px', flex: 0 }),
+      title === 'WhatsApp' ? whatsAppValue(value) : text(value, { flex: 4 }),
+    ], { layout: 'horizontal', spacing: 'sm' })),
     ...(rows.length === 1 && rows[0][0] === 'Name' ? [text('No contact details provided', { color: '#57606B' })] : []),
   ];
 }

@@ -44,6 +44,42 @@ test('phone flags resolve international and shared codes without guessing local 
     assert.ok(JSON.stringify(message).includes(phone || 'Phone not provided'));
   }
 });
+test('Siriya shows the WhatsApp flag and country below the number on alerts and summaries', async () => {
+  const { inquiryLineMessage, brands } = await load('line-message.mjs');
+  for (const brand of Object.keys(brands)) {
+    for (const channel of ['Website chat', 'Facebook Messenger', 'LINE', 'Instagram']) {
+      for (const [phone, country, name] of [
+        ['+12025550146', 'US', 'United States'], ['+14165551234', 'CA', 'Canada'],
+        ['+66800000000', 'TH', 'Thailand'], ['+442079460018', 'GB', 'United Kingdom'],
+        ['0800000000'], ['+80012345678'], ['+1'],
+      ]) {
+        const guest_contact = { WhatsApp: phone, email: 'guest@example.test' };
+        for (const data of [
+          { follow_up_method: 'WhatsApp', phone },
+          { follow_up_method: 'email', guest_contact },
+          { chat_summary: true, preferred: 'WhatsApp', guest_contact, conversation_id: 42,
+            enquiry: 'Lost property', response: 'We will check.', status: 'Follow-up pending' },
+        ]) {
+          const card = inquiryLineMessage(job(brand, 'rpc_guest_chats', { chat_channel: channel, ...data }), base);
+          const flags = [], values = [];
+          walk(card.contents.body, node => {
+            if (node.type === 'image') flags.push(node.url);
+            if (node.contents?.[0]?.contents?.[0]?.text === 'WhatsApp') values.push(node.contents[1]);
+            assert.equal(node.action, undefined);
+          });
+          assert.equal(values.length, 1);
+          assert.deepEqual(flags, country ? [`https://flagcdn.com/w40/${country.toLowerCase()}.png`] : []);
+          if (!country) { assert.equal(values[0].text, phone); continue; }
+          assert.equal(values[0].layout, 'vertical');
+          const [number, caption] = values[0].contents;
+          assert.equal(number.text, phone);
+          assert.equal(caption.contents[0].url, flags[0]);
+          assert.equal(caption.contents[1].text, `${name} (${country})`);
+        }
+      }
+    }
+  }
+});
 test('the LINE header identifies live chat by its source', async () => {
   const { inquiryLineMessage } = await load('line-message.mjs');
   for (const [source, heading] of [['rpc_guest_chats', 'LIVE CHAT'], ['contact_submissions', 'NEW REQUEST']]) {
