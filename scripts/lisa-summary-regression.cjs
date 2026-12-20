@@ -156,10 +156,17 @@ test("a claimed discussion becomes one private, non-interactive summary without 
     assert.match(init.body, /Chatwoot #42/i);
     assert.match(init.body, /Asked about opening hours/);
     assert.match(init.body, /Siriya \(New\) said 10:00/);
-    assert.doesNotMatch(
-      init.body,
-      /guest@example|1202555|quickReply|"action"|"button"/,
-    );
+    assert.doesNotMatch(init.body, /guest@example|quickReply|"action"|"button"/);
+    if (chat.guest_contact) {
+      assert.match(init.body, /Maya/);
+      assert.match(init.body, /maya@example.test/);
+      assert.match(init.body, /Reply on WhatsApp/);
+      assert.match(init.body, /12025550146/);
+      assert.doesNotMatch(frozen[0].altText, /Maya|maya@example|1202555/);
+    } else {
+      assert.match(init.body,/No guest information provided/);
+      assert.doesNotMatch(init.body,/1202555/);
+    }
     return new Response("{}", {
       headers: { "x-line-request-id": "mock-receipt" },
     });
@@ -167,6 +174,11 @@ test("a claimed discussion becomes one private, non-interactive summary without 
   assert.equal((await deliverLine(db, env, fake)).sent, 1);
   assert.equal(receipt, "mock-receipt");
   assert.equal(calls, 1);
+  chat.guest_contact = {name:"Maya", email:"maya@example.test", WhatsApp:"+12025550146"};
+  chat.follow_up = true;
+  chat.follow_up_method = "WhatsApp";
+  claimed = false;
+  assert.equal((await deliverLine(db, env, fake)).sent, 1);
   job.lease_until = "2000-01-01T00:00:00Z";
   assert.equal((await POST(request(job.lease))).status, 403);
 });

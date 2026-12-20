@@ -48,11 +48,11 @@ async function summarize(job, fetcher) {
     redirect: 'error', signal: AbortSignal.timeout(23000),
   });
   if (!response.ok) throw new Error('line-summary-unavailable');
-  const { enquiry, response: answer, status } = await response.json();
+  const { enquiry, response: answer, status, guest_contact, preferred } = await response.json();
   if (![enquiry, answer, status].every(v => typeof v === 'string' && v.trim() && v.length <= 1000)) {
     throw new Error('line-summary-unavailable');
   }
-  return { ...job, row_snapshot: { ...job.row_snapshot, enquiry, response: answer, status } };
+  return { ...job, row_snapshot: { ...job.row_snapshot, enquiry, response: answer, status, guest_contact, preferred } };
 }
 
 export async function deliverLine(db, env, fetcher = fetch) {

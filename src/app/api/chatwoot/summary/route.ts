@@ -32,7 +32,9 @@ export async function POST(req: Request) {
     return deny();
   const { data: chat } = await db
     .from("rpc_guest_chats")
-    .select("messages,follow_up,handled,staff_replied")
+    .select(
+      "messages,follow_up,handled,staff_replied,guest_contact,follow_up_method",
+    )
     .eq("id", job.request_id.split(":")[0])
     .eq("website_brand", job.brand)
     .eq("chatwoot_conversation_id", job.row_snapshot.conversation_id)
@@ -47,10 +49,14 @@ export async function POST(req: Request) {
     : chat.staff_replied
       ? "Staff joined the chat"
       : "No follow-up recorded";
+  const guest = {
+    guest_contact: chat.guest_contact ?? {},
+    preferred: chat.follow_up ? chat.follow_up_method : null,
+  };
   const headers = { "Cache-Control": "private, no-store" };
   try {
     const summary = await discussionSummary(chat.messages, job.brand);
-    return Response.json({ ...summary, status }, { headers });
+    return Response.json({ ...summary, status, ...guest }, { headers });
   } catch {
     // Retry temporary outages. Never substitute a raw transcript in LINE.
     if (job.attempts < 3) return new Response(null, { status: 503 });
@@ -64,6 +70,7 @@ export async function POST(req: Request) {
           ? "Siriya (New) replied in the chat."
           : "No reply from Siriya (New) was recorded.",
         status,
+        ...guest,
       },
       { headers },
     );

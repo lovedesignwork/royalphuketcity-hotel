@@ -135,6 +135,22 @@ function festiveLineMessage(booking, assetBase) {
   };
 }
 
+const replyLabel = { email: 'Reply by email', WhatsApp: 'Reply on WhatsApp', phone: 'Call the guest' };
+function guestRows(data, method) {
+  const guest = data || {};
+  const rows = [];
+  if (guest.name && !/^(?:guest|website guest|unknown|not provided)$/i.test(guest.name)) rows.push(['Name', guest.name]);
+  for (const [key, title] of [['email', 'Email'], ['WhatsApp', 'WhatsApp'], ['phone', 'Phone']]) {
+    if (guest[key]) rows.push([title, guest[key]]);
+  }
+  if (!rows.length) return [text('No guest information provided', { color: '#57606B' })];
+  return [
+    ...(method && guest[method] && replyLabel[method] ? [text(replyLabel[method], { weight: 'bold' })] : []),
+    ...detailRows(rows),
+    ...(rows.length === 1 && rows[0][0] === 'Name' ? [text('No contact details provided', { color: '#57606B' })] : []),
+  ];
+}
+
 function lisaChatSummary(job, assetBase) {
   const { brand, reference, received } = inquiryDetails(job);
   const { conversation_id, enquiry, response, status } = job.row_snapshot;
@@ -145,8 +161,9 @@ function lisaChatSummary(job, assetBase) {
       text(brand.name, { size: 'lg', weight: 'bold', color: accent })], { spacing: 'sm' }),
     box([label('Guest enquiry'), text(enquiry)], { spacing: 'sm' }),
     box([label('Assistant reply'), text(response)], { spacing: 'sm' }),
-    box([text(status, { weight: 'bold', color: accent })],
-      { paddingAll: '14px', backgroundColor: brand.tint, cornerRadius: '6px' }),
+    box([text(status, { weight: 'bold', color: accent }),
+      ...guestRows(job.row_snapshot.guest_contact, job.row_snapshot.preferred)],
+      { spacing: 'sm', paddingAll: '14px', backgroundColor: brand.tint, cornerRadius: '6px' }),
     text([reference, received && received + ' Phuket'].filter(Boolean).join(' · '), { size: 'xxs', color: '#667085' }),
   ], { spacing: 'lg', paddingAll: '22px' });
   return {
@@ -159,7 +176,7 @@ function lisaChatSummary(job, assetBase) {
 function lisaFollowUp(job, assetBase) {
   const d = inquiryDetails(job);
   const method = job.row_snapshot.follow_up_method;
-  const reply = { email: 'Reply by email', WhatsApp: 'Reply on WhatsApp', phone: 'Call the guest' }[method];
+  const reply = replyLabel[method];
   const contact = method === 'email' ? d.email : d.phone;
   if (!reply || !contact || !job.row_snapshot.message) throw new Error('invalid-follow-up');
   const body = box([
@@ -167,9 +184,7 @@ function lisaFollowUp(job, assetBase) {
     box([label('Guest request'), text(d.message)], { spacing: 'sm' }),
     ...detailRows(d.details.filter(([key]) => ['Date', 'Guests'].includes(key))),
     box([
-      text(reply, { weight: 'bold', color: d.brand.headerText || d.brand.color }),
-      ...(d.name !== 'Guest' ? [text(d.name)] : []),
-      text(contact, { size: 'md', weight: 'bold' }),
+      ...guestRows({ ...(job.row_snapshot.guest_contact ?? { name: d.name }), [method]: contact }, method),
     ], { spacing: 'sm', paddingAll: '16px', backgroundColor: d.brand.tint, cornerRadius: '6px' }),
     text([d.reference, d.received && d.received + ' Phuket'].filter(Boolean).join(' · '), { size: 'xxs', color: '#667085' }),
   ], { spacing: 'lg', paddingAll: '22px' });

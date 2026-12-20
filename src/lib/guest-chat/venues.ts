@@ -103,6 +103,7 @@ export async function venueAnswer(
       "gpt-5.4",
       "venue_reply",
       instructions +
+        " For a specific unanswered request, including lost items, briefly explain the team needs time and ask for the writer's own name and one reply method (email, phone or WhatsApp with country code). Skip details already known, accept a usable contact even without a name, respect refusal. A friend's lost ID is a report, not a request to reveal records. Never request or disclose document numbers, photos or third-party details. guestName is the writer only. otherContactIndices lists additional validated contact indices explicitly offered by the writer for replies. Exclude anyone else's information, declined or replaced details, and document numbers. Use [] when none. " +
         priority +
         languageRule +
         (retry ? " Rewrite entirely in the specified language." : ""),
@@ -112,6 +113,7 @@ export async function venueAnswer(
         topic: string,
         guestName: string,
         contactIndex: { type: "integer" },
+        otherContactIndices: { type: "array", items: { type: "integer" } },
         needsContact: { type: "boolean" },
       },
       timeout,
@@ -180,8 +182,8 @@ export async function venueAnswer(
           : `Thanks. Our team will ${en} once we’ve checked.`
         : offer
           ? thai
-            ? "ขอเวลาทีมงานตรวจสอบสักครู่นะคะ ขออีเมลหรือเบอร์ WhatsApp เพื่อติดต่อกลับได้ไหมคะ"
-            : "We’ll need a little time to check. What email address or WhatsApp number should we use to get back to you?"
+            ? "ขอเวลาทีมงานตรวจสอบให้นะคะ ขอชื่อและอีเมล หรือเบอร์โทรพร้อมรหัสประเทศสำหรับโทรกลับหรือส่ง WhatsApp ได้ไหมคะ"
+            : "We’ll need a little time to check. Could you share your name and an email address or WhatsApp or phone number so we can get back to you?"
           : thai
             ? "ขออภัยค่ะ Siriya (New) ยังยืนยันข้อมูลนี้ไม่ได้ค่ะ"
             : "I’m sorry, I can’t confirm that detail yet.";
@@ -190,6 +192,10 @@ export async function venueAnswer(
     offer,
     topic: String(draft.topic).slice(0, 300),
     contactIndex: index,
+    otherContactIndices:
+      index >= 0 || (draftIndex < 0 && review.safe)
+        ? draft.otherContactIndices
+        : [],
     guestName: String(draft.guestName).slice(0, 100),
   };
 }

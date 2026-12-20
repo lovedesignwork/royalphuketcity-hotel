@@ -3,7 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { inboxes } from "./venues";
 import { brandAnswer } from "./published-answer";
-import { prepareConversation } from "./contact";
+import { guestContact, prepareConversation } from "./contact";
 import type { ChatMessage } from "./types";
 
 const account = 203140;
@@ -240,7 +240,8 @@ export async function handleEvent(e: Event) {
     !(await allowance("cw:" + c.inbox_id, 300, 3600))
   )
     return;
-  const cols = "id,revision,messages,follow_up,handled,summary,phone";
+  const cols =
+    "id,revision,messages,follow_up,handled,summary,phone,guest_contact";
   const live = async () => {
     const r = await db
       .from("rpc_guest_chats")
@@ -314,17 +315,11 @@ export async function handleEvent(e: Event) {
     "contactIndex" in reply && typeof reply.contactIndex === "number"
       ? prepared.contacts[reply.contactIndex]
       : undefined;
-  const guest =
-    "guestName" in reply && typeof reply.guestName === "string"
-      ? reply.guestName.trim().slice(0, 100)
-      : "";
-  const validName =
-    guest &&
-    history.some(
-      (m) =>
-        m.role === "guest" &&
-        m.text.toLowerCase().includes(guest.toLowerCase()),
-    );
+  const details = guestContact(
+    prepared,
+    "guestName" in reply || "contactIndex" in reply ? reply : {},
+    row.guest_contact,
+  );
   const current = (await chatwoot(c.id)) as Conversation;
   if (!stillPending(current, c.inbox_id, e.id))
     console.info(
@@ -349,7 +344,8 @@ export async function handleEvent(e: Event) {
       summary,
       updated_at: new Date().toISOString(),
       revision: row.revision + 1,
-      ...(validName ? { name: prefix + guest } : {}),
+      guest_contact: details,
+      ...(details.name ? { name: prefix + details.name } : {}),
       ...(contact
         ? {
             email: contact.channel === "email" ? contact.value : "",

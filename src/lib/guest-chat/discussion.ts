@@ -2,8 +2,7 @@ import "server-only";
 import { structured } from "./answer";
 import type { ChatMessage } from "./types";
 
-// Summaries are informational. The separate callback alert is the only place
-// a guest's contact details are needed.
+// Contact fields are attached separately by the server, never generated as prose.
 function clean(value: string, limit: number) {
   return Array.from(
     value

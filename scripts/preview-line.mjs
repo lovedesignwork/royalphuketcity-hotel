@@ -30,19 +30,25 @@ function renderInquiryCards() {
 const guestChat=process.argv.includes('--guest-chat');
 const recapSample=inquiryLineMessage({brand:'hotel',source_table:'rpc_guest_chats',request_id:'test0002:summary',row_snapshot:{
  chat_summary:true,conversation_id:203,created_at:'2026-12-18T03:15:00Z',
- enquiry:'The guest asked about parking and whether the gym is open in the evening.',
- response:'Siriya (New) explained that parking is available and the fitness centre stays open until 21:00.',
+ enquiry:'The guest asked if a friend left an ID card at the hotel.',
+ response:'Siriya asked for the guest’s own name and a way to reply after the team checks. The guest left without providing details.',
  status:'No follow-up recorded'}},assetBase);
+const sampleContact={name:'Maya Bennett',email:'maya.bennett@example.test',WhatsApp:'+12025550146'};
+const withContact=inquiryLineMessage({brand:'hotel',source_table:'rpc_guest_chats',request_id:'test0003:summary',row_snapshot:{
+ chat_summary:true,conversation_id:204,created_at:'2026-12-18T03:18:00Z',guest_contact:sampleContact,preferred:'WhatsApp',
+ enquiry:'The guest asked if a friend left an ID card in the hotel lobby on Friday morning.',
+ response:'Siriya asked for contact details and explained that the team would check and reply on WhatsApp.',
+ status:'Follow-up pending'}},assetBase);
 const chatSample=inquiryLineMessage({brand:'hotel',source_table:'rpc_guest_chats',request_id:'test0001',row_snapshot:{
- name:'Maya Bennett',email:'maya.bennett@example.test',follow_up_method:'email',
- message:'Please check whether breakfast is included in the guest’s room rate for 4–6 February.',
+ guest_contact:sampleContact,phone:sampleContact.WhatsApp,follow_up_method:'WhatsApp',
+ message:'Please check whether a friend’s ID card was left in the hotel lobby on Friday morning.',
  created_at:'2026-11-27T09:15:00Z'}},assetBase);
 const festive = process.argv.includes('--festive');
 const title = guestChat ? 'LINE notifications from Siriya (New)' : festive ? 'TWIST booking alerts' : 'New guest requests in LINE';
 const description = guestChat ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>TEST preview with fictional guest details. LINE may display slightly different fonts, spacing and chat backgrounds.</p>' : festive
  ? '<p class="destination">LINE group · <strong>RPC Notification</strong></p><p>Sample bookings for Christmas and New Year’s Eve. LINE may display slightly different fonts, spacing, and chat backgrounds.</p>'
  : '<p class="destination">Verified LINE group <strong>RPC Notification</strong></p><p>Fictional inquiries for four brands. LINE may display slightly different fonts, spacing and chat backgrounds.</p>';
-const cards = guestChat ? '<section class="chat" aria-label="Sample hotel chat summary">'+renderMessage(recapSample)+'</section><section class="chat" aria-label="Sample follow-up">'+renderMessage(chatSample)+'</section>' : festive
+const cards = guestChat ? [ ['Immediate follow-up',chatSample], ['Summary with contact details',withContact], ['Summary without guest information',recapSample] ].map(([heading,card])=>'<section class="chat"><h2>'+heading+'</h2>'+renderMessage(card)+'</section>').join('') : festive
  ? festiveLineSamples.map((message) => `<section class="chat" aria-label="Sample LINE chat">${renderMessage(message)}</section>`).join('')
  : renderInquiryCards();
 const html = `<!doctype html>
@@ -65,7 +71,7 @@ article>div:first-child{border-radius:14px 14px 0 0}
 .chat article{max-width:300px}
 @media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.cards,.festive .cards{grid-template-columns:minmax(0,1fr)}.chat{max-width:360px;width:100%;justify-self:center;padding-inline:clamp(8px,4vw,18px)}}
-.guest-chat{max-width:360px}.guest-chat .cards{grid-template-columns:minmax(0,1fr)}.guest-chat article{max-width:none}
+.guest-chat{max-width:1080px}.guest-chat .cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr))}.guest-chat .chat{max-width:360px;width:100%;justify-self:center}.guest-chat article{max-width:none}
 </style></head><body><main${guestChat ? ' class="guest-chat"' : festive ? ' class="festive"' : ''}><h1>${title}</h1>${description}
 <div class="cards">${cards}</div></main></body></html>`
  .replaceAll(assetBase,'/images/line')
