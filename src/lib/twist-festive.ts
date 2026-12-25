@@ -28,7 +28,7 @@ export type FestiveTable = { table_id: string; zone: string; capacity: number };
 export const twistOrigin = "https://twistphuket.com";
 
 export function isTwistFestivePoster(image?: string | null) {
-  return !!image && image.startsWith(twistOrigin + "/festive/") && image.endsWith("-flyer.webp");
+  return !!image && image.startsWith(twistOrigin + "/festive/") && /-(?:flyer|poster-v[0-9]+)\.webp$/.test(image);
 }
 
 export type FestiveFloorPlan = {

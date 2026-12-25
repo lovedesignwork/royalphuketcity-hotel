@@ -76,8 +76,8 @@ function AnnouncementCard({ announcement, paired }: { announcement: Announcement
   const isPoster = isTwistFestivePoster(announcement.image);
   const imagePosition = announcement.image?.endsWith("/nye-fireworks-hero.webp") ? "lg:object-right" : "";
 
-  if (linkHref === "https://twistphuket.com/nye2027" && isExternal) {
-    return <NewYearAnnouncement title={announcement.title} subtitle={announcement.subtitle}
+  if (linkHref === "https://twistphuket.com/nye2027" && isExternal && isPoster && announcement.image) {
+    return <NewYearAnnouncement poster={announcement.image} title={announcement.title} subtitle={announcement.subtitle}
       href={linkHref} buttonText={announcement.button_text} paired={paired} />;
   }
 
