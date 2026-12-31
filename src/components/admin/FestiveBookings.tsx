@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import CountryPhoneSelector from "@/components/CountryPhoneSelector";
 import { NumberStepper } from "@/components/ui/NumberStepper";
 import { StyledSelect } from "@/components/ui/StyledSelect";
+import { FestiveHistory } from "./FestiveHistory";
 import { FestiveFloorPlanDialog } from "./FestiveFloorPlanDialog";
 import { festiveEvents, isFestiveEvent, staffSources, type EventBooking, type FestiveBookings as BookingData, type FestiveEventId } from "@/lib/twist-festive";
 
@@ -30,13 +31,13 @@ async function request<T>(url: string, options?: RequestInit): Promise<T> {
 }
 
 export default function FestiveBookings() {
-  const [event, setEvent] = useState<FestiveEventId>("christmas26");
+  const [event, setEvent] = useState<FestiveEventId>("nye2027");
 
   return <div className="admin-overview [overflow-wrap:anywhere]">
     <header className="admin-page-heading">
       <div>
         <h1>TWIST festive bookings</h1>
-        <p>See who has each table and reserve tables for bookings taken by staff.</p>
+        <p>Find a guest or booking reference, check payments and manage table assignments.</p>
       </div>
     </header>
     <EventDesk key={event} event={event} onEventChange={setEvent} />
@@ -122,7 +123,7 @@ function EventDesk({ event, onEventChange }: {
       });
       setData((current) => current && { ...current, bookings: current.bookings.filter(({ id }) => id !== releasing.id) });
       setReleasing(null);
-      setNotice(`Table ${table} was released for online booking.`);
+      setNotice(`Table ${table} was released.`);
       listHeading.current?.focus();
     } catch (error) {
       setReleaseError(error instanceof Error ? error.message : "Could not release the table.");
@@ -153,6 +154,7 @@ function EventDesk({ event, onEventChange }: {
     {loadError && <div className="admin-error mb-4" role="alert"><span>{loadError}</span>
       <button type="button" onClick={() => setRefresh((value) => value + 1)} disabled={loading}>Retry</button>
     </div>}
+    {data?.history && <FestiveHistory records={data.history} />}
     <div className="grid min-w-0 gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(18rem,22rem)]">
       <section className="min-w-0 self-start rounded-xl border border-gray-200" aria-labelledby="festive-list-heading" aria-busy={loading}>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 px-4 py-3 sm:px-5">
@@ -188,7 +190,7 @@ function EventDesk({ event, onEventChange }: {
                   {booking.status === "staff_confirmed" && releasing?.id !== booking.id && <button type="button" className="mt-2 min-h-11 rounded text-sm font-medium underline"
                     disabled={working} aria-label={`Release table ${table.table_id}`} onClick={() => { setReleaseError(""); setReleasing(booking); }}>Release table</button>}
                   {releasing?.id === booking.id && <div className="mt-3 border-t border-gray-200 pt-3">
-                    <p className="text-sm">Release table {table.table_id} and make it available online?</p>
+                    <p className="text-sm">Release table {table.table_id}?</p>
                     {releaseError && <p role="alert" className="mt-2 text-sm text-red-800">{releaseError}</p>}
                     <div className="mt-2 flex flex-wrap gap-2">
                       <button type="button" className={button} disabled={working} onClick={() => setReleasing(null)}>{isHeld ? "Keep hold" : "Keep booking"}</button>

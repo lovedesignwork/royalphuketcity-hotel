@@ -49,7 +49,19 @@ export type EventBooking = {
   staff_notes: string | null;
 };
 
-export type FestiveBookings = { tables: FestiveTable[]; bookings: EventBooking[]; floorPlan: FestiveFloorPlan | null };
+export type FestiveRecord = Pick<EventBooking, "id" | "guest_name" | "guests" | "staff_source"> & {
+  booking_reference: string | null;
+  table_id: string | null;
+  package_id: string | null;
+  status: EventBooking["status"] | "pending" | "released" | "paid_conflict";
+};
+
+export type FestiveBookings = {
+  tables: FestiveTable[];
+  bookings: EventBooking[];
+  floorPlan: FestiveFloorPlan | null;
+  history?: FestiveRecord[];
+};
 
 export function festiveTableStatus(booking: EventBooking | undefined) {
   if (!booking) return "Available";

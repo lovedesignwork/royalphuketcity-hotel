@@ -54,15 +54,20 @@ export async function GET(request: NextRequest) {
     if (!isFestiveEvent(eventId)) return json({ error: "Choose a listed event." }, 400);
 
     const db = createServiceRoleClient();
-    const [tables, bookings, floorPlan] = await Promise.all([
+    const [tables, bookings, floorPlan, history] = await Promise.all([
       db.from(tableCatalog).select("table_id,zone,capacity").order("position"),
       db.from(bookingsTable).select(bookingColumns).eq("event_id", eventId)
         .not("table_id", "is", null).in("status", ["paid", "staff_confirmed"]),
       readFloorPlan(),
+      // The seating map excludes tickets without a table. Keep history separate
+      // so pending or released payments never make a table appear occupied.
+      eventId === "nye2027" ? db.from(bookingsTable)
+        .select("id,booking_reference,guest_name,guests,package_id,table_id,status,staff_source")
+        .eq("event_id", eventId).order("created_at", { ascending: false }) : null,
     ]);
-    const error = tables.error ?? bookings.error;
+    const error = tables.error ?? bookings.error ?? history?.error;
     if (error) return failed(error, "Could not load tables. Please retry.");
-    return json({ tables: tables.data, bookings: bookings.data, floorPlan });
+    return json({ tables: tables.data, bookings: bookings.data, floorPlan, history: history?.data });
   } catch {
     return json({ error: "Could not load tables. Please retry." }, 503);
   }
