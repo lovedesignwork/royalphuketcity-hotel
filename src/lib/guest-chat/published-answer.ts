@@ -3,14 +3,14 @@ import { inboxes, venueAnswer, type Venue } from "./venues";
 import type { Brand } from "./brands";
 import type { prepareConversation } from "./contact";
 import type { createServiceRoleClient } from "@/lib/supabase/server";
-import { answer, candidates } from "./answer";
+import { answer, candidates, type ContactOptions } from "./answer";
 import type { ChatMessage } from "./types";
 
 export async function publishedAnswer(
   db: ReturnType<typeof createServiceRoleClient>,
   question: string,
   history: ChatMessage[],
-  contact: { hasWhatsApp: boolean; requested: boolean; contacts?: string[] },
+  contact: ContactOptions,
 ) {
   const { data, error } = await db
     .from("rpc_guest_information")
@@ -36,11 +36,11 @@ export async function brandAnswer(
   venue: Venue,
   prepared: ReturnType<typeof prepareConversation>,
   requested = false,
-  hasWhatsApp = false,
 ) {
   if (venue.brand === "hotel")
     return publishedAnswer(db, prepared.question, prepared.history, {
-      hasWhatsApp,
+      knownContact: prepared.knownContact,
+      hasWhatsApp: !!prepared.knownContact.WhatsApp,
       requested,
       contacts: prepared.contacts.map((c) => c.channel),
     });

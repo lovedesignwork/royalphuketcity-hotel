@@ -65,7 +65,7 @@ test("baht signs do not switch an English conversation to Thai or hide a verifie
   };
   new Function("exports", "require", "process", "fetch", source)(
     venues,
-    (name) => (name === "./answer" ? { structured } : {}),
+    (name) => (name === "./answer" ? { structured } : require("./guest-chat-fixture.cjs").modules[name]),
     { env: { LISA_YANLONG_SERVICE: "fixture" } },
     async () => ({
       ok: true,

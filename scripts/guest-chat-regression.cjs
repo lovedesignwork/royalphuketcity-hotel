@@ -43,7 +43,7 @@ test("hotel replies are written in context and checked before display", async ()
   };
   new Function("exports", "require", "process", "fetch", compiled)(
     mod.exports,
-    () => {},
+    (name) => require("./guest-chat-fixture.cjs").modules[name],
     { env },
     fakeFetch,
   );

@@ -1,29 +1,13 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const ts = require("typescript");
+const { load: compile, modules } = require("./guest-chat-fixture.cjs");
 const { PGlite } = require("@electric-sql/pglite");
 
-function compile(path, deps, env = {}, fetch = undefined) {
-  const out = {};
-  const js = ts.transpileModule(fs.readFileSync(path, "utf8"), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2022,
-    },
-  }).outputText;
-  new Function("exports", "require", "process", "fetch", js)(
-    out,
-    (key) => deps[key] ?? (key === "server-only" ? {} : require(key)),
-    { env },
-    fetch,
-  );
-  return out;
-}
-const guest = (name, ...args) =>
-  compile("src/lib/guest-chat/" + name + ".ts", ...args);
+const guest = (name, deps, ...args) =>
+  compile("src/lib/guest-chat/" + name + ".ts", { ...modules, ...deps }, ...args);
 const brands = guest("brands", { "./types": guest("types", {}) });
-const contact = guest("contact", {});
+const contact = modules["./contact"];
 
 test("a rejected venue draft still asks for missing contact or acknowledges a verified reply method", async () => {
   const draft = {

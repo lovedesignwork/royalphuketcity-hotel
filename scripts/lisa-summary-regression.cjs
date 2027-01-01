@@ -65,6 +65,7 @@ test("a claimed discussion becomes one private, non-interactive summary without 
       { turn: "cw-1", role: "assistant", text: "เปิด 10:00 น. ค่ะ" },
     ],
   };
+  const marked = [];
   let claimed = false,
     frozen,
     receipt,
@@ -109,6 +110,7 @@ test("a claimed discussion becomes one private, non-interactive summary without 
           data: [{ ...job, payload: frozen, recipient: args.p_recipient }],
         };
       }
+      if (name === "mark_guest_chat_line_notified") marked.push(args);
       receipt = args.p_provider_id;
       return {};
     },
@@ -129,6 +131,7 @@ test("a claimed discussion becomes one private, non-interactive summary without 
   const { POST } = compile("src/app/api/chatwoot/summary/route.ts", {
     "@/lib/supabase/server": { createServiceRoleClient: () => db },
     "@/lib/guest-chat/discussion": discussion,
+    "../../../../../supabase/functions/_shared/line-message.mjs": await import("../supabase/functions/_shared/line-message.mjs"),
   });
   const url = "https://royalphuketcity.com/api/chatwoot/summary";
   const request = (lease) =>
@@ -179,6 +182,22 @@ test("a claimed discussion becomes one private, non-interactive summary without 
   chat.follow_up_method = "WhatsApp";
   claimed = false;
   assert.equal((await deliverLine(db, env, fake)).sent, 1);
+  assert.deepEqual(marked, Array(2).fill({p_chat_id:chat.id,p_turn:"cw-1"}));
+  job.request_id = chat.id + ":alert:cw-1";
+  chat.ended_at = null;
+  chat.last_guest_message_at = new Date().toISOString();
+  const active = await POST(request(job.lease));
+  assert.equal(active.status, 202);
+  assert.equal((await active.json()).defer, true);
+  chat.last_guest_message_at = new Date(Date.now()-300000).toISOString();
+  chat.last_line_notified_turn = "cw-1";
+  assert.deepEqual(await (await POST(request(job.lease))).json(), {skip:true});
+  assert.equal(calls, 2);
+  chat.messages.push({turn:"cw-2",role:"guest",text:"Thanks"});
+  const quiet = await (await POST(request(job.lease))).json();
+  assert.equal(quiet.latestGuestTurn, "cw-2");
+  assert.equal(quiet.preferred, "WhatsApp");
+  assert.equal(calls, 3);
   job.lease_until = "2000-01-01T00:00:00Z";
   assert.equal((await POST(request(job.lease))).status, 403);
 });

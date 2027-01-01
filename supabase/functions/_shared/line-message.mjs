@@ -1,5 +1,15 @@
 // Shared by the deployed worker, offline tests and visual previews. No buttons/actions.
 import { parsePhoneNumberFromString } from 'libphonenumber-js';
+export const LINE_DEBOUNCE_MS = 5 * 60 * 1000;
+export function evaluateDebounce(job, nowMs) {
+  const chat = job.row_snapshot ?? job;
+  const latestGuestTurn = chat.last_guest_turn;
+  if (latestGuestTurn && chat.last_line_notified_turn === latestGuestTurn) return { skip: true };
+  const last = Date.parse(chat.last_guest_at || chat.last_guest_message_at || chat.updated_at);
+  const remaining = last + LINE_DEBOUNCE_MS - nowMs;
+  return remaining > 0 ? { defer: true, retryAfterSeconds: Math.ceil(remaining / 1000) } : {};
+}
+
 export const brands = {
   hotel: { name: 'Royal Phuket City Hotel', senderName: 'Royal Phuket City', prefix: 'RPC', color: '#333333', tint: '#F7F4EF', logoBackground: '#333333' },
   yanlong: { name: 'Yan Long', senderName: 'Yan Long', prefix: 'YL', color: '#861D50', tint: '#FBF3F7', logoBackground: '#861D50' },

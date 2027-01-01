@@ -3,7 +3,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { inboxes } from "./venues";
 import { brandAnswer } from "./published-answer";
-import { guestContact, prepareConversation } from "./contact";
+import { guestContact, prepareConversation, validatedContact } from "./contact";
 import type { ChatMessage } from "./types";
 
 const account = 203140;
@@ -19,6 +19,12 @@ export function assignedToStaff(meta?: Assignment) {
     .replaceAll("_", "");
   return kind !== "agentbot";
 }
+type Sender = {
+  name?: string;
+  email?: string;
+  phone_number?: string;
+  whatsapp?: string;
+};
 type Event = {
   event: string;
   account_id?: number;
@@ -29,13 +35,14 @@ type Event = {
   id: number;
   content?: string;
   private?: boolean;
-  sender?: { type: string };
+  sender?: Sender & { type?: string };
   message_type: string;
   conversation?: {
     id: number;
     inbox_id: number;
     status: string;
-    meta?: Assignment;
+    meta?: Assignment & { sender?: Sender };
+    custom_attributes?: Sender;
   };
 };
 export function verified(
@@ -241,7 +248,7 @@ export async function handleEvent(e: Event) {
   )
     return;
   const cols =
-    "id,revision,messages,follow_up,handled,summary,phone,guest_contact";
+    "id,revision,messages,follow_up,handled,summary,email,phone,guest_contact";
   const live = async () => {
     const r = await db
       .from("rpc_guest_chats")
@@ -253,14 +260,34 @@ export async function handleEvent(e: Event) {
     return r.data;
   };
   const prefix = venue.label + " · ";
+  const chatwootContact = [
+    c.custom_attributes,
+    c.meta?.sender,
+    e.sender,
+  ].reduce(
+    (contact, sender) => ({
+      ...contact,
+      ...validatedContact({
+        name: sender?.name,
+        email: sender?.email,
+        phone: sender?.phone_number,
+        WhatsApp: sender?.whatsapp,
+      }),
+    }),
+    {} as ReturnType<typeof validatedContact>,
+  );
   let row = await live();
   if (!row) {
+    const { name, email, phone, WhatsApp, localPhone } = chatwootContact;
     const r = await db
       .from("rpc_guest_chats")
       .insert({
-        name: prefix + (channel === "Website chat" ? "Website guest" : "Guest"),
-        email: "",
-        phone: "",
+        name:
+          prefix +
+          (name || (channel === "Website chat" ? "Website guest" : "Guest")),
+        email: email || "",
+        phone: phone || WhatsApp || localPhone || "",
+        guest_contact: { name, email, phone, WhatsApp },
         session_hash: session,
         line_enabled: process.env.VERCEL_ENV === "production",
         website_brand: venue.brand,
@@ -286,6 +313,7 @@ export async function handleEvent(e: Event) {
       .from("rpc_guest_chats")
       .update({
         messages,
+        last_guest_message_at: new Date().toISOString(),
         website_brand: venue.brand,
         chat_channel: channel,
         chatwoot_conversation_id: c.id,
@@ -308,9 +336,13 @@ export async function handleEvent(e: Event) {
   }
   const history = row.messages as ChatMessage[];
   if (history.at(-1)?.turn !== turn || (await humanActive())) return;
-  const prepared = prepareConversation(history.slice(0, -1), question);
   const requested = row.follow_up && !row.handled;
-  const reply = await brandAnswer(db, venue, prepared, requested, !!row.phone);
+  const prepared = prepareConversation(history.slice(0, -1), question, {
+    ...row,
+    requested,
+    chatwootContact,
+  });
+  const reply = await brandAnswer(db, venue, prepared, requested);
   const contact =
     "contactIndex" in reply && typeof reply.contactIndex === "number"
       ? prepared.contacts[reply.contactIndex]
@@ -330,9 +362,13 @@ export async function handleEvent(e: Event) {
       current.inbox_id,
     );
   if (!stillPending(current, c.inbox_id, e.id) || (await humanActive())) return;
+  const request =
+    prepared.knownContact.acceptedIndex !== undefined
+      ? row.summary?.split("\n")[0] || reply.topic
+      : reply.topic;
   const topic = contact
-    ? "Reply by " + contact.channel + " — " + reply.topic
-    : reply.topic;
+    ? "Reply by " + contact.channel + " — " + request
+    : request;
   const summary = [
     ...new Set([topic, ...(row.summary || "").split("\n").filter(Boolean)]),
   ]
@@ -354,7 +390,7 @@ export async function handleEvent(e: Event) {
             handled: false,
             website_brand: venue.brand,
             follow_up_method: contact.channel,
-            follow_up_request: reply.topic,
+            follow_up_request: request,
             line_enabled: process.env.VERCEL_ENV === "production",
           }
         : {}),
