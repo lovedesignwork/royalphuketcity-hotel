@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { prepareConversation } from "@/lib/guest-chat/contact";
+import { guestContact, prepareConversation } from "@/lib/guest-chat/contact";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { formText } from "@/lib/guest-form-validation";
 import { publishedAnswer } from "@/lib/guest-chat/published-answer";
@@ -31,7 +31,7 @@ const view = (row: {
   follow_up: row.follow_up,
 });
 const columns =
-  "id,messages,ended_at,follow_up,handled,summary,revision,phone,email";
+  "id,messages,ended_at,follow_up,handled,summary,revision,phone,email,guest_contact";
 async function latest(session: string) {
   const { data, error } = await createServiceRoleClient()
     .from("rpc_guest_chats")
@@ -178,14 +178,19 @@ export async function POST(req: NextRequest) {
       ))
     )
       return fail("Guest chat is busy. Please try again shortly.", 429);
-    const prepared = prepareConversation(messages, question);
+    const requested = chat.follow_up && !chat.handled;
+    const prepared = prepareConversation(messages, question, {
+      ...chat,
+      requested,
+    });
     const reply = await publishedAnswer(
       db,
       prepared.question,
       prepared.history,
       {
-        hasWhatsApp: Boolean(chat.phone),
-        requested: chat.follow_up && !chat.handled,
+        knownContact: prepared.knownContact,
+        hasWhatsApp: !!prepared.knownContact.WhatsApp,
+        requested,
         contacts: prepared.contacts.map((c) => c.channel),
       },
     );
@@ -193,17 +198,11 @@ export async function POST(req: NextRequest) {
       "contactIndex" in reply && typeof reply.contactIndex === "number"
         ? prepared.contacts[reply.contactIndex]
         : undefined;
-    const guestName =
-      "guestName" in reply && typeof reply.guestName === "string"
-        ? reply.guestName.trim().slice(0, 120)
-        : "";
-    const verifiedName =
-      guestName &&
-      [...messages, { role: "guest", text: question }].some(
-        (m) =>
-          m.role === "guest" &&
-          m.text.toLowerCase().includes(guestName.toLowerCase()),
-      );
+    const details = guestContact(
+      prepared,
+      "contactIndex" in reply || "guestName" in reply ? reply : {},
+      chat.guest_contact,
+    );
     const updated = [
       ...messages,
       { role: "guest", text: question, turn },
@@ -232,7 +231,8 @@ export async function POST(req: NextRequest) {
     return persist({
       messages: updated,
       summary,
-      ...(verifiedName ? { name: guestName } : {}),
+      guest_contact: details,
+      ...(details.name ? { name: details.name } : {}),
       ...(choice
         ? {
             follow_up: true,

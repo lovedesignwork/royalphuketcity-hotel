@@ -1,3 +1,5 @@
+import { evaluateDebounce } from "../../../../../supabase/functions/_shared/line-message.mjs";
+import type { ChatMessage } from "@/lib/guest-chat/types";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 import { discussionSummary } from "@/lib/guest-chat/discussion";
 
@@ -28,20 +30,40 @@ export async function POST(req: Request) {
     .is("payload", null)
     .gt("lease_until", new Date().toISOString())
     .maybeSingle();
-  if (!job?.row_snapshot?.chat_summary || !job.request_id.endsWith(":summary"))
+  if (
+    !job?.row_snapshot?.chat_summary ||
+    !uuid.test(job.request_id.split(":")[0]) ||
+    !/^[^:]+:(?:summary|alert:cw-\d+)$/.test(job.request_id) ||
+    !job.brand ||
+    !job.row_snapshot.conversation_id
+  )
     return deny();
   const { data: chat } = await db
     .from("rpc_guest_chats")
     .select(
-      "messages,follow_up,handled,staff_replied,guest_contact,follow_up_method",
+      "messages,follow_up,handled,staff_replied,guest_contact,follow_up_method,last_guest_message_at,updated_at,last_line_notified_turn",
     )
     .eq("id", job.request_id.split(":")[0])
     .eq("website_brand", job.brand)
     .eq("chatwoot_conversation_id", job.row_snapshot.conversation_id)
     .eq("line_enabled", true)
-    .not("ended_at", "is", null)
     .maybeSingle();
   if (!chat) return deny();
+  const latestGuestTurn = (chat.messages as ChatMessage[])
+    .slice()
+    .reverse()
+    .find((m) => m.role === "guest" && /^cw-\d+$/.test(m.turn))?.turn;
+  if (!latestGuestTurn) return deny();
+  const headers = { "Cache-Control": "private, no-store" };
+  const decision = evaluateDebounce(
+    { ...chat, last_guest_turn: latestGuestTurn },
+    Date.now(),
+  );
+  if (decision.skip || decision.defer)
+    return Response.json(decision, {
+      status: decision.defer ? 202 : 200,
+      headers,
+    });
   const status = chat.follow_up
     ? chat.handled
       ? "Follow-up handled"
@@ -50,10 +72,10 @@ export async function POST(req: Request) {
       ? "Staff joined the chat"
       : "No follow-up recorded";
   const guest = {
+    latestGuestTurn,
     guest_contact: chat.guest_contact ?? {},
     preferred: chat.follow_up ? chat.follow_up_method : null,
   };
-  const headers = { "Cache-Control": "private, no-store" };
   try {
     const summary = await discussionSummary(chat.messages, job.brand);
     return Response.json({ ...summary, status, ...guest }, { headers });

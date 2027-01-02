@@ -1,4 +1,5 @@
-import { brands, inquiryLineMessage } from './line-message.mjs';
+export { LINE_DEBOUNCE_MS, evaluateDebounce } from './line-message.mjs';
+import { brands, inquiryLineMessage, evaluateDebounce } from './line-message.mjs';
 
 export function brandConnection(env, brand) {
   const prefix = `LINE_${brand.toUpperCase()}`;
@@ -48,11 +49,14 @@ async function summarize(job, fetcher) {
     redirect: 'error', signal: AbortSignal.timeout(23000),
   });
   if (!response.ok) throw new Error('line-summary-unavailable');
-  const { enquiry, response: answer, status, guest_contact, preferred } = await response.json();
+  const result = await response.json();
+  if (response.status === 202 && result.defer && Number.isInteger(result.retryAfterSeconds)) return result;
+  if (response.status === 200 && result.skip === true) return { skip: true };
+  const { enquiry, response: answer, status, guest_contact, preferred, latestGuestTurn } = result;
   if (![enquiry, answer, status].every(v => typeof v === 'string' && v.trim() && v.length <= 1000)) {
     throw new Error('line-summary-unavailable');
   }
-  return { ...job, row_snapshot: { ...job.row_snapshot, enquiry, response: answer, status, guest_contact, preferred } };
+  return { enquiry, response: answer, status, guest_contact, preferred, latestGuestTurn };
 }
 
 export async function deliverLine(db, env, fetcher = fetch) {
@@ -67,11 +71,25 @@ export async function deliverLine(db, env, fetcher = fetch) {
     if (!job) break;
     try {
       const lisa = job.source_table === 'rpc_guest_chats';
+      let turn = job.row_snapshot?.last_guest_turn;
+      if (lisa && job.row_snapshot?.chat_summary && !job.payload) {
+        let result = evaluateDebounce(job, Date.now());
+        if (!result.defer && !result.skip) result = await summarize(job, fetcher);
+        if (result.defer || result.skip) {
+          const lease = { p_id: job.id, p_lease: job.lease };
+          const { error } = result.defer
+            ? await db.rpc('defer_brand_line', { ...lease, p_delay_seconds: result.retryAfterSeconds })
+            : await db.rpc('finish_brand_line', { ...lease, p_provider_id: 'skipped', p_error: null });
+          if (error) throw new Error('line-receipt-save-failed');
+          continue;
+        }
+        turn = result.latestGuestTurn ?? turn;
+        job = { ...job, row_snapshot: { ...job.row_snapshot, ...result } };
+      }
       if (lisa && !(await lisaDestination(env, fetcher)).ok) throw new Error('line-destination-unverified');
       const connection = lisa ? { token: env.LINE_CHANNEL_ACCESS_TOKEN, recipient: env.LINE_RECIPIENT_ID } : brandConnection(env, job.brand);
       if (!connection) throw new Error('line-not-configured');
       if (!job.payload) {
-        if (lisa && job.row_snapshot?.chat_summary) job = await summarize(job, fetcher);
         const { data: prepared, error: prepareError } = await db.rpc('prepare_brand_line', {
           p_id: job.id, p_lease: job.lease,
           p_payload: [inquiryLineMessage(job, env.LINE_ASSET_BASE_URL || `${env.SUPABASE_URL}/storage/v1/object/public/line-brand-assets`)],
@@ -83,6 +101,10 @@ export async function deliverLine(db, env, fetcher = fetch) {
       // A configured destination change must never redirect a retry containing guest data.
       if (job.recipient !== connection.recipient) throw new Error('line-recipient-changed');
       const receipt = await pushLine(job, connection.token, fetcher);
+      if (lisa && turn) {
+        const { error } = await db.rpc('mark_guest_chat_line_notified', { p_chat_id: job.request_id.split(':')[0], p_turn: turn });
+        if (error) throw new Error('line-receipt-save-failed');
+      }
       const { error: finishError } = await db.rpc('finish_brand_line', { p_id: job.id, p_lease: job.lease, p_provider_id: receipt, p_error: null });
       if (finishError) throw new Error('line-receipt-save-failed');
       sent++;
